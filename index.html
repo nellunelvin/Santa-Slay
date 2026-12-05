@@ -104,6 +104,23 @@
       margin-top: 2px;
     }
 
+    /* Borderless Centered Chill Indicator */
+    #hud-chill {
+      position: absolute;
+      top: calc(env(safe-area-inset-top, 12px) + 52px);
+      left: 50%;
+      transform: translateX(-50%);
+      color: #a8f9ff;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      text-shadow: 0 0 14px rgba(114, 239, 221, 0.9), 0 2px 6px rgba(0, 0, 0, 0.75);
+      pointer-events: none;
+      z-index: 5;
+      white-space: nowrap;
+    }
+
     /* Subtle Side-Quest Toast */
     #quest-toast {
       position: absolute;
@@ -166,7 +183,7 @@
 
     .menu-buttons {
       display: flex;
-      gap: 8px;
+      gap: 6px;
     }
 
     .icon-btn {
@@ -174,14 +191,14 @@
       background: rgba(255, 255, 255, 0.1);
       border: 1px solid rgba(255, 255, 255, 0.18);
       color: #fff;
-      padding: 8px 12px;
+      padding: 8px 10px;
       border-radius: 12px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
     }
 
     .icon-btn:active {
@@ -223,6 +240,26 @@
       color: var(--text-muted);
       line-height: 1.45;
       margin-bottom: 16px;
+    }
+
+    .name-prompt-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      border-radius: 14px;
+      padding: 13px 14px;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 14px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .name-prompt-input:focus {
+      outline: none;
+      border-color: var(--gold);
     }
 
     .btn-row {
@@ -362,6 +399,10 @@
       font-size: 14px;
       font-weight: 800;
       margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .card-info p {
@@ -386,6 +427,28 @@
 
     .pip.filled {
       background: var(--green);
+    }
+
+    .toggle-pill {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 900;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+
+    .toggle-pill.on {
+      background: rgba(6, 214, 160, 0.22);
+      color: var(--green);
+      border-color: var(--green);
+    }
+
+    .toggle-pill.off {
+      background: rgba(239, 71, 111, 0.2);
+      color: #ff8fa3;
+      border-color: var(--red);
     }
 
     .action-btn {
@@ -413,6 +476,12 @@
       animation: pulse 1.2s infinite;
     }
 
+    .action-btn.claimed-done {
+      background: rgba(6, 214, 160, 0.15);
+      color: var(--green);
+      border: 1px solid rgba(6, 214, 160, 0.35);
+    }
+
     @keyframes pulse {
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.05); }
@@ -433,6 +502,8 @@
       color: #fff;
       font-size: 14px;
       font-weight: 700;
+      user-select: text;
+      -webkit-user-select: text;
     }
 
     .lb-row {
@@ -471,18 +542,17 @@
   <canvas id="game"></canvas>
 
   <!-- Subtle Side-Quest Toast -->
-  <div id="quest-toast">📜 Side Quest Complete! Claim in Quests</div>
+  <div id="quest-toast">📜 Achievement Unlocked! Claim in Quests</div>
 
   <!-- Minimal In-Game HUD -->
   <div id="hud" class="hidden">
     <div>
       <div class="hud-score" id="hud-score">0</div>
       <div class="hud-sub" id="hud-streak">Streak: 1x</div>
-      <div class="hud-sub" id="hud-color-streak" style="color:#bae6fd;">Color Chain: 0</div>
     </div>
-    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
-      <div class="hud-pill" id="hud-cargo">🛷 0/4 • 1 Cart</div>
-      <div class="hud-pill" id="hud-chill" style="display:none; color:#72efdd; border-color:#72efdd;">❄️ CHILL ZONE</div>
+    <div id="hud-chill" class="hidden">❄️ CHILL</div>
+    <div style="display:flex; flex-direction:column; align-items:flex-end;">
+      <div class="hud-pill" id="hud-cargo">🛷 0/4</div>
     </div>
   </div>
 
@@ -496,8 +566,18 @@
           📜 Quests
           <span id="quest-dot" class="notif-dot hidden"></span>
         </button>
-        <button class="icon-btn" onclick="openDrawer('leaderboard')">🏆 Top 10</button>
+        <button class="icon-btn" onclick="openDrawer('leaderboard')">🏆 Leaderboard</button>
       </div>
+    </div>
+
+    <!-- First-Time Player Name Card -->
+    <div id="name-card" class="center-card hidden">
+      <h1>Welcome to Santa Slay</h1>
+      <p class="subtitle">
+        Enter your sleigh pilot name for the global leaderboard before takeoff:
+      </p>
+      <input id="first-name-input" class="name-prompt-input" maxlength="12" placeholder="Enter your nickname..." />
+      <button class="play-btn" onclick="confirmFirstName()">SAVE & CONTINUE</button>
     </div>
 
     <!-- Start Screen Card -->
@@ -538,7 +618,7 @@
     </div>
 
     <div style="text-align:center; font-size:11px; color:var(--text-muted);">
-      Tip: Match same-colored gifts in a row to complete Color Quests!
+      Tip: Match same-colored gifts in a row to complete Color Achievements!
     </div>
   </div>
 
@@ -625,7 +705,6 @@
         ];
         return tiers[lv - 1];
       },
-      // Reduced frequency: [big2xChance, mega3xChance, gold5xChance]
       values: [
         [0.00, 0.00, 0.00],
         [0.06, 0.00, 0.00],
@@ -663,7 +742,6 @@
         ][lv - 1];
         return `Mail frequency ${Math.round(chance * 100)}% & delivers ${offload} gifts to children.`;
       },
-      // Balanced delivery count: [giftsDelivered, mailSpawnChance]
       values: [
         [2, 0.08],
         [3, 0.11],
@@ -697,8 +775,8 @@
       id: 'magnet',
       name: 'Mag ho ho net!',
       desc: (lv) => lv === 1
-        ? 'Unlocks magnetic pull for nearby gifts & mail.'
-        : `Pulls gifts & letters within ${[0, 45, 65, 85, 105, 130, 155, 180, 210][lv - 1]}px.`,
+        ? 'Unlocks magnetic pull for gifts (ignores mail).'
+        : `Pulls gifts within ${[0, 45, 65, 85, 105, 130, 155, 180, 210][lv - 1]}px (ignores mail).`,
       values: [0, 45, 65, 85, 105, 130, 155, 180, 210],
       costs: STEEP_COSTS_A
     }
@@ -706,6 +784,7 @@
 
   const MAX_UPGRADE_LV = 9;
 
+  // All achievements/quests open from the beginning without a 3-item cap
   const QUEST_POOL = [
     { id: 'q_color3', title: 'Monochrome Start', desc: 'Collect 3 gifts of the SAME color in a row', type: 'maxColorStreak', target: 3, reward: 25 },
     { id: 'q_red3', title: 'Crimson Collector', desc: 'Collect 3 Crimson Red gifts in a row', type: 'colorStreak_red', target: 3, reward: 35 },
@@ -720,15 +799,12 @@
   ];
 
   const DEFAULT_SAVE = {
-    playerName: 'Santa_' + Math.floor(100 + Math.random() * 899),
+    playerName: '',
+    nameSet: false,
     wallet: 0,
+    magnetEnabled: true,
     upgrades: { quality: 1, capacity: 1, delivery: 1, handling: 1, chill: 1, magnet: 1 },
-    quests: [
-      { ...QUEST_POOL[0], progress: 0, completed: false },
-      { ...QUEST_POOL[1], progress: 0, completed: false },
-      { ...QUEST_POOL[2], progress: 0, completed: false }
-    ],
-    questCursor: 3,
+    quests: QUEST_POOL.map(q => ({ ...q, progress: 0, completed: false, claimed: false })),
     localScores: [
       { name: 'DasherPro', score: 112, time: 62.4, lv: 24 },
       { name: 'NorthPoleAce', score: 74, time: 46.1, lv: 16 },
@@ -741,13 +817,23 @@
 
   function loadSave() {
     try {
-      const raw = localStorage.getItem('santa_slay_v22');
+      const raw = localStorage.getItem('santa_slay_v23');
       if (!raw) return structuredClone(DEFAULT_SAVE);
       const parsed = JSON.parse(raw);
+
+      // Merge any newly added quests while keeping saved progress
+      const mergedQuests = QUEST_POOL.map(def => {
+        const existing = (parsed.quests || []).find(q => q.id === def.id);
+        return existing
+          ? { ...def, progress: existing.progress || 0, completed: !!existing.completed, claimed: !!existing.claimed }
+          : { ...def, progress: 0, completed: false, claimed: false };
+      });
+
       return {
         ...structuredClone(DEFAULT_SAVE),
         ...parsed,
-        upgrades: { ...structuredClone(DEFAULT_SAVE.upgrades), ...(parsed.upgrades || {}) }
+        upgrades: { ...structuredClone(DEFAULT_SAVE.upgrades), ...(parsed.upgrades || {}) },
+        quests: mergedQuests
       };
     } catch {
       return structuredClone(DEFAULT_SAVE);
@@ -755,7 +841,7 @@
   }
 
   function persistSave() {
-    localStorage.setItem('santa_slay_v22', JSON.stringify(saveData));
+    localStorage.setItem('santa_slay_v23', JSON.stringify(saveData));
     updateWalletUI();
   }
 
@@ -882,12 +968,14 @@
     twinkle: Math.random() * Math.PI * 2
   }));
 
-  const snowflakes = Array.from({ length: 42 }, () => ({
+  // Dense snow pool (extra flakes appear during cold "Christhmas and Chill")
+  const snowflakes = Array.from({ length: 120 }, (_, i) => ({
     x: Math.random() * W,
     y: Math.random() * H,
-    r: 1.2 + Math.random() * 2.4,
-    vy: 28 + Math.random() * 45,
-    vx: -12 - Math.random() * 20
+    r: 1.2 + Math.random() * 2.6,
+    vy: 28 + Math.random() * 48,
+    vx: -12 - Math.random() * 22,
+    chillOnly: i >= 42
   }));
 
   let chain = [];
@@ -918,7 +1006,7 @@
       speed: 175,
       baseSpeed: 175,
       maxSpeed: 325,
-      chillTimer: chillSeconds // Removes obstacles during this window
+      chillTimer: chillSeconds
     };
 
     chain = [
@@ -959,7 +1047,7 @@
     updateQuestProgress('maxCarts', run.maxCarts, true);
 
     document.getElementById('hud-cargo').textContent =
-      `🛷 ${run.currentCargo % capPerCart}/${capPerCart} • ${totalCarts} Cart${totalCarts > 1 ? 's' : ''}`;
+      `🛷 ${run.currentCargo % capPerCart}/${capPerCart}`;
   }
 
   function flap() {
@@ -990,6 +1078,10 @@
   });
 
   function startGame() {
+    if (!saveData.nameSet) {
+      showFirstNamePrompt();
+      return;
+    }
     AudioFX.init();
     closeDrawer();
     document.getElementById('menu-overlay').classList.add('hidden');
@@ -998,6 +1090,24 @@
     gameState = 'PLAYING';
     flap();
   }
+
+  function showFirstNamePrompt() {
+    document.getElementById('start-card').classList.add('hidden');
+    document.getElementById('gameover-card').classList.add('hidden');
+    document.getElementById('name-card').classList.remove('hidden');
+    setTimeout(() => document.getElementById('first-name-input').focus(), 50);
+  }
+
+  window.confirmFirstName = function() {
+    const input = document.getElementById('first-name-input');
+    const chosen = input.value.trim();
+    saveData.playerName = chosen.length >= 2 ? chosen : 'Santa_' + Math.floor(100 + Math.random() * 899);
+    saveData.nameSet = true;
+    persistSave();
+
+    document.getElementById('name-card').classList.add('hidden');
+    document.getElementById('start-card').classList.remove('hidden');
+  };
 
   // =========================================================================
   // 5. OBSTACLE & TIERED MULTI-COLOR GIFT SPAWNING
@@ -1026,7 +1136,6 @@
     const topEnd = minTop + Math.random() * (maxTop - minTop);
     const bottomStart = topEnd + gapHeight;
 
-    // Only spawn trees & danglers when "Christhmas and Chill" is NOT active
     if (!skipObstacles) {
       const treeHeight = H - bottomStart;
       const treeOrnaments = [];
@@ -1102,10 +1211,14 @@
   // 6. UPDATE LOOP
   // =========================================================================
   function update(dt) {
+    const isChillActive = gameState === 'PLAYING' && run.chillTimer > 0;
+    const snowSpeedMult = isChillActive ? 1.85 : 1.0;
+
     stars.forEach(s => s.twinkle += dt * 2.5);
     snowflakes.forEach(f => {
-      f.x += f.vx * dt;
-      f.y += f.vy * dt;
+      if (f.chillOnly && !isChillActive) return;
+      f.x += f.vx * snowSpeedMult * dt;
+      f.y += f.vy * snowSpeedMult * dt;
       if (f.y > H) { f.y = -5; f.x = Math.random() * W; }
       if (f.x < 0) f.x = W;
     });
@@ -1117,15 +1230,13 @@
 
     run.speed = Math.min(run.maxSpeed, run.baseSpeed + run.elapsed * 2.3);
 
-    // "Christhmas and Chill" removes obstacles while active
-    const isChillActive = run.chillTimer > 0;
-    const chillPill = document.getElementById('hud-chill');
+    const chillLabel = document.getElementById('hud-chill');
     if (isChillActive) {
       run.chillTimer = Math.max(0, run.chillTimer - dt);
-      chillPill.style.display = 'flex';
-      chillPill.textContent = `❄️ CHILL ${run.chillTimer.toFixed(1)}s`;
+      chillLabel.classList.remove('hidden');
+      chillLabel.textContent = `❄️ CHILL ${run.chillTimer.toFixed(1)}s`;
     } else {
-      chillPill.style.display = 'none';
+      chillLabel.classList.add('hidden');
     }
 
     const lead = chain[0];
@@ -1173,7 +1284,6 @@
       seg.angle = Math.atan2(ahead.y - seg.y, ahead.x - seg.x) * 0.75;
     }
 
-    // Ceiling & Ground Bounds
     if (lead.y < 24) {
       lead.y = 24;
       lead.vy = 0;
@@ -1183,7 +1293,6 @@
       return;
     }
 
-    // Spawn waves (skipping obstacles while Chill timer is active)
     distanceSinceSpawn += run.speed * dt;
     const spawnSpacing = Math.max(285, 265 + run.speed * 0.22);
     if (distanceSinceSpawn >= spawnSpacing) {
@@ -1191,7 +1300,6 @@
       distanceSinceSpawn = 0;
     }
 
-    // Update Obstacles & Check Collisions
     for (let i = obstacles.length - 1; i >= 0; i--) {
       const ob = obstacles[i];
       ob.x -= run.speed * dt;
@@ -1221,13 +1329,14 @@
       if (ob.x < -100) obstacles.splice(i, 1);
     }
 
-    const magnetRadius = getUpgradeVal('magnet');
+    // Magnet applies ONLY to gifts (never mail) and obeys the upgrade toggle switch
+    const magnetRadius = saveData.magnetEnabled ? getUpgradeVal('magnet') : 0;
     for (let i = items.length - 1; i >= 0; i--) {
       const it = items[i];
       it.x -= run.speed * dt;
       it.bob += dt * 4.5;
 
-      if (magnetRadius > 0) {
+      if (magnetRadius > 0 && it.kind === 'gift') {
         const dist = Math.hypot(lead.x - it.x, lead.y - it.y);
         if (dist < magnetRadius) {
           it.x += (lead.x - it.x) * 6 * dt;
@@ -1311,7 +1420,8 @@
     syncCargoCarts();
 
     const colorMeta = GIFT_COLORS[it.colorKey] || GIFT_COLORS.red;
-    const tag = giftValue > 1 ? `+${totalPoints} (${giftValue}x ${colorMeta.name}!)` : `+${totalPoints} 🎁`;
+    // No color name shown on gift pickup
+    const tag = giftValue > 1 ? `+${totalPoints} (${giftValue}x!)` : `+${totalPoints} 🎁`;
     addFloatingText(it.x, it.y - 12, tag, it.colorKey === 'gold' ? '#ffd166' : colorMeta.lid);
 
     updateQuestProgress('runGifts', run.giftsCollected, true);
@@ -1348,10 +1458,11 @@
       });
     }
 
+    const giftWord = actualOffloaded === 1 ? 'gift' : 'gifts';
     addFloatingText(
       W * 0.5,
       y - 16,
-      `${actualOffloaded} delivered to children!`,
+      `${actualOffloaded} ${giftWord} delivered to children!`,
       '#06d6a0'
     );
 
@@ -1363,21 +1474,15 @@
     const mult = run.streak >= 10 ? 4 : run.streak >= 6 ? 3 : run.streak >= 3 ? 2 : 1;
     const shieldIcon = run.streakShield ? ' 🛡️' : '';
     document.getElementById('hud-streak').textContent = `Streak: ${run.streak} (${mult}x)${shieldIcon}`;
-
-    const cName = run.lastColor ? GIFT_COLORS[run.lastColor].name : 'None';
-    const cHex = run.lastColor ? GIFT_COLORS[run.lastColor].lid : '#94a3b8';
-    const el = document.getElementById('hud-color-streak');
-    el.textContent = run.colorStreak > 0 ? `${cName} Chain: ${run.colorStreak}` : 'Color Chain: 0';
-    el.style.color = cHex;
   }
 
   // =========================================================================
-  // 7. SIDE QUESTS TRACKER
+  // 7. SIDE QUESTS / ACHIEVEMENTS TRACKER (ALL OPEN)
   // =========================================================================
   function updateQuestProgress(type, value, isRunMax) {
     let anyCompleted = false;
     saveData.quests.forEach(q => {
-      if (q.completed || q.type !== type) return;
+      if (q.completed || q.claimed || q.type !== type) return;
       if (isRunMax) {
         if (value > q.progress) q.progress = Math.min(q.target, value);
       } else {
@@ -1397,13 +1502,13 @@
 
   function showQuestToast(title) {
     const toast = document.getElementById('quest-toast');
-    toast.textContent = `📜 Quest Done: ${title}! Claim in Menu`;
+    toast.textContent = `📜 Achievement: ${title}! Claim in Quests`;
     toast.classList.add('show');
     setTimeout(() => toast.classList.remove('show'), 2200);
   }
 
   function updateQuestDot() {
-    const hasReady = saveData.quests.some(q => q.completed);
+    const hasReady = saveData.quests.some(q => q.completed && !q.claimed);
     document.getElementById('quest-dot').classList.toggle('hidden', !hasReady);
   }
 
@@ -1470,7 +1575,7 @@
     } else {
       const tenth = board[Math.min(9, board.length - 1)];
       const diff = tenth ? Math.max(1, tenth.score - myEntry.score) : 10;
-      banner.innerHTML = `🚀 Score <strong>${diff} more pts</strong> to break into the Top 10!`;
+      banner.innerHTML = `🚀 Score <strong>${diff} more pts</strong> to break into the Leaderboard!`;
     }
   }
 
@@ -1478,15 +1583,24 @@
   // 9. CUSTOM VECTOR ART RENDERER
   // =========================================================================
   function draw() {
+    const isChillActive = gameState === 'PLAYING' && run.chillTimer > 0;
     const speedRatio = Math.min(1, (run.speed - 175) / 150);
+
+    // Sky shifts to an icy arctic blue when "Christhmas and Chill" is active
     const sky = ctx.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, speedRatio > 0.6 ? '#071921' : '#080e24');
-    sky.addColorStop(0.65, speedRatio > 0.6 ? '#0d3b3e' : '#13224a');
-    sky.addColorStop(1, '#1d3557');
+    if (isChillActive) {
+      sky.addColorStop(0, '#072238');
+      sky.addColorStop(0.65, '#124e66');
+      sky.addColorStop(1, '#2b7a9b');
+    } else {
+      sky.addColorStop(0, speedRatio > 0.6 ? '#071921' : '#080e24');
+      sky.addColorStop(0.65, speedRatio > 0.6 ? '#0d3b3e' : '#13224a');
+      sky.addColorStop(1, '#1d3557');
+    }
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, W, H);
 
-    // Stars (Moon removed for a cleaner night sky)
+    // Stars
     stars.forEach(s => {
       const alpha = 0.35 + Math.sin(s.twinkle) * 0.35;
       ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
@@ -1496,7 +1610,7 @@
     });
 
     // Snowy Hills
-    ctx.fillStyle = '#d8e2dc';
+    ctx.fillStyle = isChillActive ? '#e8f6f8' : '#d8e2dc';
     ctx.beginPath();
     ctx.moveTo(0, H);
     ctx.lineTo(0, H - 55);
@@ -1543,7 +1657,7 @@
       drawProperGiftBox(px, p.y, 12, p.colorKey, '');
     });
 
-    // Articulated Chain (no shield circle; clean sleigh & reindeer)
+    // Articulated Chain
     drawGoldenReins();
     for (let c = chain.length - 1; c >= 0; c--) {
       const seg = chain[c];
@@ -1552,9 +1666,10 @@
       else drawRudolph(seg);
     }
 
-    // Snowflakes
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+    // Snowflakes (denser flurry during "Christhmas and Chill")
+    ctx.fillStyle = isChillActive ? 'rgba(224, 251, 252, 0.9)' : 'rgba(255, 255, 255, 0.78)';
     snowflakes.forEach(f => {
+      if (f.chillOnly && !isChillActive) return;
       ctx.beginPath();
       ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
       ctx.fill();
@@ -1828,19 +1943,18 @@
     ctx.restore();
   }
 
-  // Detailed Santa Claus in his Sleigh (coat, belt, face, fluffy beard, mustache, floppy hat & pom-pom)
   function drawSantaSleigh(seg) {
     ctx.save();
     ctx.translate(seg.x, seg.y);
     ctx.rotate(seg.angle);
 
-    // 1. Gift Sack tucked behind Santa
+    // Gift Sack tucked behind Santa
     ctx.fillStyle = '#8d5b4c';
     ctx.beginPath();
     ctx.arc(-11, -6, 7.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // 2. Santa's Red Torso & White Fur Trim
+    // Santa's Red Torso
     ctx.fillStyle = '#d90429';
     ctx.beginPath();
     ctx.roundRect(-8, -11, 14, 12, 4);
@@ -1853,7 +1967,7 @@
     ctx.lineWidth = 1.2;
     ctx.strokeRect(0, -5.3, 4, 3.6);
 
-    // Santa's Arm holding the reins
+    // Santa's Arm & White Mitten
     ctx.strokeStyle = '#d90429';
     ctx.lineWidth = 4;
     ctx.lineCap = 'round';
@@ -1861,19 +1975,17 @@
     ctx.moveTo(1, -8);
     ctx.lineTo(11, -4);
     ctx.stroke();
-    // White Mitten
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
     ctx.arc(12, -4, 2.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // 3. Santa's Head (Rosy face & nose)
+    // Santa's Head
     ctx.fillStyle = '#ffcdb2';
     ctx.beginPath();
     ctx.arc(0, -15, 5.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Rosy Nose & Eye
     ctx.fillStyle = '#e56b6f';
     ctx.beginPath();
     ctx.arc(5.2, -15, 1.8, 0, Math.PI * 2);
@@ -1883,18 +1995,17 @@
     ctx.arc(2.5, -16.5, 1.1, 0, Math.PI * 2);
     ctx.fill();
 
-    // 4. Fluffy White Beard & Mustache
+    // Fluffy Beard & Mustache
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
     ctx.arc(2.5, -12, 4.5, 0, Math.PI);
     ctx.arc(0, -11.5, 4.2, 0, Math.PI);
     ctx.fill();
-    // Mustache
     ctx.beginPath();
     ctx.ellipse(4.5, -13.3, 3.2, 1.4, 0.2, 0, Math.PI * 2);
     ctx.fill();
 
-    // 5. Santa Hat (Red cone, white fur brim, trailing white pom-pom)
+    // Santa Hat
     ctx.fillStyle = '#d90429';
     ctx.beginPath();
     ctx.moveTo(-5.5, -18);
@@ -1903,18 +2014,16 @@
     ctx.closePath();
     ctx.fill();
 
-    // Hat Fur Brim
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
     ctx.roundRect(-6, -19.5, 12, 3.2, 1.5);
     ctx.fill();
 
-    // Hat Pom-Pom
     ctx.beginPath();
     ctx.arc(-11.5, -22, 2.6, 0, Math.PI * 2);
     ctx.fill();
 
-    // 6. Gold Runners
+    // Gold Runners
     ctx.strokeStyle = '#ffd166';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
@@ -1923,7 +2032,7 @@
     ctx.quadraticCurveTo(22, 12, 22, 6);
     ctx.stroke();
 
-    // 7. Curved Red & Gold Sleigh Body
+    // Curved Red & Gold Sleigh Body
     ctx.fillStyle = '#ef233c';
     ctx.beginPath();
     ctx.roundRect(-18, -3, 34, 13, 5);
@@ -1992,7 +2101,7 @@
   }
 
   // =========================================================================
-  // 10. MENU DRAWERS (UPGRADES, SIDE QUESTS, LEADERBOARD)
+  // 10. MENU DRAWERS (UPGRADES, ALL ACHIEVEMENTS, LEADERBOARD)
   // =========================================================================
   function updateWalletUI() {
     document.getElementById('wallet-count').textContent = saveData.wallet;
@@ -2018,10 +2127,18 @@
         const pips = Array.from({ length: MAX_UPGRADE_LV }, (_, idx) =>
           `<div class="pip ${idx + 1 <= lv ? 'filled' : ''}"></div>`
         ).join('');
+
+        // Switch inside the Magnetism ("Mag ho ho net!") card
+        const magnetToggleHTML = u.id === 'magnet'
+          ? `<button class="toggle-pill ${saveData.magnetEnabled ? 'on' : 'off'}" onclick="toggleMagnet()">
+               ${saveData.magnetEnabled ? 'ON' : 'OFF'}
+             </button>`
+          : '';
+
         return `
           <div class="card-item">
             <div class="card-info">
-              <h4>${u.name} <span style="color:var(--gold)">Lv ${lv}/${MAX_UPGRADE_LV}</span></h4>
+              <h4>${u.name} <span style="color:var(--gold)">Lv ${lv}/${MAX_UPGRADE_LV}</span> ${magnetToggleHTML}</h4>
               <p>${u.desc(lv)}</p>
               <div class="pips">${pips}</div>
             </div>
@@ -2032,9 +2149,27 @@
         `;
       }).join('');
     } else if (tab === 'quests') {
-      title.textContent = '📜 Side Quests';
-      body.innerHTML = saveData.quests.map((q, idx) => {
+      title.textContent = '📜 Quests & Achievements';
+      // Show unclaimed completed quests first, then active, then claimed
+      const sorted = saveData.quests
+        .map((q, idx) => ({ q, idx }))
+        .sort((a, b) => Number(a.q.claimed) - Number(b.q.claimed) || Number(b.q.completed) - Number(a.q.completed));
+
+      body.innerHTML = sorted.map(({ q, idx }) => {
         const pct = Math.min(100, Math.round((q.progress / q.target) * 100));
+        let btnClass = 'action-btn';
+        let btnText = `+${q.reward}🎁`;
+        let disabledAttr = 'disabled';
+
+        if (q.claimed) {
+          btnClass = 'action-btn claimed-done';
+          btnText = '✓ Claimed';
+        } else if (q.completed) {
+          btnClass = 'action-btn claim';
+          btnText = `Claim +${q.reward}🎁`;
+          disabledAttr = '';
+        }
+
         return `
           <div class="card-item">
             <div class="card-info" style="flex:1;">
@@ -2042,14 +2177,14 @@
               <p>${q.desc} (${q.progress}/${q.target})</p>
               <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
             </div>
-            <button class="action-btn ${q.completed ? 'claim' : ''}" ${!q.completed ? 'disabled' : ''} onclick="claimQuest(${idx})">
-              ${q.completed ? `Claim +${q.reward}🎁` : `+${q.reward}🎁`}
+            <button class="${btnClass}" ${disabledAttr} onclick="claimQuest(${idx})">
+              ${btnText}
             </button>
           </div>
         `;
       }).join('');
     } else if (tab === 'leaderboard') {
-      title.textContent = '🏆 Global Top 10';
+      title.textContent = '🏆 Leaderboard';
       body.innerHTML = `
         <div class="name-row">
           <input id="name-input" maxlength="12" value="${saveData.playerName}" placeholder="Your Nickname" />
@@ -2064,6 +2199,12 @@
   function closeDrawer() {
     document.getElementById('drawer').classList.add('hidden');
   }
+
+  window.toggleMagnet = function() {
+    saveData.magnetEnabled = !saveData.magnetEnabled;
+    persistSave();
+    openDrawer('upgrades');
+  };
 
   window.buyUpgrade = function(id) {
     const def = UPGRADE_DEFS.find(u => u.id === id);
@@ -2080,12 +2221,10 @@
 
   window.claimQuest = function(idx) {
     const q = saveData.quests[idx];
-    if (!q || !q.completed) return;
+    if (!q || !q.completed || q.claimed) return;
 
     saveData.wallet += q.reward;
-    const nextDef = QUEST_POOL[saveData.questCursor % QUEST_POOL.length];
-    saveData.questCursor += 1;
-    saveData.quests[idx] = { ...nextDef, progress: 0, completed: false };
+    q.claimed = true;
 
     persistSave();
     updateQuestDot();
@@ -2096,6 +2235,7 @@
     const val = document.getElementById('name-input').value.trim();
     if (val.length >= 2) {
       saveData.playerName = val;
+      saveData.nameSet = true;
       persistSave();
       renderLeaderboardList();
     }
@@ -2123,6 +2263,11 @@
         </div>
       </div>
     `).join('');
+  }
+
+  // Show name prompt on first launch
+  if (!saveData.nameSet) {
+    showFirstNamePrompt();
   }
 
   updateWalletUI();
