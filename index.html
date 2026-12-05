@@ -1,0 +1,2134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d1e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Santa Slay</title>
+  <style>
+    :root {
+      --bg-dark: #070b19;
+      --panel-bg: rgba(14, 22, 48, 0.94);
+      --gold: #ffd166;
+      --red: #ef476f;
+      --green: #06d6a0;
+      --blue: #118ab2;
+      --text-main: #f8f9fa;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-dark);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text-main);
+      touch-action: manipulation;
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at center, #111b3b 0%, #050814 100%);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-width: 480px;
+      max-height: 100dvh;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.85);
+      background: #0b132b;
+    }
+
+    /* Clean In-Game HUD */
+    #hud {
+      position: absolute;
+      top: env(safe-area-inset-top, 12px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .hud-pill {
+      background: rgba(9, 14, 34, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(6px);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hud-score {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--gold);
+      text-shadow: 0 2px 10px rgba(255, 209, 102, 0.45);
+      line-height: 1;
+    }
+
+    .hud-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-top: 2px;
+    }
+
+    /* Subtle Side-Quest Toast */
+    #quest-toast {
+      position: absolute;
+      top: -60px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, #06d6a0, #118ab2);
+      color: #04151f;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      box-shadow: 0 6px 20px rgba(6, 214, 160, 0.4);
+      transition: top 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 20;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    #quest-toast.show {
+      top: calc(env(safe-area-inset-top, 12px) + 54px);
+    }
+
+    /* Overlay Menus */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      max-width: 480px;
+      margin: 0 auto;
+      background: rgba(6, 10, 26, 0.78);
+      backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: calc(env(safe-area-inset-top, 16px) + 14px) 18px calc(env(safe-area-inset-bottom, 16px) + 14px);
+      z-index: 10;
+      transition: opacity 0.2s ease;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wallet-badge {
+      background: rgba(255, 209, 102, 0.14);
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      color: var(--gold);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .menu-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      position: relative;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .notif-dot {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--red);
+      border: 2px solid #0b132b;
+    }
+
+    .center-card {
+      text-align: center;
+      background: var(--panel-bg);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 22px;
+      padding: 22px 18px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    h1 {
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      background: linear-gradient(180deg, #ffffff 20%, #ffd166 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .play-btn {
+      flex: 1.3;
+      width: 100%;
+      padding: 15px 12px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ef476f 0%, #d90429 100%);
+      color: #fff;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(239, 71, 111, 0.45);
+    }
+
+    .upgrade-cta-btn {
+      flex: 1;
+      padding: 15px 10px;
+      border: 1px solid rgba(255, 209, 102, 0.5);
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(255, 209, 102, 0.22) 0%, rgba(255, 183, 3, 0.14) 100%);
+      color: var(--gold);
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .play-btn:active, .upgrade-cta-btn:active {
+      transform: scale(0.97);
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .stat-val {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--gold);
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .rival-banner {
+      background: rgba(17, 138, 178, 0.2);
+      border: 1px solid rgba(17, 138, 178, 0.45);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 12px;
+      color: #bae6fd;
+      margin-bottom: 14px;
+    }
+
+    /* Drawer Modal (Upgrades / Quests / Leaderboard) */
+    #drawer {
+      position: absolute;
+      inset: 0;
+      max-width: 480px;
+      margin: 0 auto;
+      background: rgba(8, 13, 30, 0.97);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      padding: calc(env(safe-area-inset-top, 16px) + 12px) 16px calc(env(safe-area-inset-bottom, 16px) + 12px);
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .drawer-title {
+      font-size: 19px;
+      font-weight: 900;
+    }
+
+    .close-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: none;
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-item {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-info h4 {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+
+    .card-info p {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .pips {
+      display: flex;
+      gap: 3px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pip {
+      width: 12px;
+      height: 5px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .pip.filled {
+      background: var(--green);
+    }
+
+    .action-btn {
+      background: var(--gold);
+      color: #1a1400;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      min-width: 82px;
+    }
+
+    .action-btn:disabled {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+
+    .action-btn.claim {
+      background: var(--green);
+      color: #031c14;
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .name-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .name-row input {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 9px 12px;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .lb-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 12px;
+      font-size: 13px;
+    }
+
+    .lb-row.me {
+      border: 1px solid var(--gold);
+      background: rgba(255, 209, 102, 0.1);
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--green);
+      transition: width 0.25s ease;
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <canvas id="game"></canvas>
+
+  <!-- Subtle Side-Quest Toast -->
+  <div id="quest-toast">📜 Side Quest Complete! Claim in Quests</div>
+
+  <!-- Minimal In-Game HUD -->
+  <div id="hud" class="hidden">
+    <div>
+      <div class="hud-score" id="hud-score">0</div>
+      <div class="hud-sub" id="hud-streak">Streak: 1x</div>
+      <div class="hud-sub" id="hud-color-streak" style="color:#bae6fd;">Color Chain: 0</div>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+      <div class="hud-pill" id="hud-cargo">🛷 0/4 • 1 Cart</div>
+      <div class="hud-pill" id="hud-chill" style="display:none; color:#72efdd; border-color:#72efdd;">❄️ CHILL ZONE</div>
+    </div>
+  </div>
+
+  <!-- Start / Game Over Overlay -->
+  <div id="menu-overlay" class="overlay">
+    <div class="top-bar">
+      <div class="wallet-badge">🎁 <span id="wallet-count">0</span></div>
+      <div class="menu-buttons">
+        <button class="icon-btn" onclick="openDrawer('upgrades')">🛠️ Upgrades</button>
+        <button class="icon-btn" onclick="openDrawer('quests')">
+          📜 Quests
+          <span id="quest-dot" class="notif-dot hidden"></span>
+        </button>
+        <button class="icon-btn" onclick="openDrawer('leaderboard')">🏆 Top 10</button>
+      </div>
+    </div>
+
+    <!-- Start Screen Card -->
+    <div id="start-card" class="center-card">
+      <h1>Santa Slay</h1>
+      <p class="subtitle">
+        Tap to fly! <strong>Only gifts score points</strong>—every few gifts hitch a heavy cargo bogie to your tail. Grab rare <strong>Letters to Santa</strong> to deliver presents to children and lighten your load!
+      </p>
+      <button class="play-btn" onclick="startGame()">TAP TO LAUNCH</button>
+    </div>
+
+    <!-- Game Over Card -->
+    <div id="gameover-card" class="center-card hidden">
+      <h1 style="font-size:27px;">Ho Oh Ohh No!</h1>
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-val" id="go-score">0</div>
+          <div class="stat-lbl">Final Score</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="go-gifts">+0 🎁</div>
+          <div class="stat-lbl">Gifts Earned</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="go-streak">0x</div>
+          <div class="stat-lbl">Best Streak</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="go-time">0.0s</div>
+          <div class="stat-lbl">Flight Time</div>
+        </div>
+      </div>
+      <div id="rival-banner" class="rival-banner">Loading leaderboard rival...</div>
+      <div class="btn-row">
+        <button class="upgrade-cta-btn" id="go-upgrade-btn" onclick="openDrawer('upgrades')">🛠️ Upgrades</button>
+        <button class="play-btn" onclick="startGame()">FLY AGAIN</button>
+      </div>
+    </div>
+
+    <div style="text-align:center; font-size:11px; color:var(--text-muted);">
+      Tip: Match same-colored gifts in a row to complete Color Quests!
+    </div>
+  </div>
+
+  <!-- Slide-over Menu Drawer -->
+  <div id="drawer" class="hidden">
+    <div class="drawer-header">
+      <div class="drawer-title" id="drawer-title">Menu</div>
+      <button class="close-btn" onclick="closeDrawer()">✕</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </div>
+</div>
+
+<!-- Optional Firebase SDKs (for Global Cloud Leaderboard) -->
+<script type="module">
+  const FIREBASE_CONFIG = {
+    apiKey: "",
+    authDomain: "",
+    projectId: "",
+    storageBucket: "",
+    messagingSenderId: "",
+    appId: ""
+  };
+
+  window.cloudDB = null;
+  if (FIREBASE_CONFIG.apiKey) {
+    import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js").then(async ({ initializeApp }) => {
+      const { getFirestore, collection, addDoc, getDocs, query, orderBy, limit } =
+        await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+      const app = initializeApp(FIREBASE_CONFIG);
+      const db = getFirestore(app);
+      window.cloudDB = {
+        async submit(entry) {
+          await addDoc(collection(db, "sleigh_leaderboard"), entry);
+        },
+        async fetchTop() {
+          const q = query(collection(db, "sleigh_leaderboard"), orderBy("score", "desc"), orderBy("time", "desc"), limit(15));
+          const snap = await getDocs(q);
+          return snap.docs.map(d => d.data());
+        }
+      };
+    }).catch(err => console.warn("Firebase init skipped:", err));
+  }
+</script>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  // =========================================================================
+  // 1. GIFT COLOR PALETTES & TIERS
+  // =========================================================================
+  const GIFT_COLORS = {
+    red:    { name: 'Crimson', box: '#e63946', lid: '#ff4d5a', shade: '#a4161a', ribbon: '#ffd166', ribbonDark: '#e09f3e' },
+    green:  { name: 'Emerald', box: '#06d6a0', lid: '#2ae8b5', shade: '#048a67', ribbon: '#ef476f', ribbonDark: '#b5173e' },
+    blue:   { name: 'Royal',   box: '#118ab2', lid: '#2ec4f5', shade: '#073b4c', ribbon: '#ffd166', ribbonDark: '#e09f3e' },
+    purple: { name: 'Violet',  box: '#8338ec', lid: '#a366ff', shade: '#4c1d95', ribbon: '#06d6a0', ribbonDark: '#048a67' },
+    gold:   { name: 'Golden',  box: '#ffb703', lid: '#ffd166', shade: '#b56500', ribbon: '#d90429', ribbonDark: '#800f2f' }
+  };
+  const STANDARD_COLOR_KEYS = ['red', 'green', 'blue', 'purple'];
+
+  // =========================================================================
+  // 2. PERSISTENT SAVE STATE & 9-LEVEL UPGRADE TREE
+  // =========================================================================
+  const STEEP_COSTS_A = [10, 25, 60, 140, 300, 620, 1200, 2200];
+  const STEEP_COSTS_B = [15, 35, 80, 180, 380, 760, 1450, 2600];
+
+  const UPGRADE_DEFS = [
+    {
+      id: 'quality',
+      name: 'Royal Gift Wrapping',
+      desc: (lv) => {
+        const tiers = [
+          'Standard 1x gifts only.',
+          'Spawns 2x Big Gifts (6% chance).',
+          'More 2x Big Gifts (11% chance).',
+          'Unlocks 3x Mega Gifts (4% chance) + 2x Big Gifts.',
+          'Higher 2x (15%) & 3x (7%) gift spawn rates.',
+          'Unlocks rare 5x Golden Gifts (2.5% chance)!',
+          'Boosts 2x (18%), 3x (9%) & 5x Golden (4.5%) odds.',
+          'Strong odds for 2x (21%), 3x (12%) & 5x Golden (7%).',
+          'Max Luxury: 2x (24%), 3x (15%) & 5x Golden (10%)!'
+        ];
+        return tiers[lv - 1];
+      },
+      // Reduced frequency: [big2xChance, mega3xChance, gold5xChance]
+      values: [
+        [0.00, 0.00, 0.00],
+        [0.06, 0.00, 0.00],
+        [0.11, 0.00, 0.00],
+        [0.13, 0.04, 0.00],
+        [0.15, 0.07, 0.00],
+        [0.16, 0.08, 0.025],
+        [0.18, 0.09, 0.045],
+        [0.21, 0.12, 0.07],
+        [0.24, 0.15, 0.10]
+      ],
+      costs: STEEP_COSTS_B
+    },
+    {
+      id: 'capacity',
+      name: 'Pack to the Future!',
+      desc: (lv) => `Holds ${[4, 5, 6, 7, 9, 11, 13, 16, 20][lv - 1]} gifts per cart before adding a trailing bogie.`,
+      values: [4, 5, 6, 7, 9, 11, 13, 16, 20],
+      costs: STEEP_COSTS_A
+    },
+    {
+      id: 'delivery',
+      name: 'Present Sense',
+      desc: (lv) => {
+        const [offload, chance] = [
+          [2, 0.08],
+          [3, 0.11],
+          [4, 0.14],
+          [5, 0.18],
+          [6, 0.22],
+          [7, 0.26],
+          [8, 0.30],
+          [9, 0.35],
+          [10, 0.40]
+        ][lv - 1];
+        return `Mail frequency ${Math.round(chance * 100)}% & delivers ${offload} gifts to children.`;
+      },
+      // Balanced delivery count: [giftsDelivered, mailSpawnChance]
+      values: [
+        [2, 0.08],
+        [3, 0.11],
+        [4, 0.14],
+        [5, 0.18],
+        [6, 0.22],
+        [7, 0.26],
+        [8, 0.30],
+        [9, 0.35],
+        [10, 0.40]
+      ],
+      costs: STEEP_COSTS_A
+    },
+    {
+      id: 'handling',
+      name: 'Clause Control',
+      desc: (lv) => `Reduces cargo weight drag by ${[0, 10, 20, 30, 40, 50, 60, 70, 80][lv - 1]}% for sharper climbs.`,
+      values: [1.0, 0.90, 0.80, 0.70, 0.60, 0.50, 0.40, 0.30, 0.20],
+      costs: STEEP_COSTS_B
+    },
+    {
+      id: 'chill',
+      name: 'Christhmas and Chill',
+      desc: (lv) => lv === 1
+        ? 'Unlocks obstacle-free chill flight at launch.'
+        : `Clears all obstacles for ${[0, 3, 4.5, 6, 7.5, 9, 11, 13.5, 16][lv - 1]}s at launch!`,
+      values: [0, 3, 4.5, 6, 7.5, 9, 11, 13.5, 16],
+      costs: STEEP_COSTS_B
+    },
+    {
+      id: 'magnet',
+      name: 'Mag ho ho net!',
+      desc: (lv) => lv === 1
+        ? 'Unlocks magnetic pull for nearby gifts & mail.'
+        : `Pulls gifts & letters within ${[0, 45, 65, 85, 105, 130, 155, 180, 210][lv - 1]}px.`,
+      values: [0, 45, 65, 85, 105, 130, 155, 180, 210],
+      costs: STEEP_COSTS_A
+    }
+  ];
+
+  const MAX_UPGRADE_LV = 9;
+
+  const QUEST_POOL = [
+    { id: 'q_color3', title: 'Monochrome Start', desc: 'Collect 3 gifts of the SAME color in a row', type: 'maxColorStreak', target: 3, reward: 25 },
+    { id: 'q_red3', title: 'Crimson Collector', desc: 'Collect 3 Crimson Red gifts in a row', type: 'colorStreak_red', target: 3, reward: 35 },
+    { id: 'q_deliver6', title: 'Special Delivery', desc: 'Deliver 6 gifts to children via Mail in one run', type: 'runDelivered', target: 6, reward: 40 },
+    { id: 'q_green4', title: 'Emerald Hoarder', desc: 'Collect 4 Emerald Green gifts in a row', type: 'colorStreak_green', target: 4, reward: 65 },
+    { id: 'q_streak8', title: 'Holiday Rhythm', desc: 'Reach an 8x Gift Combo Streak in one run', type: 'maxStreak', target: 8, reward: 75 },
+    { id: 'q_color5', title: 'Pure Palette Master', desc: 'Collect 5 gifts of ANY single color in a row', type: 'maxColorStreak', target: 5, reward: 120 },
+    { id: 'q_blue5', title: 'Royal Sapphire Run', desc: 'Collect 5 Royal Blue gifts in a row', type: 'colorStreak_blue', target: 5, reward: 150 },
+    { id: 'q_carts5', title: 'Heavy Freight Train', desc: 'Fly with 5 or more cargo carts attached', type: 'maxCarts', target: 5, reward: 160 },
+    { id: 'q_color7', title: 'Chromatic Legend', desc: 'Collect 7 gifts of ANY single color in a row', type: 'maxColorStreak', target: 7, reward: 320 },
+    { id: 'q_total250', title: 'North Pole Tycoon', desc: 'Collect 250 total gifts across flights', type: 'totalGifts', target: 250, reward: 400 }
+  ];
+
+  const DEFAULT_SAVE = {
+    playerName: 'Santa_' + Math.floor(100 + Math.random() * 899),
+    wallet: 0,
+    upgrades: { quality: 1, capacity: 1, delivery: 1, handling: 1, chill: 1, magnet: 1 },
+    quests: [
+      { ...QUEST_POOL[0], progress: 0, completed: false },
+      { ...QUEST_POOL[1], progress: 0, completed: false },
+      { ...QUEST_POOL[2], progress: 0, completed: false }
+    ],
+    questCursor: 3,
+    localScores: [
+      { name: 'DasherPro', score: 112, time: 62.4, lv: 24 },
+      { name: 'NorthPoleAce', score: 74, time: 46.1, lv: 16 },
+      { name: 'SnowDrift', score: 42, time: 31.5, lv: 11 },
+      { name: 'ElfJunior', score: 18, time: 18.0, lv: 6 }
+    ]
+  };
+
+  let saveData = loadSave();
+
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem('santa_slay_v22');
+      if (!raw) return structuredClone(DEFAULT_SAVE);
+      const parsed = JSON.parse(raw);
+      return {
+        ...structuredClone(DEFAULT_SAVE),
+        ...parsed,
+        upgrades: { ...structuredClone(DEFAULT_SAVE.upgrades), ...(parsed.upgrades || {}) }
+      };
+    } catch {
+      return structuredClone(DEFAULT_SAVE);
+    }
+  }
+
+  function persistSave() {
+    localStorage.setItem('santa_slay_v22', JSON.stringify(saveData));
+    updateWalletUI();
+  }
+
+  function getUpgradeVal(id) {
+    const def = UPGRADE_DEFS.find(u => u.id === id);
+    const lv = Math.min(MAX_UPGRADE_LV, saveData.upgrades[id] || 1);
+    return def.values[lv - 1];
+  }
+
+  function getTotalUpgradeLevel() {
+    return Object.values(saveData.upgrades).reduce((a, b) => a + b, 0);
+  }
+
+  function countAffordableUpgrades() {
+    return UPGRADE_DEFS.filter(u => {
+      const lv = saveData.upgrades[u.id] || 1;
+      return lv < MAX_UPGRADE_LV && saveData.wallet >= u.costs[lv - 1];
+    }).length;
+  }
+
+  // =========================================================================
+  // 3. PROCEDURAL WEB AUDIO (INCLUDING JOLLY "HO HO HO!") & HAPTICS
+  // =========================================================================
+  const AudioFX = {
+    ctx: null,
+    init() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    },
+    tone(freq, type, dur, vol = 0.08, delay = 0) {
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime + delay;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur);
+    },
+    flap() {
+      this.tone(320, 'triangle', 0.09, 0.05);
+      this.tone(640, 'sine', 0.06, 0.03, 0.02);
+    },
+    gift(streak, tierMult = 1) {
+      const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+      const note = scale[Math.min(streak - 1, scale.length - 1)];
+      this.tone(note, 'sine', 0.18, 0.1);
+      if (tierMult >= 2) this.tone(note * 1.25, 'triangle', 0.22, 0.09, 0.05);
+      if (tierMult >= 5) this.tone(note * 1.5, 'sine', 0.28, 0.11, 0.1);
+      if (navigator.vibrate) navigator.vibrate(tierMult >= 2 ? [15, 20, 15] : 12);
+    },
+    hoHoHo() {
+      if (!this.ctx) return;
+      const syllables = [
+        { delay: 0.00, pitch: 155, endPitch: 130 },
+        { delay: 0.22, pitch: 165, endPitch: 138 },
+        { delay: 0.44, pitch: 185, endPitch: 142 }
+      ];
+
+      syllables.forEach(s => {
+        const t0 = this.ctx.currentTime + s.delay;
+        const dur = 0.18;
+
+        const osc = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(s.pitch, t0);
+        osc.frequency.exponentialRampToValueAtTime(s.endPitch, t0 + dur);
+
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(480, t0);
+        filter.Q.setValueAtTime(3.2, t0);
+
+        gain.gain.setValueAtTime(0.001, t0);
+        gain.gain.linearRampToValueAtTime(0.24, t0 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(t0);
+        osc.stop(t0 + dur);
+
+        this.tone(880 + s.pitch, 'sine', 0.16, 0.05, s.delay);
+      });
+
+      if (navigator.vibrate) navigator.vibrate([20, 40, 20, 40, 30]);
+    },
+    crash() {
+      this.tone(130, 'sawtooth', 0.35, 0.14);
+      if (navigator.vibrate) navigator.vibrate(65);
+    }
+  };
+
+  // =========================================================================
+  // 4. CANVAS & ARTICULATED SNAKE-SLEIGH ENGINE
+  // =========================================================================
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+
+  const W = 400;
+  const H = 700;
+  canvas.width = W;
+  canvas.height = H;
+
+  let gameState = 'MENU';
+  let lastTime = 0;
+  let run = {};
+
+  const stars = Array.from({ length: 54 }, () => ({
+    x: Math.random() * W,
+    y: Math.random() * (H * 0.75),
+    r: 0.7 + Math.random() * 1.6,
+    twinkle: Math.random() * Math.PI * 2
+  }));
+
+  const snowflakes = Array.from({ length: 42 }, () => ({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    r: 1.2 + Math.random() * 2.4,
+    vy: 28 + Math.random() * 45,
+    vx: -12 - Math.random() * 20
+  }));
+
+  let chain = [];
+  let pathHistory = [];
+  let obstacles = [];
+  let items = [];
+  let particles = [];
+  let floatingTexts = [];
+  let distanceSinceSpawn = 0;
+
+  function resetRun() {
+    const chillSeconds = getUpgradeVal('chill');
+    run = {
+      score: 0,
+      giftsCollected: 0,
+      currentCargo: 0,
+      streak: 0,
+      maxStreak: 0,
+      streakShield: false,
+      lastColor: null,
+      colorStreak: 0,
+      maxColorStreak: 0,
+      recentColors: [],
+      deliveredCount: 0,
+      lettersCount: 0,
+      maxCarts: 1,
+      elapsed: 0,
+      speed: 175,
+      baseSpeed: 175,
+      maxSpeed: 325,
+      chillTimer: chillSeconds // Removes obstacles during this window
+    };
+
+    chain = [
+      { type: 'reindeer', x: 132, y: H * 0.44, vy: 0, angle: 0 },
+      { type: 'sleigh', x: 90, y: H * 0.44, angle: 0 }
+    ];
+
+    pathHistory = [];
+    for (let i = 0; i < 240; i++) {
+      pathHistory.push({ x: 132 - i * 2, y: H * 0.44 });
+    }
+
+    obstacles = [];
+    items = [];
+    particles = [];
+    floatingTexts = [];
+    distanceSinceSpawn = 220;
+    document.getElementById('hud-score').textContent = '0';
+    updateStreakHUD();
+    syncCargoCarts();
+  }
+
+  function syncCargoCarts() {
+    const capPerCart = getUpgradeVal('capacity');
+    const extraCarts = Math.min(7, Math.floor(run.currentCargo / capPerCart));
+    const desiredLen = 2 + extraCarts;
+
+    while (chain.length < desiredLen) {
+      const tail = chain[chain.length - 1];
+      chain.push({ type: 'cart', x: tail.x - 32, y: tail.y, angle: tail.angle });
+    }
+    while (chain.length > desiredLen) {
+      chain.pop();
+    }
+
+    const totalCarts = 1 + extraCarts;
+    if (totalCarts > run.maxCarts) run.maxCarts = totalCarts;
+    updateQuestProgress('maxCarts', run.maxCarts, true);
+
+    document.getElementById('hud-cargo').textContent =
+      `🛷 ${run.currentCargo % capPerCart}/${capPerCart} • ${totalCarts} Cart${totalCarts > 1 ? 's' : ''}`;
+  }
+
+  function flap() {
+    if (gameState !== 'PLAYING') return;
+    AudioFX.init();
+    AudioFX.flap();
+
+    const extraCarts = chain.length - 2;
+    const handlingMult = getUpgradeVal('handling');
+    const weightPenalty = extraCarts * 14 * handlingMult;
+    const jumpVel = Math.max(-230, -345 + weightPenalty);
+
+    chain[0].vy = jumpVel;
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (gameState === 'PLAYING') flap();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' || e.code === 'ArrowUp') {
+      if (gameState === 'PLAYING') {
+        e.preventDefault();
+        flap();
+      }
+    }
+  });
+
+  function startGame() {
+    AudioFX.init();
+    closeDrawer();
+    document.getElementById('menu-overlay').classList.add('hidden');
+    document.getElementById('hud').classList.remove('hidden');
+    resetRun();
+    gameState = 'PLAYING';
+    flap();
+  }
+
+  // =========================================================================
+  // 5. OBSTACLE & TIERED MULTI-COLOR GIFT SPAWNING
+  // =========================================================================
+  function rollGiftSpec() {
+    const [pBig, pMega, pGold] = getUpgradeVal('quality');
+    const r = Math.random();
+
+    if (r < pGold) {
+      return { colorKey: 'gold', worth: 5, size: 32, label: '5x' };
+    }
+    const colorKey = STANDARD_COLOR_KEYS[Math.floor(Math.random() * STANDARD_COLOR_KEYS.length)];
+    if (r < pGold + pMega) {
+      return { colorKey, worth: 3, size: 30, label: '3x' };
+    }
+    if (r < pGold + pMega + pBig) {
+      return { colorKey, worth: 2, size: 27, label: '2x' };
+    }
+    return { colorKey, worth: 1, size: 22, label: '' };
+  }
+
+  function spawnWave(skipObstacles = false) {
+    const gapHeight = Math.max(162, 198 - (run.speed - run.baseSpeed) * 0.2);
+    const minTop = 95;
+    const maxTop = H - gapHeight - 140;
+    const topEnd = minTop + Math.random() * (maxTop - minTop);
+    const bottomStart = topEnd + gapHeight;
+
+    // Only spawn trees & danglers when "Christhmas and Chill" is NOT active
+    if (!skipObstacles) {
+      const treeHeight = H - bottomStart;
+      const treeOrnaments = [];
+      const colors = ['#ef476f', '#ffd166', '#06d6a0', '#4cc9f0', '#f72585'];
+      for (let row = 1; row <= 4; row++) {
+        const ratio = row / 4.6;
+        const yOff = bottomStart + 18 + ratio * (treeHeight - 24);
+        const maxSpread = 10 + ratio * 42;
+        treeOrnaments.push({ dx: -maxSpread * 0.55, y: yOff, color: colors[(row + 1) % colors.length] });
+        treeOrnaments.push({ dx: maxSpread * 0.55, y: yOff + 4, color: colors[(row + 3) % colors.length] });
+      }
+
+      obstacles.push({
+        x: W + 62,
+        baseWidth: 118,
+        topEnd,
+        bottomStart,
+        treeOrnaments,
+        danglerOffsets: [
+          { dx: -16, len: topEnd, style: 'cherry' },
+          { dx: 18, len: Math.max(65, topEnd - 22), style: 'ornament' }
+        ]
+      });
+    }
+
+    const midY = topEnd + gapHeight * 0.5;
+    const riskyOffset = (Math.random() - 0.5) * (gapHeight * 0.52);
+
+    const g1 = rollGiftSpec();
+    items.push({
+      kind: 'gift',
+      ...g1,
+      x: W + 62,
+      y: midY + riskyOffset,
+      r: g1.size * 0.65,
+      bob: Math.random() * Math.PI * 2,
+      collected: false,
+      missed: false
+    });
+
+    const g2 = rollGiftSpec();
+    const nextY = 160 + Math.random() * (H - 320);
+    items.push({
+      kind: 'gift',
+      ...g2,
+      x: W + 210,
+      y: nextY,
+      r: g2.size * 0.65,
+      bob: Math.random() * Math.PI * 2,
+      collected: false,
+      missed: false
+    });
+
+    const [, mailChance] = getUpgradeVal('delivery');
+    if (Math.random() < mailChance) {
+      items.push({
+        kind: 'letter',
+        x: W + 138,
+        y: midY - riskyOffset * 0.6,
+        r: 16,
+        bob: 0,
+        collected: false,
+        missed: false
+      });
+    }
+  }
+
+  function addFloatingText(x, y, text, color = '#ffd166') {
+    floatingTexts.push({ x, y, text, color, life: 1.15 });
+  }
+
+  // =========================================================================
+  // 6. UPDATE LOOP
+  // =========================================================================
+  function update(dt) {
+    stars.forEach(s => s.twinkle += dt * 2.5);
+    snowflakes.forEach(f => {
+      f.x += f.vx * dt;
+      f.y += f.vy * dt;
+      if (f.y > H) { f.y = -5; f.x = Math.random() * W; }
+      if (f.x < 0) f.x = W;
+    });
+
+    if (gameState !== 'PLAYING') return;
+
+    run.elapsed += dt;
+    updateQuestProgress('runTime', Math.floor(run.elapsed), true);
+
+    run.speed = Math.min(run.maxSpeed, run.baseSpeed + run.elapsed * 2.3);
+
+    // "Christhmas and Chill" removes obstacles while active
+    const isChillActive = run.chillTimer > 0;
+    const chillPill = document.getElementById('hud-chill');
+    if (isChillActive) {
+      run.chillTimer = Math.max(0, run.chillTimer - dt);
+      chillPill.style.display = 'flex';
+      chillPill.textContent = `❄️ CHILL ${run.chillTimer.toFixed(1)}s`;
+    } else {
+      chillPill.style.display = 'none';
+    }
+
+    const lead = chain[0];
+    const extraCarts = chain.length - 2;
+    const handlingMult = getUpgradeVal('handling');
+    const gravity = 980 + extraCarts * 55 * handlingMult;
+
+    lead.vy += gravity * dt;
+    lead.y += lead.vy * dt;
+    lead.angle = Math.max(-0.55, Math.min(0.65, lead.vy / 480));
+
+    for (let i = 0; i < pathHistory.length; i++) {
+      pathHistory[i].x -= run.speed * dt;
+    }
+    pathHistory.unshift({ x: lead.x, y: lead.y });
+    if (pathHistory.length > 420) pathHistory.pop();
+
+    const spacings = [0, 42, 74, 104, 134, 164, 194, 224, 254];
+    for (let c = 1; c < chain.length; c++) {
+      const seg = chain[c];
+      const targetDist = spacings[c] || (42 + (c - 1) * 30);
+
+      let accDist = 0;
+      let chosen = pathHistory[pathHistory.length - 1];
+      for (let i = 1; i < pathHistory.length; i++) {
+        const dx = pathHistory[i].x - pathHistory[i - 1].x;
+        const dy = pathHistory[i].y - pathHistory[i - 1].y;
+        const d = Math.hypot(dx, dy);
+        if (accDist + d >= targetDist) {
+          const t = (targetDist - accDist) / (d || 1);
+          chosen = {
+            x: pathHistory[i - 1].x + dx * t,
+            y: pathHistory[i - 1].y + dy * t
+          };
+          break;
+        }
+        accDist += d;
+      }
+
+      const followRate = Math.max(10, 22 - c * 1.1);
+      seg.y += (chosen.y - seg.y) * Math.min(1, followRate * dt);
+      seg.x = lead.x - targetDist;
+
+      const ahead = chain[c - 1];
+      seg.angle = Math.atan2(ahead.y - seg.y, ahead.x - seg.x) * 0.75;
+    }
+
+    // Ceiling & Ground Bounds
+    if (lead.y < 24) {
+      lead.y = 24;
+      lead.vy = 0;
+    }
+    if (lead.y > H - 42) {
+      triggerGameOver();
+      return;
+    }
+
+    // Spawn waves (skipping obstacles while Chill timer is active)
+    distanceSinceSpawn += run.speed * dt;
+    const spawnSpacing = Math.max(285, 265 + run.speed * 0.22);
+    if (distanceSinceSpawn >= spawnSpacing) {
+      spawnWave(isChillActive);
+      distanceSinceSpawn = 0;
+    }
+
+    // Update Obstacles & Check Collisions
+    for (let i = obstacles.length - 1; i >= 0; i--) {
+      const ob = obstacles[i];
+      ob.x -= run.speed * dt;
+
+      for (let c = 0; c < chain.length; c++) {
+        const seg = chain[c];
+        const rx = c === 0 ? 13 : c === 1 ? 16 : 10;
+        const ry = c === 0 ? 10 : c === 1 ? 12 : 8;
+
+        const inTopX = seg.x + rx > ob.x - 28 && seg.x - rx < ob.x + 28;
+        if (inTopX && seg.y - ry < ob.topEnd - 6) {
+          triggerGameOver();
+          return;
+        }
+
+        const treeHeight = H - ob.bottomStart;
+        if (seg.y + ry > ob.bottomStart + 8) {
+          const depthRatio = Math.min(1, (seg.y + ry - ob.bottomStart) / treeHeight);
+          const halfWidthAtY = 6 + depthRatio * (ob.baseWidth * 0.44);
+          if (Math.abs(seg.x - ob.x) < halfWidthAtY + rx * 0.55) {
+            triggerGameOver();
+            return;
+          }
+        }
+      }
+
+      if (ob.x < -100) obstacles.splice(i, 1);
+    }
+
+    const magnetRadius = getUpgradeVal('magnet');
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i];
+      it.x -= run.speed * dt;
+      it.bob += dt * 4.5;
+
+      if (magnetRadius > 0) {
+        const dist = Math.hypot(lead.x - it.x, lead.y - it.y);
+        if (dist < magnetRadius) {
+          it.x += (lead.x - it.x) * 6 * dt;
+          it.y += (lead.y - it.y) * 6 * dt;
+        }
+      }
+
+      const hitLead = Math.hypot(lead.x - it.x, lead.y - it.y) < it.r + 18;
+      const hitSleigh = Math.hypot(chain[1].x - it.x, chain[1].y - it.y) < it.r + 20;
+
+      if (!it.collected && (hitLead || hitSleigh)) {
+        it.collected = true;
+        if (it.kind === 'gift') {
+          collectGift(it);
+        } else {
+          collectLetter(it.x, it.y);
+        }
+        items.splice(i, 1);
+        continue;
+      }
+
+      if (!it.collected && !it.missed && it.x < chain[1].x - 28) {
+        it.missed = true;
+        if (it.kind === 'gift' && run.streak > 0) {
+          if (run.streakShield) {
+            run.streakShield = false;
+            addFloatingText(chain[1].x, chain[1].y - 26, 'SHIELD SAVED STREAK!', '#06d6a0');
+          } else {
+            run.streak = 0;
+            updateStreakHUD();
+          }
+        }
+      }
+
+      if (it.x < -50) items.splice(i, 1);
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.sway += dt * 5;
+      p.life -= dt;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+      const ft = floatingTexts[i];
+      ft.y -= 34 * dt;
+      ft.life -= dt * 0.95;
+      if (ft.life <= 0) floatingTexts.splice(i, 1);
+    }
+  }
+
+  function collectGift(it) {
+    const giftValue = it.worth || 1;
+    run.giftsCollected += giftValue;
+    run.currentCargo += 1;
+    run.recentColors.push(it.colorKey);
+    if (run.recentColors.length > 25) run.recentColors.shift();
+
+    run.streak += 1;
+    if (run.streak > run.maxStreak) run.maxStreak = run.streak;
+    if (run.streak === 5) run.streakShield = true;
+
+    if (it.colorKey === run.lastColor) {
+      run.colorStreak += 1;
+    } else {
+      run.lastColor = it.colorKey;
+      run.colorStreak = 1;
+    }
+    if (run.colorStreak > run.maxColorStreak) run.maxColorStreak = run.colorStreak;
+
+    const streakMult = run.streak >= 10 ? 4 : run.streak >= 6 ? 3 : run.streak >= 3 ? 2 : 1;
+    const totalPoints = giftValue * streakMult;
+    run.score += totalPoints;
+
+    AudioFX.gift(run.streak, giftValue);
+    document.getElementById('hud-score').textContent = run.score;
+    updateStreakHUD();
+    syncCargoCarts();
+
+    const colorMeta = GIFT_COLORS[it.colorKey] || GIFT_COLORS.red;
+    const tag = giftValue > 1 ? `+${totalPoints} (${giftValue}x ${colorMeta.name}!)` : `+${totalPoints} 🎁`;
+    addFloatingText(it.x, it.y - 12, tag, it.colorKey === 'gold' ? '#ffd166' : colorMeta.lid);
+
+    updateQuestProgress('runGifts', run.giftsCollected, true);
+    updateQuestProgress('maxStreak', run.maxStreak, true);
+    updateQuestProgress('maxColorStreak', run.maxColorStreak, true);
+    updateQuestProgress(`colorStreak_${it.colorKey}`, run.colorStreak, true);
+    updateQuestProgress('totalGifts', giftValue, false);
+  }
+
+  function collectLetter(x, y) {
+    AudioFX.hoHoHo();
+    const [offloadAmount] = getUpgradeVal('delivery');
+    const actualOffloaded = Math.min(run.currentCargo, offloadAmount);
+
+    run.currentCargo = Math.max(0, run.currentCargo - offloadAmount);
+    run.lettersCount += 1;
+    run.deliveredCount += actualOffloaded;
+    run.score += 2;
+    document.getElementById('hud-score').textContent = run.score;
+
+    syncCargoCarts();
+
+    const drops = Math.max(1, Math.min(6, actualOffloaded || 1));
+    for (let d = 0; d < drops; d++) {
+      const droppedColor = run.recentColors.pop() || STANDARD_COLOR_KEYS[d % STANDARD_COLOR_KEYS.length];
+      particles.push({
+        x: chain[1].x - d * 11,
+        y: chain[1].y + 10,
+        vx: -28 - Math.random() * 22,
+        vy: 75 + Math.random() * 30,
+        sway: Math.random() * Math.PI * 2,
+        colorKey: droppedColor,
+        life: 2.5
+      });
+    }
+
+    addFloatingText(
+      W * 0.5,
+      y - 16,
+      `${actualOffloaded} delivered to children!`,
+      '#06d6a0'
+    );
+
+    updateQuestProgress('runLetters', run.lettersCount, true);
+    updateQuestProgress('runDelivered', run.deliveredCount, true);
+  }
+
+  function updateStreakHUD() {
+    const mult = run.streak >= 10 ? 4 : run.streak >= 6 ? 3 : run.streak >= 3 ? 2 : 1;
+    const shieldIcon = run.streakShield ? ' 🛡️' : '';
+    document.getElementById('hud-streak').textContent = `Streak: ${run.streak} (${mult}x)${shieldIcon}`;
+
+    const cName = run.lastColor ? GIFT_COLORS[run.lastColor].name : 'None';
+    const cHex = run.lastColor ? GIFT_COLORS[run.lastColor].lid : '#94a3b8';
+    const el = document.getElementById('hud-color-streak');
+    el.textContent = run.colorStreak > 0 ? `${cName} Chain: ${run.colorStreak}` : 'Color Chain: 0';
+    el.style.color = cHex;
+  }
+
+  // =========================================================================
+  // 7. SIDE QUESTS TRACKER
+  // =========================================================================
+  function updateQuestProgress(type, value, isRunMax) {
+    let anyCompleted = false;
+    saveData.quests.forEach(q => {
+      if (q.completed || q.type !== type) return;
+      if (isRunMax) {
+        if (value > q.progress) q.progress = Math.min(q.target, value);
+      } else {
+        q.progress = Math.min(q.target, q.progress + value);
+      }
+      if (q.progress >= q.target) {
+        q.completed = true;
+        anyCompleted = true;
+        showQuestToast(q.title);
+      }
+    });
+    if (anyCompleted) {
+      persistSave();
+      updateQuestDot();
+    }
+  }
+
+  function showQuestToast(title) {
+    const toast = document.getElementById('quest-toast');
+    toast.textContent = `📜 Quest Done: ${title}! Claim in Menu`;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  function updateQuestDot() {
+    const hasReady = saveData.quests.some(q => q.completed);
+    document.getElementById('quest-dot').classList.toggle('hidden', !hasReady);
+  }
+
+  // =========================================================================
+  // 8. GAME OVER & LEADERBOARD SYNC
+  // =========================================================================
+  async function triggerGameOver() {
+    gameState = 'GAMEOVER';
+    AudioFX.crash();
+
+    saveData.wallet += run.giftsCollected;
+    const entry = {
+      name: saveData.playerName,
+      score: run.score,
+      time: Number(run.elapsed.toFixed(1)),
+      lv: getTotalUpgradeLevel()
+    };
+
+    saveData.localScores.push(entry);
+    saveData.localScores.sort((a, b) => b.score - a.score || b.time - a.time);
+    saveData.localScores = saveData.localScores.slice(0, 15);
+    persistSave();
+
+    if (window.cloudDB && run.score > 0) {
+      window.cloudDB.submit(entry).catch(() => {});
+    }
+
+    document.getElementById('hud').classList.add('hidden');
+    document.getElementById('start-card').classList.add('hidden');
+    document.getElementById('gameover-card').classList.remove('hidden');
+    document.getElementById('menu-overlay').classList.remove('hidden');
+
+    document.getElementById('go-score').textContent = run.score;
+    document.getElementById('go-gifts').textContent = `+${run.giftsCollected} 🎁`;
+    document.getElementById('go-streak').textContent = `${run.maxStreak}x`;
+    document.getElementById('go-time').textContent = `${run.elapsed.toFixed(1)}s`;
+
+    const affordable = countAffordableUpgrades();
+    document.getElementById('go-upgrade-btn').textContent =
+      affordable > 0 ? `🛠️ Upgrades (${affordable})` : '🛠️ Upgrades';
+
+    updateRivalPrompt(entry);
+  }
+
+  async function updateRivalPrompt(myEntry) {
+    const banner = document.getElementById('rival-banner');
+    let board = saveData.localScores;
+    if (window.cloudDB) {
+      try {
+        const remote = await window.cloudDB.fetchTop();
+        if (remote.length) board = remote;
+      } catch {}
+    }
+
+    const idx = board.findIndex(r => r.name === myEntry.name && r.score === myEntry.score);
+    if (idx === 0) {
+      banner.innerHTML = `👑 <strong>#1 Top Slay!</strong> You hold the global record!`;
+    } else if (idx > 0) {
+      const above = board[idx - 1];
+      const diff = above.score - myEntry.score;
+      banner.innerHTML = diff === 0
+        ? `⚡ Tied with <strong>${above.name} (#${idx})</strong>! Survive ${(above.time - myEntry.time + 0.1).toFixed(1)}s longer to pass!`
+        : `🎯 Ranked <strong>#${idx + 1}</strong> — Only <strong>${diff} pt${diff > 1 ? 's' : ''}</strong> behind <strong>${above.name} (#${idx})</strong>!`;
+    } else {
+      const tenth = board[Math.min(9, board.length - 1)];
+      const diff = tenth ? Math.max(1, tenth.score - myEntry.score) : 10;
+      banner.innerHTML = `🚀 Score <strong>${diff} more pts</strong> to break into the Top 10!`;
+    }
+  }
+
+  // =========================================================================
+  // 9. CUSTOM VECTOR ART RENDERER
+  // =========================================================================
+  function draw() {
+    const speedRatio = Math.min(1, (run.speed - 175) / 150);
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, speedRatio > 0.6 ? '#071921' : '#080e24');
+    sky.addColorStop(0.65, speedRatio > 0.6 ? '#0d3b3e' : '#13224a');
+    sky.addColorStop(1, '#1d3557');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // Stars (Moon removed for a cleaner night sky)
+    stars.forEach(s => {
+      const alpha = 0.35 + Math.sin(s.twinkle) * 0.35;
+      ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Snowy Hills
+    ctx.fillStyle = '#d8e2dc';
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(0, H - 55);
+    ctx.quadraticCurveTo(W * 0.3, H - 85, W * 0.6, H - 50);
+    ctx.quadraticCurveTo(W * 0.85, H - 30, W, H - 62);
+    ctx.lineTo(W, H);
+    ctx.fill();
+
+    // Obstacles
+    obstacles.forEach(ob => {
+      drawTopDanglers(ob);
+      drawDecoratedWideTree(ob);
+    });
+
+    // Floating Multi-Color Gift Boxes & Letters to Santa
+    items.forEach(it => {
+      const y = it.y + Math.sin(it.bob) * 5;
+      if (it.kind === 'gift') {
+        drawProperGiftBox(it.x, y, it.size, it.colorKey, it.label);
+      } else {
+        drawLetterScroll(it.x, y);
+      }
+    });
+
+    // Dropped Mini Gift Boxes
+    particles.forEach(p => {
+      const px = p.x + Math.sin(p.sway) * 5;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(px - 8, p.y - 13);
+      ctx.lineTo(px - 3, p.y - 5);
+      ctx.moveTo(px + 8, p.y - 13);
+      ctx.lineTo(px + 3, p.y - 5);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(255, 248, 231, 0.9)';
+      ctx.beginPath();
+      ctx.arc(px, p.y - 13, 8, Math.PI, 0);
+      ctx.fill();
+      ctx.restore();
+
+      drawProperGiftBox(px, p.y, 12, p.colorKey, '');
+    });
+
+    // Articulated Chain (no shield circle; clean sleigh & reindeer)
+    drawGoldenReins();
+    for (let c = chain.length - 1; c >= 0; c--) {
+      const seg = chain[c];
+      if (seg.type === 'cart') drawCargoCart(seg, c);
+      else if (seg.type === 'sleigh') drawSantaSleigh(seg);
+      else drawRudolph(seg);
+    }
+
+    // Snowflakes
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+    snowflakes.forEach(f => {
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Floating Popups
+    floatingTexts.forEach(ft => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, ft.life);
+      ctx.font = '900 15px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = ft.color;
+      ctx.shadowColor = '#000';
+      ctx.shadowBlur = 6;
+      ctx.fillText(ft.text, ft.x, ft.y);
+      ctx.restore();
+    });
+  }
+
+  function drawProperGiftBox(x, y, size, colorKey = 'red', label = '') {
+    const pal = GIFT_COLORS[colorKey] || GIFT_COLORS.red;
+    const half = size / 2;
+    const lidH = Math.max(3, size * 0.24);
+    const ribW = Math.max(2.2, size * 0.16);
+
+    ctx.save();
+    ctx.translate(x, y);
+
+    ctx.shadowColor = colorKey === 'gold' ? 'rgba(255, 209, 102, 0.85)' : 'rgba(0, 0, 0, 0.45)';
+    ctx.shadowBlur = colorKey === 'gold' ? 16 : 8;
+
+    ctx.fillStyle = pal.box;
+    ctx.beginPath();
+    ctx.roundRect(-half, -half + lidH * 0.6, size, size - lidH * 0.6, 3);
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = pal.shade;
+    ctx.fillRect(half * 0.35, -half + lidH, half * 0.65, size - lidH);
+
+    ctx.fillStyle = pal.ribbon;
+    ctx.fillRect(-ribW / 2, -half + lidH * 0.6, ribW, size - lidH * 0.6);
+
+    ctx.fillStyle = pal.lid;
+    ctx.beginPath();
+    ctx.roundRect(-half - 1.5, -half, size + 3, lidH, 2);
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+    ctx.fillRect(-half, -half + lidH, size, 1.5);
+
+    ctx.fillStyle = pal.ribbon;
+    ctx.fillRect(-ribW / 2, -half, ribW, lidH);
+
+    const bowR = Math.max(2.5, size * 0.18);
+    ctx.strokeStyle = pal.ribbon;
+    ctx.lineWidth = Math.max(1.6, size * 0.09);
+
+    ctx.beginPath();
+    ctx.ellipse(-bowR * 0.85, -half - bowR * 0.55, bowR, bowR * 0.58, -0.35, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.ellipse(bowR * 0.85, -half - bowR * 0.55, bowR, bowR * 0.58, 0.35, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = pal.ribbonDark;
+    ctx.beginPath();
+    ctx.arc(0, -half - 1, Math.max(1.6, ribW * 0.55), 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+    ctx.fillRect(-half + 2, -half + lidH + 2, 2.5, size * 0.35);
+
+    if (label) {
+      ctx.fillStyle = '#090d1e';
+      ctx.beginPath();
+      ctx.roundRect(-10, 1, 20, 12, 4);
+      ctx.fill();
+
+      ctx.font = '900 9px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#ffd166';
+      ctx.fillText(label, 0, 7.5);
+    }
+
+    ctx.restore();
+  }
+
+  function drawTopDanglers(ob) {
+    ctx.fillStyle = '#1b4332';
+    ctx.fillRect(ob.x - 36, 0, 72, 14);
+
+    ob.danglerOffsets.forEach(d => {
+      const dx = ob.x + d.dx;
+      ctx.strokeStyle = '#ffd166';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(dx, 10);
+      ctx.lineTo(dx, d.len - 14);
+      ctx.stroke();
+
+      if (d.style === 'cherry') {
+        ctx.fillStyle = '#2d6a4f';
+        ctx.beginPath();
+        ctx.ellipse(dx - 8, d.len - 18, 9, 5, -0.4, 0, Math.PI * 2);
+        ctx.ellipse(dx + 8, d.len - 18, 9, 5, 0.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#d90429';
+        ctx.beginPath();
+        ctx.arc(dx - 6, d.len - 8, 8, 0, Math.PI * 2);
+        ctx.arc(dx + 6, d.len - 6, 8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(255,255,255,0.65)';
+        ctx.beginPath();
+        ctx.arc(dx - 8, d.len - 10, 2.3, 0, Math.PI * 2);
+        ctx.arc(dx + 4, d.len - 8, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = '#ef476f';
+        ctx.beginPath();
+        ctx.arc(dx, d.len - 10, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffd166';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(dx - 10, d.len - 10);
+        ctx.lineTo(dx + 10, d.len - 10);
+        ctx.stroke();
+      }
+    });
+  }
+
+  function drawDecoratedWideTree(ob) {
+    const topY = ob.bottomStart + 14;
+    const baseY = H;
+    const tiers = 5;
+    const maxHalfBase = ob.baseWidth * 0.5;
+
+    for (let t = tiers - 1; t >= 0; t--) {
+      const progressTop = t / tiers;
+      const progressBot = (t + 1) / tiers;
+
+      const y0 = topY + progressTop * (baseY - topY) - (t === 0 ? 0 : 10);
+      const y1 = topY + progressBot * (baseY - topY) + 4;
+
+      const halfWTop = progressTop * (maxHalfBase * 0.55);
+      const halfWBot = 10 + Math.pow(progressBot, 1.15) * (maxHalfBase - 10);
+
+      ctx.fillStyle = t % 2 === 0 ? '#1b4332' : '#2d6a4f';
+      ctx.beginPath();
+      ctx.moveTo(ob.x - halfWTop, y0);
+      ctx.lineTo(ob.x - halfWBot, y1);
+      ctx.lineTo(ob.x - halfWBot * 0.62, y1 - 7);
+      ctx.lineTo(ob.x - halfWBot * 0.28, y1 + 3);
+      ctx.lineTo(ob.x, y1 - 5);
+      ctx.lineTo(ob.x + halfWBot * 0.28, y1 + 3);
+      ctx.lineTo(ob.x + halfWBot * 0.62, y1 - 7);
+      ctx.lineTo(ob.x + halfWBot, y1);
+      ctx.lineTo(ob.x + halfWTop, y0);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = '#52b788';
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 209, 102, 0.78)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(ob.x - halfWBot * 0.78, y1 - 9);
+      ctx.quadraticCurveTo(ob.x, y1 + 2, ob.x + halfWBot * 0.78, y1 - 9);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ob.treeOrnaments.forEach(orn => {
+      ctx.save();
+      ctx.fillStyle = orn.color;
+      ctx.shadowColor = orn.color;
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.arc(ob.x + orn.dx, orn.y, 4.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+      ctx.beginPath();
+      ctx.arc(ob.x + orn.dx - 1.3, orn.y - 1.3, 1.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    drawStar(ob.x, ob.bottomStart + 8, 5, 13, 6, '#ffd166');
+  }
+
+  function drawStar(cx, cy, spikes, outerR, innerR, color) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 14;
+    ctx.beginPath();
+    let rot = (Math.PI / 2) * 3;
+    const step = Math.PI / spikes;
+    ctx.moveTo(cx, cy - outerR);
+    for (let i = 0; i < spikes; i++) {
+      ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+      rot += step;
+      ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+      rot += step;
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawGoldenReins() {
+    if (chain.length < 2) return;
+    ctx.save();
+    ctx.strokeStyle = '#ffd166';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(chain[1].x + 12, chain[1].y - 2);
+    ctx.quadraticCurveTo((chain[0].x + chain[1].x) / 2, chain[1].y + 8, chain[0].x - 6, chain[0].y - 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#e09f3e';
+    ctx.lineWidth = 3;
+    for (let c = 2; c < chain.length; c++) {
+      ctx.beginPath();
+      ctx.moveTo(chain[c - 1].x - 14, chain[c - 1].y + 4);
+      ctx.lineTo(chain[c].x + 12, chain[c].y + 4);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawRudolph(seg) {
+    ctx.save();
+    ctx.translate(seg.x, seg.y);
+    ctx.rotate(seg.angle);
+
+    ctx.fillStyle = '#9c6644';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 14, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(12, -6, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#ede0d4';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(10, -11);
+    ctx.lineTo(7, -19);
+    ctx.moveTo(12, -11);
+    ctx.lineTo(15, -18);
+    ctx.stroke();
+
+    ctx.fillStyle = '#ff002b';
+    ctx.shadowColor = '#ff002b';
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.arc(18, -6, 3.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  // Detailed Santa Claus in his Sleigh (coat, belt, face, fluffy beard, mustache, floppy hat & pom-pom)
+  function drawSantaSleigh(seg) {
+    ctx.save();
+    ctx.translate(seg.x, seg.y);
+    ctx.rotate(seg.angle);
+
+    // 1. Gift Sack tucked behind Santa
+    ctx.fillStyle = '#8d5b4c';
+    ctx.beginPath();
+    ctx.arc(-11, -6, 7.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2. Santa's Red Torso & White Fur Trim
+    ctx.fillStyle = '#d90429';
+    ctx.beginPath();
+    ctx.roundRect(-8, -11, 14, 12, 4);
+    ctx.fill();
+
+    // Black Belt & Gold Buckle
+    ctx.fillStyle = '#1b1b1e';
+    ctx.fillRect(-8, -5, 14, 3);
+    ctx.strokeStyle = '#ffd166';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(0, -5.3, 4, 3.6);
+
+    // Santa's Arm holding the reins
+    ctx.strokeStyle = '#d90429';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(1, -8);
+    ctx.lineTo(11, -4);
+    ctx.stroke();
+    // White Mitten
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(12, -4, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 3. Santa's Head (Rosy face & nose)
+    ctx.fillStyle = '#ffcdb2';
+    ctx.beginPath();
+    ctx.arc(0, -15, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rosy Nose & Eye
+    ctx.fillStyle = '#e56b6f';
+    ctx.beginPath();
+    ctx.arc(5.2, -15, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#1b1b1e';
+    ctx.beginPath();
+    ctx.arc(2.5, -16.5, 1.1, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 4. Fluffy White Beard & Mustache
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(2.5, -12, 4.5, 0, Math.PI);
+    ctx.arc(0, -11.5, 4.2, 0, Math.PI);
+    ctx.fill();
+    // Mustache
+    ctx.beginPath();
+    ctx.ellipse(4.5, -13.3, 3.2, 1.4, 0.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 5. Santa Hat (Red cone, white fur brim, trailing white pom-pom)
+    ctx.fillStyle = '#d90429';
+    ctx.beginPath();
+    ctx.moveTo(-5.5, -18);
+    ctx.lineTo(5, -18);
+    ctx.quadraticCurveTo(-2, -26, -11, -22);
+    ctx.closePath();
+    ctx.fill();
+
+    // Hat Fur Brim
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(-6, -19.5, 12, 3.2, 1.5);
+    ctx.fill();
+
+    // Hat Pom-Pom
+    ctx.beginPath();
+    ctx.arc(-11.5, -22, 2.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 6. Gold Runners
+    ctx.strokeStyle = '#ffd166';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(-18, 12);
+    ctx.lineTo(16, 12);
+    ctx.quadraticCurveTo(22, 12, 22, 6);
+    ctx.stroke();
+
+    // 7. Curved Red & Gold Sleigh Body
+    ctx.fillStyle = '#ef233c';
+    ctx.beginPath();
+    ctx.roundRect(-18, -3, 34, 13, 5);
+    ctx.fill();
+    ctx.strokeStyle = '#ffd166';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawCargoCart(seg, idx) {
+    ctx.save();
+    ctx.translate(seg.x, seg.y);
+    ctx.rotate(seg.angle);
+
+    ctx.fillStyle = idx % 2 === 0 ? '#b5179e' : '#d90429';
+    ctx.beginPath();
+    ctx.roundRect(-13, -3, 26, 12, 4);
+    ctx.fill();
+
+    drawProperGiftBox(-5, -6, 8, 'gold', '');
+    drawProperGiftBox(5, -7, 8, 'green', '');
+
+    ctx.strokeStyle = '#ffd166';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-13, 11);
+    ctx.lineTo(13, 11);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawLetterScroll(x, y) {
+    ctx.save();
+    ctx.shadowColor = '#06d6a0';
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = '#fff8e7';
+    ctx.beginPath();
+    ctx.roundRect(x - 14, y - 10, 28, 20, 4);
+    ctx.fill();
+
+    ctx.strokeStyle = '#d4a373';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(x - 14, y - 10);
+    ctx.lineTo(x, y + 1);
+    ctx.lineTo(x + 14, y - 10);
+    ctx.stroke();
+
+    ctx.fillStyle = '#d90429';
+    ctx.beginPath();
+    ctx.arc(x, y + 1, 3.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function loop(ts) {
+    const dt = Math.min(0.05, (ts - lastTime) / 1000 || 0.016);
+    lastTime = ts;
+
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  // =========================================================================
+  // 10. MENU DRAWERS (UPGRADES, SIDE QUESTS, LEADERBOARD)
+  // =========================================================================
+  function updateWalletUI() {
+    document.getElementById('wallet-count').textContent = saveData.wallet;
+    const affordable = countAffordableUpgrades();
+    const goBtn = document.getElementById('go-upgrade-btn');
+    if (goBtn) {
+      goBtn.textContent = affordable > 0 ? `🛠️ Upgrades (${affordable})` : '🛠️ Upgrades';
+    }
+  }
+
+  function openDrawer(tab) {
+    const drawer = document.getElementById('drawer');
+    const title = document.getElementById('drawer-title');
+    const body = document.getElementById('drawer-body');
+    drawer.classList.remove('hidden');
+
+    if (tab === 'upgrades') {
+      title.textContent = `🛠️ Slay Upgrades (🎁 ${saveData.wallet})`;
+      body.innerHTML = UPGRADE_DEFS.map(u => {
+        const lv = saveData.upgrades[u.id] || 1;
+        const isMax = lv >= MAX_UPGRADE_LV;
+        const cost = isMax ? 0 : u.costs[lv - 1];
+        const pips = Array.from({ length: MAX_UPGRADE_LV }, (_, idx) =>
+          `<div class="pip ${idx + 1 <= lv ? 'filled' : ''}"></div>`
+        ).join('');
+        return `
+          <div class="card-item">
+            <div class="card-info">
+              <h4>${u.name} <span style="color:var(--gold)">Lv ${lv}/${MAX_UPGRADE_LV}</span></h4>
+              <p>${u.desc(lv)}</p>
+              <div class="pips">${pips}</div>
+            </div>
+            <button class="action-btn" ${isMax || saveData.wallet < cost ? 'disabled' : ''} onclick="buyUpgrade('${u.id}')">
+              ${isMax ? 'MAXED' : `🎁 ${cost}`}
+            </button>
+          </div>
+        `;
+      }).join('');
+    } else if (tab === 'quests') {
+      title.textContent = '📜 Side Quests';
+      body.innerHTML = saveData.quests.map((q, idx) => {
+        const pct = Math.min(100, Math.round((q.progress / q.target) * 100));
+        return `
+          <div class="card-item">
+            <div class="card-info" style="flex:1;">
+              <h4>${q.title}</h4>
+              <p>${q.desc} (${q.progress}/${q.target})</p>
+              <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+            </div>
+            <button class="action-btn ${q.completed ? 'claim' : ''}" ${!q.completed ? 'disabled' : ''} onclick="claimQuest(${idx})">
+              ${q.completed ? `Claim +${q.reward}🎁` : `+${q.reward}🎁`}
+            </button>
+          </div>
+        `;
+      }).join('');
+    } else if (tab === 'leaderboard') {
+      title.textContent = '🏆 Global Top 10';
+      body.innerHTML = `
+        <div class="name-row">
+          <input id="name-input" maxlength="12" value="${saveData.playerName}" placeholder="Your Nickname" />
+          <button class="action-btn" onclick="saveNickname()">Save</button>
+        </div>
+        <div id="lb-list"><p style="font-size:13px; color:var(--text-muted);">Loading scores...</p></div>
+      `;
+      renderLeaderboardList();
+    }
+  }
+
+  function closeDrawer() {
+    document.getElementById('drawer').classList.add('hidden');
+  }
+
+  window.buyUpgrade = function(id) {
+    const def = UPGRADE_DEFS.find(u => u.id === id);
+    const lv = saveData.upgrades[id] || 1;
+    if (lv >= MAX_UPGRADE_LV) return;
+    const cost = def.costs[lv - 1];
+    if (saveData.wallet < cost) return;
+
+    saveData.wallet -= cost;
+    saveData.upgrades[id] = lv + 1;
+    persistSave();
+    openDrawer('upgrades');
+  };
+
+  window.claimQuest = function(idx) {
+    const q = saveData.quests[idx];
+    if (!q || !q.completed) return;
+
+    saveData.wallet += q.reward;
+    const nextDef = QUEST_POOL[saveData.questCursor % QUEST_POOL.length];
+    saveData.questCursor += 1;
+    saveData.quests[idx] = { ...nextDef, progress: 0, completed: false };
+
+    persistSave();
+    updateQuestDot();
+    openDrawer('quests');
+  };
+
+  window.saveNickname = function() {
+    const val = document.getElementById('name-input').value.trim();
+    if (val.length >= 2) {
+      saveData.playerName = val;
+      persistSave();
+      renderLeaderboardList();
+    }
+  };
+
+  async function renderLeaderboardList() {
+    const container = document.getElementById('lb-list');
+    let scores = saveData.localScores;
+    if (window.cloudDB) {
+      try {
+        const remote = await window.cloudDB.fetchTop();
+        if (remote.length) scores = remote;
+      } catch {}
+    }
+
+    container.innerHTML = scores.slice(0, 10).map((s, i) => `
+      <div class="lb-row ${s.name === saveData.playerName ? 'me' : ''}">
+        <div>
+          <strong>#${i + 1} ${s.name}</strong>
+          <span style="font-size:11px; color:var(--text-muted); margin-left:6px;">Lv.${s.lv || 6}</span>
+        </div>
+        <div style="text-align:right;">
+          <strong style="color:var(--gold);">${s.score} pts</strong>
+          <span style="font-size:11px; color:var(--text-muted); margin-left:6px;">(${s.time}s)</span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  updateWalletUI();
+  updateQuestDot();
+  resetRun();
+  requestAnimationFrame(loop);
+</script>
+</body>
+</html>
