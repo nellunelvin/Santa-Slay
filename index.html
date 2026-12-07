@@ -75,6 +75,13 @@
       z-index: 5;
     }
 
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
     .hud-pill {
       background: rgba(9, 14, 34, 0.72);
       border: 1px solid rgba(255, 255, 255, 0.14);
@@ -86,6 +93,27 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      pointer-events: none;
+    }
+
+    .pause-btn {
+      background: rgba(9, 14, 34, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(6px);
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pause-btn:active {
+      transform: scale(0.92);
     }
 
     .hud-score {
@@ -158,6 +186,20 @@
       padding: calc(env(safe-area-inset-top, 16px) + 14px) 18px calc(env(safe-area-inset-bottom, 16px) + 14px);
       z-index: 10;
       transition: opacity 0.2s ease;
+    }
+
+    .pause-overlay {
+      position: absolute;
+      inset: 0;
+      max-width: 480px;
+      margin: 0 auto;
+      background: rgba(6, 10, 26, 0.72);
+      backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 20px;
+      z-index: 15;
     }
 
     .hidden {
@@ -298,7 +340,19 @@
       gap: 5px;
     }
 
-    .play-btn:active, .upgrade-cta-btn:active {
+    .secondary-btn {
+      flex: 1;
+      padding: 15px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .play-btn:active, .upgrade-cta-btn:active, .secondary-btn:active {
       transform: scale(0.97);
     }
 
@@ -551,8 +605,21 @@
       <div class="hud-sub" id="hud-streak">Streak: 1x</div>
     </div>
     <div id="hud-chill" class="hidden">❄️ CHILL</div>
-    <div style="display:flex; flex-direction:column; align-items:flex-end;">
+    <div class="hud-right">
       <div class="hud-pill" id="hud-cargo">🛷 0/4</div>
+      <button class="pause-btn" onclick="togglePause()" aria-label="Pause">⏸</button>
+    </div>
+  </div>
+
+  <!-- Pause Overlay -->
+  <div id="pause-overlay" class="pause-overlay hidden">
+    <div class="center-card">
+      <h1 style="font-size:28px;">Flight Paused</h1>
+      <p class="subtitle">Take a breather—your cargo train is hovering safely.</p>
+      <div class="btn-row">
+        <button class="secondary-btn" onclick="quitToMenu()">Menu</button>
+        <button class="play-btn" onclick="togglePause()">RESUME</button>
+      </div>
     </div>
   </div>
 
@@ -584,7 +651,7 @@
     <div id="start-card" class="center-card">
       <h1>Santa Slay</h1>
       <p class="subtitle">
-        Tap to fly! <strong>Only gifts score points</strong>—every few gifts hitch a heavy cargo bogie to your tail. Grab rare <strong>Letters to Santa</strong> to deliver presents to children and lighten your load!
+        Tap to fly! <strong>Only gifts score points</strong>—heavy cargo bogies make climbing harder and whip around turns. Grab rare <strong>Letters to Santa</strong> to deliver presents to the village below!
       </p>
       <button class="play-btn" onclick="startGame()">TAP TO LAUNCH</button>
     </div>
@@ -758,7 +825,7 @@
     {
       id: 'handling',
       name: 'Clause Control',
-      desc: (lv) => `Reduces cargo weight drag by ${[0, 10, 20, 30, 40, 50, 60, 70, 80][lv - 1]}% for sharper climbs.`,
+      desc: (lv) => `Reduces cargo climb drag & tail whip by ${[0, 10, 20, 30, 40, 50, 60, 70, 80][lv - 1]}%.`,
       values: [1.0, 0.90, 0.80, 0.70, 0.60, 0.50, 0.40, 0.30, 0.20],
       costs: STEEP_COSTS_B
     },
@@ -784,7 +851,6 @@
 
   const MAX_UPGRADE_LV = 9;
 
-  // All achievements/quests open from the beginning without a 3-item cap
   const QUEST_POOL = [
     { id: 'q_color3', title: 'Monochrome Start', desc: 'Collect 3 gifts of the SAME color in a row', type: 'maxColorStreak', target: 3, reward: 25 },
     { id: 'q_red3', title: 'Crimson Collector', desc: 'Collect 3 Crimson Red gifts in a row', type: 'colorStreak_red', target: 3, reward: 35 },
@@ -817,11 +883,10 @@
 
   function loadSave() {
     try {
-      const raw = localStorage.getItem('santa_slay_v23');
+      const raw = localStorage.getItem('santa_slay_v30') || localStorage.getItem('santa_slay_v23');
       if (!raw) return structuredClone(DEFAULT_SAVE);
       const parsed = JSON.parse(raw);
 
-      // Merge any newly added quests while keeping saved progress
       const mergedQuests = QUEST_POOL.map(def => {
         const existing = (parsed.quests || []).find(q => q.id === def.id);
         return existing
@@ -841,7 +906,7 @@
   }
 
   function persistSave() {
-    localStorage.setItem('santa_slay_v23', JSON.stringify(saveData));
+    localStorage.setItem('santa_slay_v30', JSON.stringify(saveData));
     updateWalletUI();
   }
 
@@ -947,7 +1012,7 @@
   };
 
   // =========================================================================
-  // 4. CANVAS & ARTICULATED SNAKE-SLEIGH ENGINE
+  // 4. CANVAS, PARALLAX VILLAGE & ARTICULATED TAIL-WHIP ENGINE
   // =========================================================================
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
@@ -957,18 +1022,18 @@
   canvas.width = W;
   canvas.height = H;
 
+  // Game states: 'MENU' | 'PLAYING' | 'PAUSED' | 'CRASHING' | 'GAMEOVER'
   let gameState = 'MENU';
   let lastTime = 0;
   let run = {};
 
   const stars = Array.from({ length: 54 }, () => ({
     x: Math.random() * W,
-    y: Math.random() * (H * 0.75),
+    y: Math.random() * (H * 0.72),
     r: 0.7 + Math.random() * 1.6,
     twinkle: Math.random() * Math.PI * 2
   }));
 
-  // Dense snow pool (extra flakes appear during cold "Christhmas and Chill")
   const snowflakes = Array.from({ length: 120 }, (_, i) => ({
     x: Math.random() * W,
     y: Math.random() * H,
@@ -978,11 +1043,23 @@
     chillOnly: i >= 42
   }));
 
+  // Distant Parallax Village Cottages along the snowy horizon
+  const villageCottages = [
+    { x: 35,  w: 26, h: 18, roofH: 11, lit: true },
+    { x: 92,  w: 32, h: 22, roofH: 13, lit: true },
+    { x: 165, w: 22, h: 15, roofH: 9,  lit: false },
+    { x: 230, w: 30, h: 20, roofH: 12, lit: true },
+    { x: 305, w: 25, h: 17, roofH: 10, lit: true },
+    { x: 368, w: 28, h: 19, roofH: 12, lit: true },
+    { x: 432, w: 24, h: 16, roofH: 10, lit: false }
+  ];
+
   let chain = [];
   let pathHistory = [];
   let obstacles = [];
   let items = [];
   let particles = [];
+  let crashSparks = [];
   let floatingTexts = [];
   let distanceSinceSpawn = 0;
 
@@ -1006,22 +1083,25 @@
       speed: 175,
       baseSpeed: 175,
       maxSpeed: 325,
-      chillTimer: chillSeconds
+      chillTimer: chillSeconds,
+      crashTimer: 0,
+      crashInfo: null
     };
 
     chain = [
       { type: 'reindeer', x: 132, y: H * 0.44, vy: 0, angle: 0 },
-      { type: 'sleigh', x: 90, y: H * 0.44, angle: 0 }
+      { type: 'sleigh',   x: 90,  y: H * 0.44, vy: 0, angle: 0 }
     ];
 
     pathHistory = [];
-    for (let i = 0; i < 240; i++) {
+    for (let i = 0; i < 260; i++) {
       pathHistory.push({ x: 132 - i * 2, y: H * 0.44 });
     }
 
     obstacles = [];
     items = [];
     particles = [];
+    crashSparks = [];
     floatingTexts = [];
     distanceSinceSpawn = 220;
     document.getElementById('hud-score').textContent = '0';
@@ -1036,7 +1116,13 @@
 
     while (chain.length < desiredLen) {
       const tail = chain[chain.length - 1];
-      chain.push({ type: 'cart', x: tail.x - 32, y: tail.y, angle: tail.angle });
+      chain.push({
+        type: 'cart',
+        x: tail.x - 32,
+        y: tail.y,
+        vy: tail.vy || 0,
+        angle: tail.angle
+      });
     }
     while (chain.length > desiredLen) {
       chain.pop();
@@ -1055,10 +1141,11 @@
     AudioFX.init();
     AudioFX.flap();
 
+    // Weight-scaled climb resistance: heavier trains reduce upward flap impulse
     const extraCarts = chain.length - 2;
-    const handlingMult = getUpgradeVal('handling');
-    const weightPenalty = extraCarts * 14 * handlingMult;
-    const jumpVel = Math.max(-230, -345 + weightPenalty);
+    const handlingMult = getUpgradeVal('handling'); // 1.0 at Lv1 down to 0.20 at Lv9
+    const weightPenalty = extraCarts * 22 * handlingMult;
+    const jumpVel = Math.max(-210, -355 + weightPenalty);
 
     chain[0].vy = jumpVel;
   }
@@ -1069,6 +1156,13 @@
   });
 
   window.addEventListener('keydown', (e) => {
+    if (e.code === 'Escape' || e.code === 'KeyP') {
+      if (gameState === 'PLAYING' || gameState === 'PAUSED') {
+        e.preventDefault();
+        togglePause();
+      }
+      return;
+    }
     if (e.code === 'Space' || e.code === 'ArrowUp') {
       if (gameState === 'PLAYING') {
         e.preventDefault();
@@ -1077,6 +1171,27 @@
     }
   });
 
+  window.togglePause = function() {
+    if (gameState === 'PLAYING') {
+      gameState = 'PAUSED';
+      document.getElementById('pause-overlay').classList.remove('hidden');
+    } else if (gameState === 'PAUSED') {
+      gameState = 'PLAYING';
+      lastTime = performance.now();
+      document.getElementById('pause-overlay').classList.add('hidden');
+    }
+  };
+
+  window.quitToMenu = function() {
+    gameState = 'MENU';
+    document.getElementById('pause-overlay').classList.add('hidden');
+    document.getElementById('hud').classList.add('hidden');
+    document.getElementById('gameover-card').classList.add('hidden');
+    document.getElementById('start-card').classList.remove('hidden');
+    document.getElementById('menu-overlay').classList.remove('hidden');
+    resetRun();
+  };
+
   function startGame() {
     if (!saveData.nameSet) {
       showFirstNamePrompt();
@@ -1084,6 +1199,7 @@
     }
     AudioFX.init();
     closeDrawer();
+    document.getElementById('pause-overlay').classList.add('hidden');
     document.getElementById('menu-overlay').classList.add('hidden');
     document.getElementById('hud').classList.remove('hidden');
     resetRun();
@@ -1162,7 +1278,7 @@
     }
 
     const midY = topEnd + gapHeight * 0.5;
-    const riskyOffset = (Math.random() - 0.5) * (gapHeight * 0.52);
+    const riskyOffset = (Math.random() - 0.5) * (gapHeight * 0.54);
 
     const g1 = rollGiftSpec();
     items.push({
@@ -1208,9 +1324,28 @@
   }
 
   // =========================================================================
-  // 6. UPDATE LOOP
+  // 6. UPDATE LOOP (WITH CRASH HIGHLIGHT FREEZE & TAIL-WHIP PHYSICS)
   // =========================================================================
   function update(dt) {
+    // Handle brief freeze-frame on crash so player sees exact collision cause
+    if (gameState === 'CRASHING') {
+      run.crashTimer -= dt;
+      for (let i = crashSparks.length - 1; i >= 0; i--) {
+        const sp = crashSparks[i];
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.vy += 260 * dt;
+        sp.life -= dt;
+        if (sp.life <= 0) crashSparks.splice(i, 1);
+      }
+      if (run.crashTimer <= 0) {
+        finalizeGameOver();
+      }
+      return;
+    }
+
+    if (gameState === 'PAUSED') return;
+
     const isChillActive = gameState === 'PLAYING' && run.chillTimer > 0;
     const snowSpeedMult = isChillActive ? 1.85 : 1.0;
 
@@ -1221,6 +1356,15 @@
       f.y += f.vy * snowSpeedMult * dt;
       if (f.y > H) { f.y = -5; f.x = Math.random() * W; }
       if (f.x < 0) f.x = W;
+    });
+
+    // Scroll distant village cottages gently
+    const villageSpeed = gameState === 'PLAYING' ? run.speed * 0.18 : 16;
+    villageCottages.forEach(c => {
+      c.x -= villageSpeed * dt;
+      if (c.x + c.w < -20) {
+        c.x = W + 30 + Math.random() * 25;
+      }
     });
 
     if (gameState !== 'PLAYING') return;
@@ -1242,7 +1386,9 @@
     const lead = chain[0];
     const extraCarts = chain.length - 2;
     const handlingMult = getUpgradeVal('handling');
-    const gravity = 980 + extraCarts * 55 * handlingMult;
+
+    // Stronger gravity load per trailing cart makes climbing harder when heavy
+    const gravity = 980 + extraCarts * 82 * handlingMult;
 
     lead.vy += gravity * dt;
     lead.y += lead.vy * dt;
@@ -1252,8 +1398,9 @@
       pathHistory[i].x -= run.speed * dt;
     }
     pathHistory.unshift({ x: lead.x, y: lead.y });
-    if (pathHistory.length > 420) pathHistory.pop();
+    if (pathHistory.length > 440) pathHistory.pop();
 
+    // Articulated Sleigh & Tail-Whip Inertia + Gravity Sag on Trailing Bogies
     const spacings = [0, 42, 74, 104, 134, 164, 194, 224, 254];
     for (let c = 1; c < chain.length; c++) {
       const seg = chain[c];
@@ -1276,12 +1423,27 @@
         accDist += d;
       }
 
-      const followRate = Math.max(10, 22 - c * 1.1);
-      seg.y += (chosen.y - seg.y) * Math.min(1, followRate * dt);
       seg.x = lead.x - targetDist;
 
+      if (c === 1) {
+        // Santa's main sleigh follows Rudolph tightly
+        seg.y += (chosen.y - seg.y) * Math.min(1, 20 * dt);
+      } else {
+        // Trailing cargo bogies: spring-damper tail-whip inertia + downward weight sag
+        const cartIdx = c - 1; // 1st bogie = 1, 2nd = 2...
+        const sagOffset = cartIdx * 5.2 * handlingMult;
+        const targetY = chosen.y + sagOffset;
+
+        const stiffness = Math.max(38, 86 - cartIdx * 6);
+        const damping = Math.max(5.5, 9.2 - cartIdx * 0.45);
+        const ay = (targetY - seg.y) * stiffness - (seg.vy || 0) * damping;
+
+        seg.vy = (seg.vy || 0) + ay * dt;
+        seg.y += seg.vy * dt;
+      }
+
       const ahead = chain[c - 1];
-      seg.angle = Math.atan2(ahead.y - seg.y, ahead.x - seg.x) * 0.75;
+      seg.angle = Math.atan2(ahead.y - seg.y, ahead.x - seg.x) * 0.85;
     }
 
     if (lead.y < 24) {
@@ -1289,7 +1451,7 @@
       lead.vy = 0;
     }
     if (lead.y > H - 42) {
-      triggerGameOver();
+      triggerCrash(0, 'GROUNDED!');
       return;
     }
 
@@ -1300,18 +1462,22 @@
       distanceSinceSpawn = 0;
     }
 
+    // Obstacle Collision Check across Rudolph, Sleigh, AND full-size Trailing Bogies
     for (let i = obstacles.length - 1; i >= 0; i--) {
       const ob = obstacles[i];
       ob.x -= run.speed * dt;
 
       for (let c = 0; c < chain.length; c++) {
         const seg = chain[c];
-        const rx = c === 0 ? 13 : c === 1 ? 16 : 10;
-        const ry = c === 0 ? 10 : c === 1 ? 12 : 8;
+        // Full-size hitboxes for trailing bogies (13x10) so tail-whips can clip obstacles
+        const rx = c === 0 ? 13 : c === 1 ? 16 : 13;
+        const ry = c === 0 ? 10 : c === 1 ? 12 : 10;
+
+        const segLabel = c === 0 ? 'RUDOLPH HIT!' : c === 1 ? 'SLEIGH HIT!' : `CART #${c - 1} CLIPPED!`;
 
         const inTopX = seg.x + rx > ob.x - 28 && seg.x - rx < ob.x + 28;
         if (inTopX && seg.y - ry < ob.topEnd - 6) {
-          triggerGameOver();
+          triggerCrash(c, segLabel);
           return;
         }
 
@@ -1320,7 +1486,7 @@
           const depthRatio = Math.min(1, (seg.y + ry - ob.bottomStart) / treeHeight);
           const halfWidthAtY = 6 + depthRatio * (ob.baseWidth * 0.44);
           if (Math.abs(seg.x - ob.x) < halfWidthAtY + rx * 0.55) {
-            triggerGameOver();
+            triggerCrash(c, segLabel);
             return;
           }
         }
@@ -1329,7 +1495,6 @@
       if (ob.x < -100) obstacles.splice(i, 1);
     }
 
-    // Magnet applies ONLY to gifts (never mail) and obeys the upgrade toggle switch
     const magnetRadius = saveData.magnetEnabled ? getUpgradeVal('magnet') : 0;
     for (let i = items.length - 1; i >= 0; i--) {
       const it = items[i];
@@ -1374,13 +1539,14 @@
       if (it.x < -50) items.splice(i, 1);
     }
 
+    // Parachuting Mini Gifts drifting down toward the village cottages
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       p.sway += dt * 5;
       p.life -= dt;
-      if (p.life <= 0) particles.splice(i, 1);
+      if (p.life <= 0 || p.y >= H - 46) particles.splice(i, 1);
     }
 
     for (let i = floatingTexts.length - 1; i >= 0; i--) {
@@ -1388,6 +1554,34 @@
       ft.y -= 34 * dt;
       ft.life -= dt * 0.95;
       if (ft.life <= 0) floatingTexts.splice(i, 1);
+    }
+  }
+
+  function triggerCrash(segmentIndex, reasonLabel) {
+    gameState = 'CRASHING';
+    AudioFX.crash();
+
+    const seg = chain[segmentIndex] || chain[0];
+    run.crashTimer = 0.52;
+    run.crashInfo = {
+      segIndex: segmentIndex,
+      x: seg.x,
+      y: seg.y,
+      label: reasonLabel
+    };
+
+    // Burst of impact sparks at the exact collision point
+    for (let s = 0; s < 16; s++) {
+      const ang = (Math.PI * 2 * s) / 16 + Math.random() * 0.3;
+      const spd = 60 + Math.random() * 110;
+      crashSparks.push({
+        x: seg.x,
+        y: seg.y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 40,
+        color: s % 2 === 0 ? '#ff002b' : '#ffd166',
+        life: 0.55
+      });
     }
   }
 
@@ -1420,7 +1614,6 @@
     syncCargoCarts();
 
     const colorMeta = GIFT_COLORS[it.colorKey] || GIFT_COLORS.red;
-    // No color name shown on gift pickup
     const tag = giftValue > 1 ? `+${totalPoints} (${giftValue}x!)` : `+${totalPoints} 🎁`;
     addFloatingText(it.x, it.y - 12, tag, it.colorKey === 'gold' ? '#ffd166' : colorMeta.lid);
 
@@ -1444,17 +1637,18 @@
 
     syncCargoCarts();
 
+    // Parachute mini gifts down toward the distant village cottages
     const drops = Math.max(1, Math.min(6, actualOffloaded || 1));
     for (let d = 0; d < drops; d++) {
       const droppedColor = run.recentColors.pop() || STANDARD_COLOR_KEYS[d % STANDARD_COLOR_KEYS.length];
       particles.push({
         x: chain[1].x - d * 11,
         y: chain[1].y + 10,
-        vx: -28 - Math.random() * 22,
-        vy: 75 + Math.random() * 30,
+        vx: -24 - Math.random() * 18,
+        vy: 82 + Math.random() * 28,
         sway: Math.random() * Math.PI * 2,
         colorKey: droppedColor,
-        life: 2.5
+        life: 3.2
       });
     }
 
@@ -1515,9 +1709,8 @@
   // =========================================================================
   // 8. GAME OVER & LEADERBOARD SYNC
   // =========================================================================
-  async function triggerGameOver() {
+  async function finalizeGameOver() {
     gameState = 'GAMEOVER';
-    AudioFX.crash();
 
     saveData.wallet += run.giftsCollected;
     const entry = {
@@ -1580,13 +1773,12 @@
   }
 
   // =========================================================================
-  // 9. CUSTOM VECTOR ART RENDERER
+  // 9. CUSTOM VECTOR ART RENDERER (WITH VILLAGE & CRASH HIGHLIGHT)
   // =========================================================================
   function draw() {
-    const isChillActive = gameState === 'PLAYING' && run.chillTimer > 0;
+    const isChillActive = (gameState === 'PLAYING' || gameState === 'PAUSED') && run.chillTimer > 0;
     const speedRatio = Math.min(1, (run.speed - 175) / 150);
 
-    // Sky shifts to an icy arctic blue when "Christhmas and Chill" is active
     const sky = ctx.createLinearGradient(0, 0, 0, H);
     if (isChillActive) {
       sky.addColorStop(0, '#072238');
@@ -1609,13 +1801,16 @@
       ctx.fill();
     });
 
-    // Snowy Hills
+    // Distant Parallax Village Cottages along the snowy horizon
+    drawDistantVillage();
+
+    // Snowy Hills Foreground
     ctx.fillStyle = isChillActive ? '#e8f6f8' : '#d8e2dc';
     ctx.beginPath();
     ctx.moveTo(0, H);
-    ctx.lineTo(0, H - 55);
-    ctx.quadraticCurveTo(W * 0.3, H - 85, W * 0.6, H - 50);
-    ctx.quadraticCurveTo(W * 0.85, H - 30, W, H - 62);
+    ctx.lineTo(0, H - 52);
+    ctx.quadraticCurveTo(W * 0.3, H - 78, W * 0.6, H - 48);
+    ctx.quadraticCurveTo(W * 0.85, H - 28, W, H - 58);
     ctx.lineTo(W, H);
     ctx.fill();
 
@@ -1635,7 +1830,7 @@
       }
     });
 
-    // Dropped Mini Gift Boxes
+    // Dropped Mini Gift Boxes parachuting to the village
     particles.forEach(p => {
       const px = p.x + Math.sin(p.sway) * 5;
       ctx.save();
@@ -1666,7 +1861,7 @@
       else drawRudolph(seg);
     }
 
-    // Snowflakes (denser flurry during "Christhmas and Chill")
+    // Snowflakes
     ctx.fillStyle = isChillActive ? 'rgba(224, 251, 252, 0.9)' : 'rgba(255, 255, 255, 0.78)';
     snowflakes.forEach(f => {
       if (f.chillOnly && !isChillActive) return;
@@ -1687,6 +1882,98 @@
       ctx.fillText(ft.text, ft.x, ft.y);
       ctx.restore();
     });
+
+    // Crash Cause Highlight Ring & Callout (when colliding)
+    if (gameState === 'CRASHING' && run.crashInfo) {
+      drawCrashHighlight(run.crashInfo);
+    }
+  }
+
+  function drawDistantVillage() {
+    const horizonY = H - 52;
+    ctx.save();
+    villageCottages.forEach(c => {
+      const baseY = horizonY + 4;
+      const topY = baseY - c.h;
+
+      // Cottage silhouette
+      ctx.fillStyle = '#142442';
+      ctx.fillRect(c.x, topY, c.w, c.h);
+
+      // Chimney
+      ctx.fillRect(c.x + c.w * 0.7, topY - c.roofH * 0.85, 4, c.roofH * 0.7);
+
+      // Snow-capped pitched roof
+      ctx.fillStyle = '#1b3158';
+      ctx.beginPath();
+      ctx.moveTo(c.x - 3, topY);
+      ctx.lineTo(c.x + c.w * 0.5, topY - c.roofH);
+      ctx.lineTo(c.x + c.w + 3, topY);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(216, 226, 220, 0.7)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(c.x - 3, topY);
+      ctx.lineTo(c.x + c.w * 0.5, topY - c.roofH);
+      ctx.lineTo(c.x + c.w + 3, topY);
+      ctx.stroke();
+
+      // Warm glowing cottage windows
+      if (c.lit) {
+        ctx.fillStyle = '#ffd166';
+        ctx.shadowColor = '#ffd166';
+        ctx.shadowBlur = 6;
+        ctx.fillRect(c.x + 5, topY + 5, 4.5, 4.5);
+        if (c.w > 24) {
+          ctx.fillRect(c.x + c.w - 9.5, topY + 5, 4.5, 4.5);
+        }
+        ctx.shadowBlur = 0;
+      }
+    });
+    ctx.restore();
+  }
+
+  function drawCrashHighlight(info) {
+    const pulse = 1 + Math.sin((0.52 - run.crashTimer) * 28) * 0.18;
+    ctx.save();
+
+    // Glowing crimson impact ring around the exact segment that collided
+    ctx.strokeStyle = '#ff002b';
+    ctx.shadowColor = '#ff002b';
+    ctx.shadowBlur = 18;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.arc(info.x, info.y, 22 * pulse, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Inner white flash ring
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(info.x, info.y, 15 * pulse, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Impact sparks
+    crashSparks.forEach(sp => {
+      ctx.fillStyle = sp.color;
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Clear label naming the colliding segment (e.g. "CART #2 CLIPPED!")
+    const labelX = Math.max(75, Math.min(W - 75, info.x));
+    const labelY = Math.max(46, info.y - 34);
+    ctx.font = '900 13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ff4d6d';
+    ctx.shadowColor = '#000';
+    ctx.shadowBlur = 8;
+    ctx.fillText(info.label, labelX, labelY);
+
+    ctx.restore();
   }
 
   function drawProperGiftBox(x, y, size, colorKey = 'red', label = '') {
@@ -2128,7 +2415,6 @@
           `<div class="pip ${idx + 1 <= lv ? 'filled' : ''}"></div>`
         ).join('');
 
-        // Switch inside the Magnetism ("Mag ho ho net!") card
         const magnetToggleHTML = u.id === 'magnet'
           ? `<button class="toggle-pill ${saveData.magnetEnabled ? 'on' : 'off'}" onclick="toggleMagnet()">
                ${saveData.magnetEnabled ? 'ON' : 'OFF'}
@@ -2150,7 +2436,6 @@
       }).join('');
     } else if (tab === 'quests') {
       title.textContent = '📜 Quests & Achievements';
-      // Show unclaimed completed quests first, then active, then claimed
       const sorted = saveData.quests
         .map((q, idx) => ({ q, idx }))
         .sort((a, b) => Number(a.q.claimed) - Number(b.q.claimed) || Number(b.q.completed) - Number(a.q.completed));
@@ -2265,7 +2550,6 @@
     `).join('');
   }
 
-  // Show name prompt on first launch
   if (!saveData.nameSet) {
     showFirstNamePrompt();
   }
