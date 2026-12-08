@@ -263,7 +263,7 @@
       background: var(--panel-bg);
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 22px;
-      padding: 22px 18px;
+      padding: 20px 18px;
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
     }
 
@@ -281,7 +281,22 @@
       font-size: 13px;
       color: var(--text-muted);
       line-height: 1.45;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
+    }
+
+    .start-brief-list {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 15px;
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
 
     .name-prompt-input {
@@ -356,27 +371,56 @@
       transform: scale(0.97);
     }
 
+    /* Santa Wish Box on Game Over Card */
+    .wish-box {
+      background: linear-gradient(135deg, rgba(255, 209, 102, 0.13), rgba(6, 214, 160, 0.09));
+      border: 1px solid rgba(255, 209, 102, 0.35);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin: 10px 0;
+      text-align: center;
+    }
+
+    .wish-text {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff8e7;
+      line-height: 1.4;
+    }
+
+    .wish-reading {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 209, 102, 0.2);
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
     .stat-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin: 14px 0;
+      gap: 8px;
+      margin: 10px 0;
     }
 
     .stat-box {
       background: rgba(255, 255, 255, 0.05);
       border-radius: 12px;
-      padding: 10px;
+      padding: 8px;
     }
 
     .stat-val {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 900;
       color: var(--gold);
     }
 
     .stat-lbl {
-      font-size: 11px;
+      font-size: 10px;
       color: var(--text-muted);
       margin-top: 2px;
     }
@@ -385,10 +429,10 @@
       background: rgba(17, 138, 178, 0.2);
       border: 1px solid rgba(17, 138, 178, 0.45);
       border-radius: 12px;
-      padding: 9px 12px;
+      padding: 8px 10px;
       font-size: 12px;
       color: #bae6fd;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     /* Drawer Modal (Upgrades / Quests / Leaderboard) */
@@ -429,6 +473,31 @@
       cursor: pointer;
     }
 
+    .filter-bar {
+      display: flex;
+      gap: 6px;
+      padding-top: 10px;
+      overflow-x: auto;
+    }
+
+    .filter-tab {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-muted);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .filter-tab.active {
+      background: rgba(255, 209, 102, 0.2);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
     .drawer-body {
       flex: 1;
       overflow-y: auto;
@@ -457,6 +526,16 @@
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
+    }
+
+    .tier-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      text-transform: uppercase;
     }
 
     .card-info p {
@@ -515,7 +594,7 @@
       font-size: 12px;
       cursor: pointer;
       white-space: nowrap;
-      min-width: 82px;
+      min-width: 84px;
     }
 
     .action-btn:disabled {
@@ -647,18 +726,30 @@
       <button class="play-btn" onclick="confirmFirstName()">SAVE & CONTINUE</button>
     </div>
 
-    <!-- Start Screen Card -->
+    <!-- Start Screen Card ("Game Begins") -->
     <div id="start-card" class="center-card">
       <h1>Santa Slay</h1>
       <p class="subtitle">
-        Tap to fly! <strong>Only gifts score points</strong>—heavy cargo bogies make climbing harder and whip around turns. Grab rare <strong>Letters to Santa</strong> to deliver presents to the village below!
+        Tap to guide Rudolph through the winter night and deliver Christmas joy!
       </p>
+      <div class="start-brief-list">
+        <div>🎁 <strong>Collect Gifts:</strong> Only gifts score points—chain colors & streaks for huge multipliers!</div>
+        <div>🛷 <strong>Watch Your Tail:</strong> Extra cargo bogies add weight to climbs and whip wide around sharp turns.</div>
+        <div>✉️ <strong>Letters to Santa:</strong> Grab mail scrolls to parachute gifts to the village and lighten your train.</div>
+      </div>
       <button class="play-btn" onclick="startGame()">TAP TO LAUNCH</button>
     </div>
 
     <!-- Game Over Card -->
     <div id="gameover-card" class="center-card hidden">
-      <h1 style="font-size:27px;">Ho Oh Ohh No!</h1>
+      <h1 style="font-size:26px;">Ho Oh Ohh No!</h1>
+
+      <!-- Random Santa Wish & Reading -->
+      <div class="wish-box">
+        <div class="wish-text" id="go-wish-text">Wish someone "Merry Christmas" with a big, warm smile!</div>
+        <div class="wish-reading hidden" id="go-wish-reading"></div>
+      </div>
+
       <div class="stat-grid">
         <div class="stat-box">
           <div class="stat-val" id="go-score">0</div>
@@ -685,7 +776,7 @@
     </div>
 
     <div style="text-align:center; font-size:11px; color:var(--text-muted);">
-      Tip: Match same-colored gifts in a row to complete Color Achievements!
+      38 Achievements Ready — Check Quests to Claim Gift Rewards!
     </div>
   </div>
 
@@ -695,6 +786,7 @@
       <div class="drawer-title" id="drawer-title">Menu</div>
       <button class="close-btn" onclick="closeDrawer()">✕</button>
     </div>
+    <div id="drawer-filters" class="filter-bar hidden"></div>
     <div class="drawer-body" id="drawer-body"></div>
   </div>
 </div>
@@ -737,7 +829,53 @@
   }
 
   // =========================================================================
-  // 1. GIFT COLOR PALETTES & TIERS
+  // 1. SANTA WISHES (40 RANDOM END-CARD BLESSINGS & SCRIPTURE READINGS)
+  // =========================================================================
+  const santaWishes = [
+    { text: "Spend a little extra time with Jesus today.", reading: "Matthew 11:25–30" },
+    { text: "Play a nice Christmas song and sing along!", reading: null },
+    { text: "Take a moment to thank God for all your blessings.", reading: "Psalm 103:1–5" },
+    { text: "Call or message an old friend you miss.", reading: null },
+    { text: "Do something nice to make someone smile today!", reading: null },
+    { text: "Light a candle and pray for someone you love.", reading: "Philippians 1:3–6" },
+    { text: "Tell Jesus all your worries—He will take care of you.", reading: "Matthew 6:25–34" },
+    { text: "Spend some happy time with your family today.", reading: null },
+    { text: "Forgive someone who hurt you, and feel peaceful inside.", reading: "Colossians 3:12–15" },
+    { text: "Keep a nice Bible verse as your phone wallpaper.", reading: null },
+    { text: "Cheer up someone who is having a sad or hard day.", reading: null },
+    { text: "Send a sweet Christmas card or message to someone special.", reading: null },
+    { text: "Surprise someone with a small, kind help today.", reading: null },
+    { text: "Say sorry or make peace with someone you fought with.", reading: "Romans 12:17–21" },
+    { text: "Sit with your family and pray together today.", reading: null },
+    { text: "Take a peaceful walk and pray along the way.", reading: null },
+    { text: "Appreciate someone for the good they bring into your life.", reading: null },
+    { text: "Take a break from social media and spend time in prayer.", reading: "Psalm 46:1–11" },
+    { text: "Ask a friend for a prayer intention and remember it.", reading: null },
+    { text: "Make room in your heart for Jesus today.", reading: "Luke 2:1–7" },
+    { text: "Reach out to someone who feels left out.", reading: null },
+    { text: "Thank someone who has made a difference in your life.", reading: null },
+    { text: "Decorate your Christmas tree or set up a small crib at home!", reading: null },
+    { text: "Avoid an argument today and choose kindness instead.", reading: null },
+    { text: "Donate food or essentials to someone in need.", reading: null },
+    { text: "Share your favourite Christmas memory with your family.", reading: null },
+    { text: "Spend a few moments asking Jesus to prepare your heart for His coming.", reading: "Isaiah 40:1–5" },
+    { text: "Help someone at home with their daily work today.", reading: null },
+    { text: "Help clean and tidy up the house to welcome Christmas!", reading: null },
+    { text: "Give a warm hug or kind word to your parents or elders.", reading: null },
+    { text: "Pray for people who are sick or lonely this Christmas.", reading: null },
+    { text: "Share a sweet treat or snack with a neighbour or friend.", reading: null },
+    { text: "Put your phone away during dinner and talk with your family.", reading: null },
+    { text: "Wrap a small, thoughtful gift to surprise someone you care about!", reading: null },
+    { text: "Speak gently and patiently to everyone you meet today.", reading: null },
+    { text: "Write a short thank-you note to someone who helps you every day.", reading: null },
+    { text: "Spend five quiet minutes just thanking Jesus for coming into the world.", reading: "John 1:1–14" },
+    { text: "Visit or call a relative you haven't spoken to in a long time.", reading: null },
+    { text: "Let go of anger and ask God for a calm, happy heart.", reading: "Philippians 4:4–9" },
+    { text: "Wish someone \"Merry Christmas\" with a big, warm smile!", reading: null }
+  ];
+
+  // =========================================================================
+  // 2. GIFT COLOR PALETTES & TIERS
   // =========================================================================
   const GIFT_COLORS = {
     red:    { name: 'Crimson', box: '#e63946', lid: '#ff4d5a', shade: '#a4161a', ribbon: '#ffd166', ribbonDark: '#e09f3e' },
@@ -749,7 +887,7 @@
   const STANDARD_COLOR_KEYS = ['red', 'green', 'blue', 'purple'];
 
   // =========================================================================
-  // 2. PERSISTENT SAVE STATE & 9-LEVEL UPGRADE TREE
+  // 3. PERSISTENT SAVE STATE, 9-LEVEL UPGRADE TREE & 38 TIERED ACHIEVEMENTS
   // =========================================================================
   const STEEP_COSTS_A = [10, 25, 60, 140, 300, 620, 1200, 2200];
   const STEEP_COSTS_B = [15, 35, 80, 180, 380, 760, 1450, 2600];
@@ -851,17 +989,55 @@
 
   const MAX_UPGRADE_LV = 9;
 
+  // 38 Tier-Sorted Achievements across 8 distinct categories
   const QUEST_POOL = [
-    { id: 'q_color3', title: 'Monochrome Start', desc: 'Collect 3 gifts of the SAME color in a row', type: 'maxColorStreak', target: 3, reward: 25 },
-    { id: 'q_red3', title: 'Crimson Collector', desc: 'Collect 3 Crimson Red gifts in a row', type: 'colorStreak_red', target: 3, reward: 35 },
-    { id: 'q_deliver6', title: 'Special Delivery', desc: 'Deliver 6 gifts to children via Mail in one run', type: 'runDelivered', target: 6, reward: 40 },
-    { id: 'q_green4', title: 'Emerald Hoarder', desc: 'Collect 4 Emerald Green gifts in a row', type: 'colorStreak_green', target: 4, reward: 65 },
-    { id: 'q_streak8', title: 'Holiday Rhythm', desc: 'Reach an 8x Gift Combo Streak in one run', type: 'maxStreak', target: 8, reward: 75 },
-    { id: 'q_color5', title: 'Pure Palette Master', desc: 'Collect 5 gifts of ANY single color in a row', type: 'maxColorStreak', target: 5, reward: 120 },
-    { id: 'q_blue5', title: 'Royal Sapphire Run', desc: 'Collect 5 Royal Blue gifts in a row', type: 'colorStreak_blue', target: 5, reward: 150 },
-    { id: 'q_carts5', title: 'Heavy Freight Train', desc: 'Fly with 5 or more cargo carts attached', type: 'maxCarts', target: 5, reward: 160 },
-    { id: 'q_color7', title: 'Chromatic Legend', desc: 'Collect 7 gifts of ANY single color in a row', type: 'maxColorStreak', target: 7, reward: 320 },
-    { id: 'q_total250', title: 'North Pole Tycoon', desc: 'Collect 250 total gifts across flights', type: 'totalGifts', target: 250, reward: 400 }
+    // Tier 1: Starter
+    { id: 'q_color_3',     tier: 'Starter', title: 'Monochrome Start',        desc: 'Collect 3 same-colored gifts in a row',             type: 'maxColorStreak', target: 3,    reward: 25 },
+    { id: 'q_mail_1',      tier: 'Starter', title: 'First Mail Drop',         desc: 'Deliver 1 gift to children via Mail',               type: 'totalDelivered', target: 1,    reward: 25 },
+    { id: 'q_streak_5',    tier: 'Starter', title: 'Holiday Rhythm',          desc: 'Reach a 5x Gift Combo Streak (no misses)',          type: 'maxStreak',      target: 5,    reward: 35 },
+    { id: 'q_time_30',     tier: 'Starter', title: 'Night Patrol',            desc: 'Survive for 30 seconds in a single flight',         type: 'runTime',        target: 30,   reward: 40 },
+    { id: 'q_score_50',    tier: 'Starter', title: 'Rookie Pilot',            desc: 'Score 50 pts in a single run',                      type: 'runScore',       target: 50,   reward: 40 },
+    { id: 'q_lux_5',       tier: 'Starter', title: 'First Sparkle',           desc: 'Collect 5 upgraded gifts (2x, 3x, or 5x)',          type: 'totalLuxury',    target: 5,    reward: 45 },
+    { id: 'q_carts_3',     tier: 'Starter', title: 'Getting Heavy',           desc: 'Fly with 3 cargo carts attached',                   type: 'maxCarts',       target: 3,    reward: 45 },
+    { id: 'q_wish_5',      tier: 'Starter', title: 'First Blessing',          desc: 'See 5 unique Santa Wishes on Game Over',            type: 'uniqueWishes',   target: 5,    reward: 50 },
+
+    // Tier 2: Skilled
+    { id: 'q_color_5',     tier: 'Skilled', title: 'Color Harmony',           desc: 'Collect 5 same-colored gifts in a row',             type: 'maxColorStreak', target: 5,    reward: 85 },
+    { id: 'q_mail_8',      tier: 'Skilled', title: 'Special Delivery',        desc: 'Deliver 8 gifts to children in one run',            type: 'runDelivered',   target: 8,    reward: 90 },
+    { id: 'q_streak_12',   tier: 'Skilled', title: 'Sleigh Flow',             desc: 'Reach a 12x Gift Combo Streak (no misses)',         type: 'maxStreak',      target: 12,   reward: 120 },
+    { id: 'q_time_60',     tier: 'Skilled', title: 'Midnight Express',        desc: 'Survive for 60 seconds in a single flight',         type: 'runTime',        target: 60,   reward: 130 },
+    { id: 'q_gold_3',      tier: 'Skilled', title: 'Golden Touch',            desc: 'Collect 3 rare 5x Golden Gifts',                    type: 'totalGold',      target: 3,    reward: 140 },
+    { id: 'q_score_175',   tier: 'Skilled', title: 'Seasoned Flyer',          desc: 'Score 175 pts in a single run',                     type: 'runScore',       target: 175,  reward: 140 },
+    { id: 'q_carts_5',     tier: 'Skilled', title: 'Heavy Freight Train',     desc: 'Fly with 5 cargo carts attached',                   type: 'maxCarts',       target: 5,    reward: 150 },
+
+    // Tier 3: Veteran
+    { id: 'q_wish_20',     tier: 'Veteran', title: 'Halfway Blessed',         desc: 'See 20 unique Santa Wishes on Game Over',           type: 'uniqueWishes',   target: 20,   reward: 200 },
+    { id: 'q_upg_20',      tier: 'Veteran', title: 'Master Tinkerer',         desc: 'Reach Total Upgrade Level 20 across your sleigh',   type: 'upgradeLevel',   target: 20,   reward: 200 },
+    { id: 'q_color_8',     tier: 'Veteran', title: 'Pure Palette Master',     desc: 'Collect 8 same-colored gifts in a row',             type: 'maxColorStreak', target: 8,    reward: 220 },
+    { id: 'q_mail_18',     tier: 'Veteran', title: 'Village Hero',            desc: 'Deliver 18 gifts to children in one run',           type: 'runDelivered',   target: 18,   reward: 260 },
+    { id: 'q_streak_22',   tier: 'Veteran', title: 'Zero Waste Flyer',        desc: 'Reach a 22x Gift Combo Streak (no misses)',         type: 'maxStreak',      target: 22,   reward: 340 },
+    { id: 'q_time_110',    tier: 'Veteran', title: 'Around the World',        desc: 'Survive for 110 seconds in a single flight',        type: 'runTime',        target: 110,  reward: 380 },
+    { id: 'q_score_400',   tier: 'Veteran', title: 'Sleigh Ace',              desc: 'Score 400 pts in a single run',                     type: 'runScore',       target: 400,  reward: 380 },
+    { id: 'q_carts_7',     tier: 'Veteran', title: 'Locomotive Sleigh',       desc: 'Fly with 7 cargo carts attached',                   type: 'maxCarts',       target: 7,    reward: 400 },
+
+    // Tier 4: Master
+    { id: 'q_gold_15',     tier: 'Master',  title: 'Royal Treasury',          desc: 'Collect 15 rare 5x Golden Gifts',                   type: 'totalGold',      target: 15,   reward: 420 },
+    { id: 'q_mail_150',    tier: 'Master',  title: 'Beloved by Children',     desc: 'Deliver 150 total gifts across all runs',           type: 'totalDelivered', target: 150,  reward: 480 },
+    { id: 'q_color_11',    tier: 'Master',  title: 'Chromatic Legend',        desc: 'Collect 11 same-colored gifts in a row',            type: 'maxColorStreak', target: 11,   reward: 550 },
+    { id: 'q_heavy_champ', tier: 'Master',  title: 'Heavyweight Champion',    desc: 'Score 100+ pts in one run after attaching 5+ carts',type: 'heavyScore100',  target: 1,    reward: 600 },
+    { id: 'q_wish_40',     tier: 'Master',  title: 'Heart of Christmas',      desc: 'See all 40 unique Santa Wishes on Game Over',       type: 'uniqueWishes',   target: 40,   reward: 650 },
+    { id: 'q_mail_30',     tier: 'Master',  title: "Santa's Postal Legend",   desc: 'Deliver 30 gifts to children in one run',           type: 'runDelivered',   target: 30,   reward: 700 },
+    { id: 'q_upg_40',      tier: 'Master',  title: 'Ultimate Sleigh',         desc: 'Reach Total Upgrade Level 40 across your sleigh',   type: 'upgradeLevel',   target: 40,   reward: 750 },
+
+    // Tier 5: Mythic
+    { id: 'q_streak_35',   tier: 'Mythic',  title: 'Unstoppable Sleigh',      desc: 'Reach a 35x Gift Combo Streak (no misses)',         type: 'maxStreak',      target: 35,   reward: 800 },
+    { id: 'q_score_900',   tier: 'Mythic',  title: 'North Pole Legend',       desc: 'Score 900 pts in a single run',                     type: 'runScore',       target: 900,  reward: 900 },
+    { id: 'q_carts_8',     tier: 'Mythic',  title: 'Max Load Master',         desc: 'Fly with all 8 cargo carts attached',               type: 'maxCarts',       target: 8,    reward: 950 },
+    { id: 'q_time_180',    tier: 'Mythic',  title: 'Dawn Approaching',        desc: 'Survive for 180 seconds in a single flight',        type: 'runTime',        target: 180,  reward: 950 },
+    { id: 'q_gold_40',     tier: 'Mythic',  title: 'Midas of the North Pole', desc: 'Collect 40 rare 5x Golden Gifts',                   type: 'totalGold',      target: 40,   reward: 1100 },
+    { id: 'q_color_15',    tier: 'Mythic',  title: 'Unbroken Spectrum',       desc: 'Collect 15 same-colored gifts in a row',            type: 'maxColorStreak', target: 15,   reward: 1200 },
+    { id: 'q_streak_50',   tier: 'Mythic',  title: "Santa's Miracle",         desc: 'Reach a 50x Gift Combo Streak (no misses)',         type: 'maxStreak',      target: 50,   reward: 1600 },
+    { id: 'q_score_2000',  tier: 'Mythic',  title: 'Mythic Santa',            desc: 'Score 2,000 pts in a single run',                   type: 'runScore',       target: 2000, reward: 2000 }
   ];
 
   const DEFAULT_SAVE = {
@@ -869,6 +1045,7 @@
     nameSet: false,
     wallet: 0,
     magnetEnabled: true,
+    seenWishes: [],
     upgrades: { quality: 1, capacity: 1, delivery: 1, handling: 1, chill: 1, magnet: 1 },
     quests: QUEST_POOL.map(q => ({ ...q, progress: 0, completed: false, claimed: false })),
     localScores: [
@@ -880,10 +1057,14 @@
   };
 
   let saveData = loadSave();
+  let currentQuestFilter = 'all';
 
   function loadSave() {
     try {
-      const raw = localStorage.getItem('santa_slay_v30') || localStorage.getItem('santa_slay_v23');
+      const raw =
+        localStorage.getItem('santa_slay_v31') ||
+        localStorage.getItem('santa_slay_v30') ||
+        localStorage.getItem('santa_slay_v23');
       if (!raw) return structuredClone(DEFAULT_SAVE);
       const parsed = JSON.parse(raw);
 
@@ -894,19 +1075,31 @@
           : { ...def, progress: 0, completed: false, claimed: false };
       });
 
-      return {
+      const loaded = {
         ...structuredClone(DEFAULT_SAVE),
         ...parsed,
+        seenWishes: Array.isArray(parsed.seenWishes) ? parsed.seenWishes : [],
         upgrades: { ...structuredClone(DEFAULT_SAVE.upgrades), ...(parsed.upgrades || {}) },
         quests: mergedQuests
       };
+
+      // Ensure upgradeLevel progress reflects current total upgrade level
+      const totalLv = Object.values(loaded.upgrades).reduce((a, b) => a + b, 0);
+      loaded.quests.forEach(q => {
+        if (q.type === 'upgradeLevel' && !q.completed) {
+          q.progress = Math.min(q.target, totalLv);
+          if (q.progress >= q.target) q.completed = true;
+        }
+      });
+
+      return loaded;
     } catch {
       return structuredClone(DEFAULT_SAVE);
     }
   }
 
   function persistSave() {
-    localStorage.setItem('santa_slay_v30', JSON.stringify(saveData));
+    localStorage.setItem('santa_slay_v31', JSON.stringify(saveData));
     updateWalletUI();
   }
 
@@ -928,7 +1121,7 @@
   }
 
   // =========================================================================
-  // 3. PROCEDURAL WEB AUDIO (INCLUDING JOLLY "HO HO HO!") & HAPTICS
+  // 4. PROCEDURAL WEB AUDIO (INCLUDING JOLLY "HO HO HO!") & HAPTICS
   // =========================================================================
   const AudioFX = {
     ctx: null,
@@ -1012,7 +1205,7 @@
   };
 
   // =========================================================================
-  // 4. CANVAS, PARALLAX VILLAGE & ARTICULATED TAIL-WHIP ENGINE
+  // 5. CANVAS, FINE BLIZZARD SNOW, PARALLAX VILLAGE & HEAVY TAIL-WHIP ENGINE
   // =========================================================================
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
@@ -1022,7 +1215,6 @@
   canvas.width = W;
   canvas.height = H;
 
-  // Game states: 'MENU' | 'PLAYING' | 'PAUSED' | 'CRASHING' | 'GAMEOVER'
   let gameState = 'MENU';
   let lastTime = 0;
   let run = {};
@@ -1034,16 +1226,16 @@
     twinkle: Math.random() * Math.PI * 2
   }));
 
-  const snowflakes = Array.from({ length: 120 }, (_, i) => ({
+  // Much smaller individual snowflakes (0.6px - 1.5px), with 220 total for dense Chill blizzards
+  const snowflakes = Array.from({ length: 220 }, (_, i) => ({
     x: Math.random() * W,
     y: Math.random() * H,
-    r: 1.2 + Math.random() * 2.6,
-    vy: 28 + Math.random() * 48,
-    vx: -12 - Math.random() * 22,
-    chillOnly: i >= 42
+    r: 0.6 + Math.random() * 0.9,
+    vy: 30 + Math.random() * 52,
+    vx: -14 - Math.random() * 26,
+    chillOnly: i >= 55
   }));
 
-  // Distant Parallax Village Cottages along the snowy horizon
   const villageCottages = [
     { x: 35,  w: 26, h: 18, roofH: 11, lit: true },
     { x: 92,  w: 32, h: 22, roofH: 13, lit: true },
@@ -1094,7 +1286,7 @@
     ];
 
     pathHistory = [];
-    for (let i = 0; i < 260; i++) {
+    for (let i = 0; i < 280; i++) {
       pathHistory.push({ x: 132 - i * 2, y: H * 0.44 });
     }
 
@@ -1131,9 +1323,16 @@
     const totalCarts = 1 + extraCarts;
     if (totalCarts > run.maxCarts) run.maxCarts = totalCarts;
     updateQuestProgress('maxCarts', run.maxCarts, true);
+    checkHeavyweightChampion();
 
     document.getElementById('hud-cargo').textContent =
       `🛷 ${run.currentCargo % capPerCart}/${capPerCart}`;
+  }
+
+  function checkHeavyweightChampion() {
+    if (run.maxCarts >= 5 && run.score >= 100) {
+      updateQuestProgress('heavyScore100', 1, true);
+    }
   }
 
   function flap() {
@@ -1141,9 +1340,8 @@
     AudioFX.init();
     AudioFX.flap();
 
-    // Weight-scaled climb resistance: heavier trains reduce upward flap impulse
     const extraCarts = chain.length - 2;
-    const handlingMult = getUpgradeVal('handling'); // 1.0 at Lv1 down to 0.20 at Lv9
+    const handlingMult = getUpgradeVal('handling');
     const weightPenalty = extraCarts * 22 * handlingMult;
     const jumpVel = Math.max(-210, -355 + weightPenalty);
 
@@ -1226,7 +1424,7 @@
   };
 
   // =========================================================================
-  // 5. OBSTACLE & TIERED MULTI-COLOR GIFT SPAWNING
+  // 6. OBSTACLE & TIERED MULTI-COLOR GIFT SPAWNING
   // =========================================================================
   function rollGiftSpec() {
     const [pBig, pMega, pGold] = getUpgradeVal('quality');
@@ -1324,10 +1522,9 @@
   }
 
   // =========================================================================
-  // 6. UPDATE LOOP (WITH CRASH HIGHLIGHT FREEZE & TAIL-WHIP PHYSICS)
+  // 7. UPDATE LOOP (HIGH-INERTIA TAIL WHIP, BLIZZARD CHILL & CRASH HIGHLIGHT)
   // =========================================================================
   function update(dt) {
-    // Handle brief freeze-frame on crash so player sees exact collision cause
     if (gameState === 'CRASHING') {
       run.crashTimer -= dt;
       for (let i = crashSparks.length - 1; i >= 0; i--) {
@@ -1347,7 +1544,7 @@
     if (gameState === 'PAUSED') return;
 
     const isChillActive = gameState === 'PLAYING' && run.chillTimer > 0;
-    const snowSpeedMult = isChillActive ? 1.85 : 1.0;
+    const snowSpeedMult = isChillActive ? 2.15 : 1.0;
 
     stars.forEach(s => s.twinkle += dt * 2.5);
     snowflakes.forEach(f => {
@@ -1358,7 +1555,6 @@
       if (f.x < 0) f.x = W;
     });
 
-    // Scroll distant village cottages gently
     const villageSpeed = gameState === 'PLAYING' ? run.speed * 0.18 : 16;
     villageCottages.forEach(c => {
       c.x -= villageSpeed * dt;
@@ -1387,7 +1583,6 @@
     const extraCarts = chain.length - 2;
     const handlingMult = getUpgradeVal('handling');
 
-    // Stronger gravity load per trailing cart makes climbing harder when heavy
     const gravity = 980 + extraCarts * 82 * handlingMult;
 
     lead.vy += gravity * dt;
@@ -1398,9 +1593,9 @@
       pathHistory[i].x -= run.speed * dt;
     }
     pathHistory.unshift({ x: lead.x, y: lead.y });
-    if (pathHistory.length > 440) pathHistory.pop();
+    if (pathHistory.length > 460) pathHistory.pop();
 
-    // Articulated Sleigh & Tail-Whip Inertia + Gravity Sag on Trailing Bogies
+    // Articulated Sleigh & High-Inertia Tail-Whip Sway on Trailing Bogies
     const spacings = [0, 42, 74, 104, 134, 164, 194, 224, 254];
     for (let c = 1; c < chain.length; c++) {
       const seg = chain[c];
@@ -1426,16 +1621,17 @@
       seg.x = lead.x - targetDist;
 
       if (c === 1) {
-        // Santa's main sleigh follows Rudolph tightly
         seg.y += (chosen.y - seg.y) * Math.min(1, 20 * dt);
       } else {
-        // Trailing cargo bogies: spring-damper tail-whip inertia + downward weight sag
-        const cartIdx = c - 1; // 1st bogie = 1, 2nd = 2...
-        const sagOffset = cartIdx * 5.2 * handlingMult;
+        // High-inertia pendulum tail-whip & wider sway arc on trailing cargo carts
+        const cartIdx = c - 1;
+        const sagOffset = cartIdx * 6.8 * handlingMult;
+        const inertiaFactor = 1 + (cartIdx - 1) * 0.14 * handlingMult;
         const targetY = chosen.y + sagOffset;
 
-        const stiffness = Math.max(38, 86 - cartIdx * 6);
-        const damping = Math.max(5.5, 9.2 - cartIdx * 0.45);
+        // Lower stiffness + lighter damping creates pronounced whip overshoot and sway
+        const stiffness = Math.max(24, (58 - cartIdx * 5.2) / inertiaFactor);
+        const damping = Math.max(3.6, 6.4 - cartIdx * 0.35);
         const ay = (targetY - seg.y) * stiffness - (seg.vy || 0) * damping;
 
         seg.vy = (seg.vy || 0) + ay * dt;
@@ -1443,7 +1639,7 @@
       }
 
       const ahead = chain[c - 1];
-      seg.angle = Math.atan2(ahead.y - seg.y, ahead.x - seg.x) * 0.85;
+      seg.angle = Math.atan2(ahead.y - seg.y, ahead.x - seg.x) * 0.92;
     }
 
     if (lead.y < 24) {
@@ -1469,7 +1665,6 @@
 
       for (let c = 0; c < chain.length; c++) {
         const seg = chain[c];
-        // Full-size hitboxes for trailing bogies (13x10) so tail-whips can clip obstacles
         const rx = c === 0 ? 13 : c === 1 ? 16 : 13;
         const ry = c === 0 ? 10 : c === 1 ? 12 : 10;
 
@@ -1539,7 +1734,6 @@
       if (it.x < -50) items.splice(i, 1);
     }
 
-    // Parachuting Mini Gifts drifting down toward the village cottages
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       p.x += p.vx * dt;
@@ -1570,7 +1764,6 @@
       label: reasonLabel
     };
 
-    // Burst of impact sparks at the exact collision point
     for (let s = 0; s < 16; s++) {
       const ang = (Math.PI * 2 * s) / 16 + Math.random() * 0.3;
       const spd = 60 + Math.random() * 110;
@@ -1612,16 +1805,17 @@
     document.getElementById('hud-score').textContent = run.score;
     updateStreakHUD();
     syncCargoCarts();
+    checkHeavyweightChampion();
 
     const colorMeta = GIFT_COLORS[it.colorKey] || GIFT_COLORS.red;
     const tag = giftValue > 1 ? `+${totalPoints} (${giftValue}x!)` : `+${totalPoints} 🎁`;
     addFloatingText(it.x, it.y - 12, tag, it.colorKey === 'gold' ? '#ffd166' : colorMeta.lid);
 
-    updateQuestProgress('runGifts', run.giftsCollected, true);
+    updateQuestProgress('runScore', run.score, true);
     updateQuestProgress('maxStreak', run.maxStreak, true);
     updateQuestProgress('maxColorStreak', run.maxColorStreak, true);
-    updateQuestProgress(`colorStreak_${it.colorKey}`, run.colorStreak, true);
-    updateQuestProgress('totalGifts', giftValue, false);
+    if (giftValue >= 2) updateQuestProgress('totalLuxury', 1, false);
+    if (it.colorKey === 'gold') updateQuestProgress('totalGold', 1, false);
   }
 
   function collectLetter(x, y) {
@@ -1636,8 +1830,8 @@
     document.getElementById('hud-score').textContent = run.score;
 
     syncCargoCarts();
+    checkHeavyweightChampion();
 
-    // Parachute mini gifts down toward the distant village cottages
     const drops = Math.max(1, Math.min(6, actualOffloaded || 1));
     for (let d = 0; d < drops; d++) {
       const droppedColor = run.recentColors.pop() || STANDARD_COLOR_KEYS[d % STANDARD_COLOR_KEYS.length];
@@ -1660,8 +1854,11 @@
       '#06d6a0'
     );
 
-    updateQuestProgress('runLetters', run.lettersCount, true);
+    updateQuestProgress('runScore', run.score, true);
     updateQuestProgress('runDelivered', run.deliveredCount, true);
+    if (actualOffloaded > 0) {
+      updateQuestProgress('totalDelivered', actualOffloaded, false);
+    }
   }
 
   function updateStreakHUD() {
@@ -1671,7 +1868,7 @@
   }
 
   // =========================================================================
-  // 7. SIDE QUESTS / ACHIEVEMENTS TRACKER (ALL OPEN)
+  // 8. SIDE QUESTS / ACHIEVEMENTS TRACKER (ALL 38 OPEN)
   // =========================================================================
   function updateQuestProgress(type, value, isRunMax) {
     let anyCompleted = false;
@@ -1707,10 +1904,27 @@
   }
 
   // =========================================================================
-  // 8. GAME OVER & LEADERBOARD SYNC
+  // 9. GAME OVER (PURELY RANDOM SANTA WISHES) & LEADERBOARD SYNC
   // =========================================================================
   async function finalizeGameOver() {
     gameState = 'GAMEOVER';
+
+    // Purely random Santa Wish on every Game Over screen
+    const wishIdx = Math.floor(Math.random() * santaWishes.length);
+    const chosenWish = santaWishes[wishIdx];
+    if (!saveData.seenWishes.includes(wishIdx)) {
+      saveData.seenWishes.push(wishIdx);
+    }
+    updateQuestProgress('uniqueWishes', saveData.seenWishes.length, true);
+
+    document.getElementById('go-wish-text').textContent = chosenWish.text;
+    const readingEl = document.getElementById('go-wish-reading');
+    if (chosenWish.reading) {
+      readingEl.textContent = `📖 ${chosenWish.reading}`;
+      readingEl.classList.remove('hidden');
+    } else {
+      readingEl.classList.add('hidden');
+    }
 
     saveData.wallet += run.giftsCollected;
     const entry = {
@@ -1773,7 +1987,7 @@
   }
 
   // =========================================================================
-  // 9. CUSTOM VECTOR ART RENDERER (WITH VILLAGE & CRASH HIGHLIGHT)
+  // 10. CUSTOM VECTOR ART RENDERER
   // =========================================================================
   function draw() {
     const isChillActive = (gameState === 'PLAYING' || gameState === 'PAUSED') && run.chillTimer > 0;
@@ -1801,7 +2015,7 @@
       ctx.fill();
     });
 
-    // Distant Parallax Village Cottages along the snowy horizon
+    // Distant Parallax Village Cottages
     drawDistantVillage();
 
     // Snowy Hills Foreground
@@ -1861,14 +2075,16 @@
       else drawRudolph(seg);
     }
 
-    // Snowflakes
-    ctx.fillStyle = isChillActive ? 'rgba(224, 251, 252, 0.9)' : 'rgba(255, 255, 255, 0.78)';
-    snowflakes.forEach(f => {
-      if (f.chillOnly && !isChillActive) return;
-      ctx.beginPath();
+    // Fine Snowflakes (batched in a single path for smooth performance)
+    ctx.fillStyle = isChillActive ? 'rgba(232, 252, 255, 0.92)' : 'rgba(255, 255, 255, 0.78)';
+    ctx.beginPath();
+    for (let i = 0; i < snowflakes.length; i++) {
+      const f = snowflakes[i];
+      if (f.chillOnly && !isChillActive) continue;
+      ctx.moveTo(f.x + f.r, f.y);
       ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      ctx.fill();
-    });
+    }
+    ctx.fill();
 
     // Floating Popups
     floatingTexts.forEach(ft => {
@@ -1883,7 +2099,6 @@
       ctx.restore();
     });
 
-    // Crash Cause Highlight Ring & Callout (when colliding)
     if (gameState === 'CRASHING' && run.crashInfo) {
       drawCrashHighlight(run.crashInfo);
     }
@@ -1896,14 +2111,10 @@
       const baseY = horizonY + 4;
       const topY = baseY - c.h;
 
-      // Cottage silhouette
       ctx.fillStyle = '#142442';
       ctx.fillRect(c.x, topY, c.w, c.h);
-
-      // Chimney
       ctx.fillRect(c.x + c.w * 0.7, topY - c.roofH * 0.85, 4, c.roofH * 0.7);
 
-      // Snow-capped pitched roof
       ctx.fillStyle = '#1b3158';
       ctx.beginPath();
       ctx.moveTo(c.x - 3, topY);
@@ -1920,7 +2131,6 @@
       ctx.lineTo(c.x + c.w + 3, topY);
       ctx.stroke();
 
-      // Warm glowing cottage windows
       if (c.lit) {
         ctx.fillStyle = '#ffd166';
         ctx.shadowColor = '#ffd166';
@@ -1939,7 +2149,6 @@
     const pulse = 1 + Math.sin((0.52 - run.crashTimer) * 28) * 0.18;
     ctx.save();
 
-    // Glowing crimson impact ring around the exact segment that collided
     ctx.strokeStyle = '#ff002b';
     ctx.shadowColor = '#ff002b';
     ctx.shadowBlur = 18;
@@ -1948,14 +2157,12 @@
     ctx.arc(info.x, info.y, 22 * pulse, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Inner white flash ring
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.arc(info.x, info.y, 15 * pulse, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Impact sparks
     crashSparks.forEach(sp => {
       ctx.fillStyle = sp.color;
       ctx.beginPath();
@@ -1963,7 +2170,6 @@
       ctx.fill();
     });
 
-    // Clear label naming the colliding segment (e.g. "CART #2 CLIPPED!")
     const labelX = Math.max(75, Math.min(W - 75, info.x));
     const labelY = Math.max(46, info.y - 34);
     ctx.font = '900 13px sans-serif';
@@ -2235,26 +2441,22 @@
     ctx.translate(seg.x, seg.y);
     ctx.rotate(seg.angle);
 
-    // Gift Sack tucked behind Santa
     ctx.fillStyle = '#8d5b4c';
     ctx.beginPath();
     ctx.arc(-11, -6, 7.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Santa's Red Torso
     ctx.fillStyle = '#d90429';
     ctx.beginPath();
     ctx.roundRect(-8, -11, 14, 12, 4);
     ctx.fill();
 
-    // Black Belt & Gold Buckle
     ctx.fillStyle = '#1b1b1e';
     ctx.fillRect(-8, -5, 14, 3);
     ctx.strokeStyle = '#ffd166';
     ctx.lineWidth = 1.2;
     ctx.strokeRect(0, -5.3, 4, 3.6);
 
-    // Santa's Arm & White Mitten
     ctx.strokeStyle = '#d90429';
     ctx.lineWidth = 4;
     ctx.lineCap = 'round';
@@ -2267,7 +2469,6 @@
     ctx.arc(12, -4, 2.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Santa's Head
     ctx.fillStyle = '#ffcdb2';
     ctx.beginPath();
     ctx.arc(0, -15, 5.5, 0, Math.PI * 2);
@@ -2282,7 +2483,6 @@
     ctx.arc(2.5, -16.5, 1.1, 0, Math.PI * 2);
     ctx.fill();
 
-    // Fluffy Beard & Mustache
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
     ctx.arc(2.5, -12, 4.5, 0, Math.PI);
@@ -2292,7 +2492,6 @@
     ctx.ellipse(4.5, -13.3, 3.2, 1.4, 0.2, 0, Math.PI * 2);
     ctx.fill();
 
-    // Santa Hat
     ctx.fillStyle = '#d90429';
     ctx.beginPath();
     ctx.moveTo(-5.5, -18);
@@ -2310,7 +2509,6 @@
     ctx.arc(-11.5, -22, 2.6, 0, Math.PI * 2);
     ctx.fill();
 
-    // Gold Runners
     ctx.strokeStyle = '#ffd166';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
@@ -2319,7 +2517,6 @@
     ctx.quadraticCurveTo(22, 12, 22, 6);
     ctx.stroke();
 
-    // Curved Red & Gold Sleigh Body
     ctx.fillStyle = '#ef233c';
     ctx.beginPath();
     ctx.roundRect(-18, -3, 34, 13, 5);
@@ -2388,7 +2585,7 @@
   }
 
   // =========================================================================
-  // 10. MENU DRAWERS (UPGRADES, ALL ACHIEVEMENTS, LEADERBOARD)
+  // 11. MENU DRAWERS (UPGRADES, 38 FILTERABLE ACHIEVEMENTS, LEADERBOARD)
   // =========================================================================
   function updateWalletUI() {
     document.getElementById('wallet-count').textContent = saveData.wallet;
@@ -2399,11 +2596,18 @@
     }
   }
 
+  window.setQuestFilter = function(filter) {
+    currentQuestFilter = filter;
+    openDrawer('quests');
+  };
+
   function openDrawer(tab) {
     const drawer = document.getElementById('drawer');
     const title = document.getElementById('drawer-title');
+    const filters = document.getElementById('drawer-filters');
     const body = document.getElementById('drawer-body');
     drawer.classList.remove('hidden');
+    filters.classList.add('hidden');
 
     if (tab === 'upgrades') {
       title.textContent = `🛠️ Slay Upgrades (🎁 ${saveData.wallet})`;
@@ -2435,39 +2639,63 @@
         `;
       }).join('');
     } else if (tab === 'quests') {
-      title.textContent = '📜 Quests & Achievements';
-      const sorted = saveData.quests
+      const claimedCount = saveData.quests.filter(q => q.claimed).length;
+      const readyCount = saveData.quests.filter(q => q.completed && !q.claimed).length;
+      const activeCount = saveData.quests.filter(q => !q.completed).length;
+
+      title.textContent = `📜 Achievements (${claimedCount}/${saveData.quests.length})`;
+      filters.classList.remove('hidden');
+      filters.innerHTML = [
+        { id: 'all', label: `All (${saveData.quests.length})` },
+        { id: 'ready', label: `Ready (${readyCount})` },
+        { id: 'active', label: `In Progress (${activeCount})` },
+        { id: 'claimed', label: `Claimed (${claimedCount})` }
+      ].map(f => `
+        <button class="filter-tab ${currentQuestFilter === f.id ? 'active' : ''}" onclick="setQuestFilter('${f.id}')">
+          ${f.label}
+        </button>
+      `).join('');
+
+      const filtered = saveData.quests
         .map((q, idx) => ({ q, idx }))
+        .filter(({ q }) => {
+          if (currentQuestFilter === 'ready') return q.completed && !q.claimed;
+          if (currentQuestFilter === 'active') return !q.completed;
+          if (currentQuestFilter === 'claimed') return q.claimed;
+          return true;
+        })
         .sort((a, b) => Number(a.q.claimed) - Number(b.q.claimed) || Number(b.q.completed) - Number(a.q.completed));
 
-      body.innerHTML = sorted.map(({ q, idx }) => {
-        const pct = Math.min(100, Math.round((q.progress / q.target) * 100));
-        let btnClass = 'action-btn';
-        let btnText = `+${q.reward}🎁`;
-        let disabledAttr = 'disabled';
+      body.innerHTML = filtered.length
+        ? filtered.map(({ q, idx }) => {
+            const pct = Math.min(100, Math.round((q.progress / q.target) * 100));
+            let btnClass = 'action-btn';
+            let btnText = `+${q.reward}🎁`;
+            let disabledAttr = 'disabled';
 
-        if (q.claimed) {
-          btnClass = 'action-btn claimed-done';
-          btnText = '✓ Claimed';
-        } else if (q.completed) {
-          btnClass = 'action-btn claim';
-          btnText = `Claim +${q.reward}🎁`;
-          disabledAttr = '';
-        }
+            if (q.claimed) {
+              btnClass = 'action-btn claimed-done';
+              btnText = '✓ Claimed';
+            } else if (q.completed) {
+              btnClass = 'action-btn claim';
+              btnText = `Claim +${q.reward}🎁`;
+              disabledAttr = '';
+            }
 
-        return `
-          <div class="card-item">
-            <div class="card-info" style="flex:1;">
-              <h4>${q.title}</h4>
-              <p>${q.desc} (${q.progress}/${q.target})</p>
-              <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
-            </div>
-            <button class="${btnClass}" ${disabledAttr} onclick="claimQuest(${idx})">
-              ${btnText}
-            </button>
-          </div>
-        `;
-      }).join('');
+            return `
+              <div class="card-item">
+                <div class="card-info" style="flex:1;">
+                  <h4>${q.title} <span class="tier-tag">${q.tier}</span></h4>
+                  <p>${q.desc} (${q.progress}/${q.target})</p>
+                  <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+                </div>
+                <button class="${btnClass}" ${disabledAttr} onclick="claimQuest(${idx})">
+                  ${btnText}
+                </button>
+              </div>
+            `;
+          }).join('')
+        : `<p style="text-align:center; color:var(--text-muted); font-size:13px; padding:20px;">No achievements in this tab yet.</p>`;
     } else if (tab === 'leaderboard') {
       title.textContent = '🏆 Leaderboard';
       body.innerHTML = `
@@ -2500,6 +2728,7 @@
 
     saveData.wallet -= cost;
     saveData.upgrades[id] = lv + 1;
+    updateQuestProgress('upgradeLevel', getTotalUpgradeLevel(), true);
     persistSave();
     openDrawer('upgrades');
   };
