@@ -1104,7 +1104,6 @@
       });
     }
 
-    // Startup-baked alpha hull rows (normalized [leftFrac, rightFrac] per vertical slice)
     function bakeAlphaHull(img, slices = 16) {
       if (!img || !img.naturalWidth || !img.naturalHeight) return null;
       try {
@@ -1186,7 +1185,7 @@
     }
 
     /*****************************************************************
-     * 7. v4.0 GAME ENGINE, TAP PHYSICS & RENDERING
+     * 7. v4.0 GAMEPLAY ENGINE (PHYSICS, TAP, OBSTACLES & RENDERING)
      *****************************************************************/
     const canvas = document.getElementById("game-canvas");
     const ctx = canvas.getContext("2d");
@@ -1220,12 +1219,12 @@
       score: 0,
       giftsEarned: 0,
       streak: 0,
-      speed: 245,
+      speed: 250,
       dist: 0,
       chillTimer: 0,
       isNewPB: false,
       sleigh: { x: 120, y: 240, vy: 0, pitch: 0, radius: 16 },
-      rudolph: { x: 164, y: 240, bobPhase: 0 },
+      rudolph: { x: 166, y: 240, bobPhase: 0 },
       carts: [],
       colorQueue: [],
       obstacles: [],
@@ -1239,27 +1238,22 @@
       pickupTimer: 0
     };
 
-    /* True Right-to-Left Snowfall */
-    function createSnowflake(randomX = true) {
-      return {
-        x: randomX ? Math.random() * W : W + 12,
-        y: Math.random() * H,
-        r: 1.4 + Math.random() * 2.6,
-        vx: -(55 + Math.random() * 40),
-        vy: 38 + Math.random() * 44,
-        phase: Math.random() * Math.PI * 2,
-        flutterAmp: 4 + Math.random() * 4,
-        alpha: 0.35 + Math.random() * 0.55
-      };
-    }
-
-    function initSnow(count = 75) {
+    /* v4.0 Snowfall */
+    function initSnow(count = 70) {
       run.snow = [];
       for (let i = 0; i < count; i++) {
-        run.snow.push(createSnowflake(true));
+        run.snow.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: 1.5 + Math.random() * 2.5,
+          vx: -(28 + Math.random() * 32),
+          vy: 42 + Math.random() * 48,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.35 + Math.random() * 0.55
+        });
       }
     }
-    initSnow(75);
+    initSnow(70);
 
     function resetRun() {
       const cartCount = 2 + Math.floor(save.upgrades.pack / 2);
@@ -1269,12 +1263,12 @@
       run.score = 0;
       run.giftsEarned = 0;
       run.streak = 0;
-      run.speed = 245;
+      run.speed = 250;
       run.dist = 0;
       run.chillTimer = 0;
       run.isNewPB = false;
       run.sleigh = { x: baseX, y: H * 0.44, vy: 0, pitch: 0, radius: 16 };
-      run.rudolph = { x: baseX + 44, y: H * 0.44, bobPhase: 0 };
+      run.rudolph = { x: baseX + 46, y: H * 0.44, bobPhase: 0 };
       run.carts = [];
 
       for (let i = 0; i < cartCount; i++) {
@@ -1295,21 +1289,21 @@
       run.pickups = [];
       run.particles = [];
       run.floatingTexts = [];
-      run.spawnTimer = 0.65;
+      run.spawnTimer = 0.75;
       run.pickupTimer = 0.45;
-      initSnow(75);
+      initSnow(70);
       updateHUD();
     }
 
-    /* v4.0 Discrete Tap Impulse with Weight-Scaled Climb Resistance */
+    /* v4.0 Discrete Tap-to-Flap Impulse with Weight-Scaled Climb Resistance */
     function flap() {
       if (state !== "playing") return;
       const loadedGifts = run.carts.reduce((sum, c) => sum + c.gifts.length, 0);
-      const cartPenalty = run.carts.length * 9 + loadedGifts * 2.5;
-      const controlLift = save.upgrades.control * 14;
-      const jumpImpulse = -(355 - cartPenalty + controlLift);
+      const weightPenalty = run.carts.length * 10 + loadedGifts * 2.8;
+      const controlLift = save.upgrades.control * 15;
+      const jumpImpulse = -(365 - weightPenalty + controlLift);
 
-      run.sleigh.vy = Math.min(jumpImpulse, -245);
+      run.sleigh.vy = Math.min(jumpImpulse, -250);
       playTone(430, 0.06, "sine", 0.06);
     }
 
@@ -1340,11 +1334,11 @@
       return idx;
     }
 
-    /* v4.0 Obstacle Appearance (Staggered Proportional Trees & Hanging Ornaments) */
-    function spawnObstaclePair() {
+    /* v4.0 Obstacle Spawning (Proportional Trees & Hanging Ornaments) */
+    function spawnObstacles() {
       if (run.chillTimer > 0) return;
 
-      const spawnBoth = Math.random() < 0.38;
+      const spawnBoth = Math.random() < 0.36;
       const spawnTop = spawnBoth || Math.random() < 0.48;
       const spawnBottom = spawnBoth || !spawnTop;
 
@@ -1361,14 +1355,14 @@
           w = entry.img.naturalWidth * scale;
           h = entry.img.naturalHeight * scale;
         }
-        const maxCord = spawnBoth ? H * 0.28 : H * 0.42;
+        const maxCord = spawnBoth ? H * 0.27 : H * 0.42;
         const cordLen = 42 + Math.random() * Math.max(40, maxCord - 42);
 
         run.obstacles.push({
           kind: "hang",
           img: entry.img,
           hull: entry.hull,
-          x: W + 45 + (spawnBoth ? 35 : 0),
+          x: W + 45 + (spawnBoth ? 32 : 0),
           y: cordLen,
           w,
           h,
@@ -1382,7 +1376,7 @@
         const idx = pickNonRepeatingIndex(len, run.lastTreeIdx);
         run.lastTreeIdx = idx;
         const entry = assets.trees[idx] || { img: null, hull: null };
-        const maxTreeH = spawnBoth ? H * 0.34 : H * 0.46;
+        const maxTreeH = spawnBoth ? H * 0.33 : H * 0.46;
         const targetH = 105 + Math.random() * Math.max(45, maxTreeH - 105);
         let w = targetH * 0.62;
         let h = targetH;
@@ -1404,13 +1398,13 @@
       }
     }
 
+    /* v4.0 Pickups & Present Sense Letter Unlock/Probability */
     function spawnPickup() {
       const senseLvl = save.upgrades.sense;
       const y = 72 + Math.random() * (H - 155);
       const roll = Math.random();
 
-      // Rare letters available from Level 0 at ~7% base chance
-      const letterChance = 0.07 + senseLvl * 0.025;
+      const letterChance = senseLvl > 0 ? 0.05 + senseLvl * 0.03 : 0;
       const chillChance = 0.055 + save.upgrades.chill * 0.012;
 
       if (roll < letterChance) {
@@ -1490,7 +1484,7 @@
       run.score += bonus;
       run.giftsEarned += 5;
       save.totalGifts += 5;
-      addFloatingText(`✉️ RARE LETTER! +${bonus}`, p.x, p.y - 22, "#fde68a", 17);
+      addFloatingText(`✉️ LETTER! +${bonus}`, p.x, p.y - 22, "#fde68a", 17);
       spawnBurst(p.x, p.y, "#fde68a", 18);
       playTone(880, 0.2, "triangle", 0.11);
     }
@@ -1499,14 +1493,9 @@
       save.totalChills += 1;
       run.chillTimer = 4.2 + save.upgrades.chill * 0.85;
       run.obstacles = [];
-      // CHILL text appears 50px above current position
-      addFloatingText("❄️ CHILL!", p.x, p.y - 68, "#7dd3fc", 20);
+      addFloatingText("❄️ CHILL!", p.x, p.y - 18, "#7dd3fc", 20);
       spawnBurst(p.x, p.y, "#38bdf8", 22);
       playTone(660, 0.24, "sine", 0.11);
-
-      while (run.snow.length < 98) {
-        run.snow.push(createSnowflake(true));
-      }
     }
 
     function checkHullCollision(ob, centerX, tx, ty, tr) {
@@ -1535,7 +1524,6 @@
         return false;
       }
 
-      // Fallback geometric hull if sprite image hasn't loaded
       if (ob.kind === "hang") {
         return Math.hypot(tx - centerX, ty - ob.y) < tr + Math.max(ob.w, ob.h) * 0.42;
       }
@@ -1565,29 +1553,21 @@
     }
 
     function update(dt) {
-      const chillActive = state === "playing" && run.chillTimer > 0;
-      const windMult = chillActive ? 1.3 : 1.0;
-
-      // Right-to-left snowfall
-      for (let i = run.snow.length - 1; i >= 0; i--) {
-        const f = run.snow[i];
-        f.phase += dt * 2.4;
-        f.x += f.vx * windMult * dt;
-        f.y += (f.vy * windMult + Math.sin(f.phase) * f.flutterAmp) * dt;
-        if (f.x < -16 || f.y > H + 16) {
-          if (run.snow.length > 75 && !chillActive) {
-            run.snow.splice(i, 1);
-          } else {
-            const spawnTop = Math.random() < 0.45;
-            f.x = spawnTop ? Math.random() * (W + 80) : W + 12;
-            f.y = spawnTop ? -10 : Math.random() * H;
-          }
+      // v4.0 Snowfall
+      for (const f of run.snow) {
+        f.phase += dt * 2.2;
+        f.x += (f.vx + Math.sin(f.phase) * 12) * dt;
+        f.y += f.vy * dt;
+        if (f.x < -12) f.x = W + 12;
+        if (f.y > H + 12) {
+          f.y = -10;
+          f.x = Math.random() * W;
         }
       }
 
       if (state !== "playing") return;
 
-      run.speed = Math.min(435, 245 + run.dist * 0.018);
+      run.speed = Math.min(440, 250 + run.dist * 0.018);
       run.dist += run.speed * dt;
       run.score += Math.floor(run.speed * dt * 0.05);
 
@@ -1602,15 +1582,15 @@
 
       // v4.0 Gravity & Tap Physics with cargo weight sag
       const loadedGifts = run.carts.reduce((sum, c) => sum + c.gifts.length, 0);
-      const gravity = 980 + run.carts.length * 16 + loadedGifts * 4;
+      const gravity = 1040 + run.carts.length * 18 + loadedGifts * 4.5;
       run.sleigh.vy += gravity * dt;
-      run.sleigh.vy = Math.max(-440, Math.min(540, run.sleigh.vy));
+      run.sleigh.vy = Math.max(-450, Math.min(560, run.sleigh.vy));
       run.sleigh.y += run.sleigh.vy * dt;
       run.sleigh.pitch = Math.max(-0.42, Math.min(0.52, run.sleigh.vy / 640));
 
       // Rudolph lead position
-      run.rudolph.bobPhase += dt * 9;
-      run.rudolph.x = run.sleigh.x + 44;
+      run.rudolph.bobPhase += dt * 9.5;
+      run.rudolph.x = run.sleigh.x + 46;
       run.rudolph.y += (run.sleigh.y - 4 + Math.sin(run.rudolph.bobPhase) * 3 - run.rudolph.y) * Math.min(1, dt * 18);
 
       // Ceiling & ground bounds
@@ -1631,14 +1611,14 @@
         const c = run.carts[i];
         const spacing = 31;
         const targetX = anchorX - spacing;
-        const sag = 3.5 + c.gifts.length * 1.1;
+        const sag = 3.8 + c.gifts.length * 1.2;
         const targetY = anchorY + sag;
 
         c.x += (targetX - c.x) * Math.min(1, dt * 18);
-        const springForce = (targetY - c.y) * 58;
-        c.vy = (c.vy + springForce * dt) * Math.pow(0.14, dt);
+        const springForce = (targetY - c.y) * 56;
+        c.vy = (c.vy + springForce * dt) * Math.pow(0.13, dt);
         c.y += c.vy * dt;
-        c.pitch = Math.max(-0.45, Math.min(0.45, (c.y - anchorY) * 0.03));
+        c.pitch = Math.max(-0.46, Math.min(0.46, (c.y - anchorY) * 0.032));
 
         anchorX = c.x;
         anchorY = c.y;
@@ -1647,8 +1627,8 @@
       // Obstacle & Pickup Spawners
       run.spawnTimer -= dt;
       if (run.spawnTimer <= 0) {
-        spawnObstaclePair();
-        run.spawnTimer = Math.max(0.95, 1.72 - run.dist * 0.000045);
+        spawnObstacles();
+        run.spawnTimer = Math.max(0.95, 1.75 - run.dist * 0.000045);
       }
 
       run.pickupTimer -= dt;
@@ -1657,7 +1637,7 @@
         run.pickupTimer = 0.62 + Math.random() * 0.45;
       }
 
-      // Update Obstacles & Collisions (Rudolph, Sleigh, and Full-Size Cart Hitboxes)
+      // Update Obstacles & Collisions
       for (let i = run.obstacles.length - 1; i >= 0; i--) {
         const ob = run.obstacles[i];
         ob.x -= run.speed * dt;
@@ -1747,7 +1727,7 @@
     function draw() {
       ctx.clearRect(0, 0, W, H);
 
-      // Right-to-Left Snowfall
+      // Snowfall
       for (const f of run.snow) {
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
@@ -1850,13 +1830,11 @@
         ctx.translate(c.x, c.y);
         ctx.rotate(c.pitch);
 
-        // Cart tub
         ctx.fillStyle = "#991b1b";
         ctx.beginPath();
         ctx.roundRect(-12, -5, 24, 12, 4);
         ctx.fill();
 
-        // Gold runner skid
         ctx.strokeStyle = "#fbbf24";
         ctx.lineWidth = 2;
         ctx.beginPath();
@@ -1865,7 +1843,6 @@
         ctx.quadraticCurveTo(16, 9, 17, 6);
         ctx.stroke();
 
-        // Stacked gifts inside cart
         c.gifts.forEach((g, idx) => {
           const gx = -8 + (idx % 3) * 6;
           const gy = -11 - Math.floor(idx / 3) * 6;
@@ -1898,7 +1875,6 @@
       if (assets.rudolph) {
         ctx.drawImage(assets.rudolph, -18, -16, 36, 32);
       } else {
-        // Fallback Rudolph silhouette with glowing red nose
         ctx.fillStyle = "#92400e";
         ctx.beginPath();
         ctx.ellipse(0, 2, 11, 7, 0, 0, Math.PI * 2);
@@ -1906,7 +1882,6 @@
         ctx.beginPath();
         ctx.arc(9, -4, 6, 0, Math.PI * 2);
         ctx.fill();
-        // Antlers
         ctx.strokeStyle = "#fde68a";
         ctx.lineWidth = 1.5;
         ctx.beginPath();
@@ -1915,7 +1890,6 @@
         ctx.moveTo(9, -9);
         ctx.lineTo(11, -16);
         ctx.stroke();
-        // Glowing red nose
         ctx.fillStyle = "#ef4444";
         ctx.beginPath();
         ctx.arc(15, -4, 3.2, 0, Math.PI * 2);
@@ -1941,7 +1915,6 @@
       } else if (assets.santa) {
         ctx.drawImage(assets.santa, -26, -22, 52, 44);
       } else {
-        // Fallback Santa & Sleigh
         ctx.fillStyle = "#dc2626";
         ctx.beginPath();
         ctx.roundRect(-20, -6, 40, 16, 6);
@@ -1991,7 +1964,7 @@
     requestAnimationFrame(gameLoop);
 
     /*****************************************************************
-     * 8. HUD, POST-CRASH FLOW, 3-2-1 COUNTDOWN & MODALS
+     * 8. v4.1 HUD, POST-CRASH FLOW, 3-2-1 COUNTDOWN & MODALS
      *****************************************************************/
     function updateHUD() {
       document.getElementById("hud-score").textContent = run.score.toLocaleString();
