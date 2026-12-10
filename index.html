@@ -74,7 +74,7 @@
       z-index: 2;
     }
 
-    /* HUD */
+    /* v4.0 Asymmetric HUD */
     #hud {
       position: absolute;
       top: max(14px, env(safe-area-inset-top));
@@ -87,25 +87,27 @@
       pointer-events: none;
     }
 
-    /* Minimalist Pause Icon - no circle background, white at 60% opacity */
     #btn-pause {
       pointer-events: auto;
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: transparent;
+      background: rgba(12, 24, 48, 0.56);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       color: #ffffff;
-      opacity: 0.6;
+      font-size: 16px;
+      font-weight: 800;
       cursor: pointer;
-      transition: opacity 0.16s ease, transform 0.14s ease;
+      transition: transform 0.14s ease, background 0.16s ease;
     }
 
-    #btn-pause:active,
-    #btn-pause:hover {
-      opacity: 0.95;
+    #btn-pause:active {
       transform: scale(0.94);
+      background: rgba(255, 255, 255, 0.16);
     }
 
     #hud-right {
@@ -152,10 +154,9 @@
       text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
     }
 
-    /* Chill indicator positioned 50px higher */
     #chill-banner {
       position: absolute;
-      top: calc(max(64px, env(safe-area-inset-top)) - 50px);
+      top: max(62px, env(safe-area-inset-top));
       left: 50%;
       transform: translateX(-50%);
       padding: 5px 14px;
@@ -236,6 +237,7 @@
       height: 0;
     }
 
+    /* v4.0 Start Screen */
     .game-title {
       font-size: 38px;
       font-weight: 900;
@@ -247,16 +249,37 @@
     }
 
     .game-subtitle {
-      font-size: 14px;
+      font-size: 13px;
       color: var(--text-muted);
-      margin-bottom: 18px;
+      margin-bottom: 14px;
+    }
+
+    .intro-bullets {
+      list-style: none;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 14px;
+      padding: 11px 13px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: rgba(255, 255, 255, 0.84);
+    }
+
+    .intro-bullets li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
     }
 
     .name-row {
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       background: var(--glass-tile);
       border-radius: 14px;
       padding: 6px 12px;
@@ -279,7 +302,7 @@
       display: flex;
       justify-content: center;
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
 
     .stat-chip {
@@ -339,7 +362,15 @@
       background: var(--glass-tile-hover);
     }
 
-    /* 4-Column Icon-Above-Label Action Row */
+    /* v4.0 Start Menu 3-Button Row */
+    .start-btn-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* v4.1 Game Over 4-Column Icon-Above-Label Action Row */
     .action-grid-4 {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -378,7 +409,7 @@
       letter-spacing: 0.01em;
     }
 
-    /* Post-Crash Step 1: Wish Interstitial Card */
+    /* Post-Crash Step 1: Wish Interstitial Card (Kept from v4.1) */
     .wish-card {
       padding: 28px 22px 24px;
       cursor: pointer;
@@ -445,7 +476,7 @@
       letter-spacing: 0.03em;
     }
 
-    /* Post-Crash Step 2: Personal Best Card */
+    /* Post-Crash Step 2: Personal Best Card (Kept from v4.1) */
     .pb-badge-icon {
       font-size: 46px;
       margin-bottom: 8px;
@@ -465,7 +496,7 @@
       margin: 10px 0 6px;
     }
 
-    /* Post-Crash Step 3: Game Over Card */
+    /* Post-Crash Step 3: Game Over Card (Kept from v4.1) */
     .go-header {
       font-size: 22px;
       font-weight: 900;
@@ -709,14 +740,9 @@
     <video id="bg-video" src="assets/bg.mp4" autoplay loop muted playsinline></video>
     <canvas id="game-canvas"></canvas>
 
-    <!-- HUD -->
+    <!-- v4.0 Asymmetric HUD -->
     <div id="hud" class="hidden">
-      <button id="btn-pause" aria-label="Pause">
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="4" y="3" width="3" height="12" rx="1.2" fill="currentColor"/>
-          <rect x="11" y="3" width="3" height="12" rx="1.2" fill="currentColor"/>
-        </svg>
-      </button>
+      <button id="btn-pause" aria-label="Pause">❚❚</button>
       <div id="hud-right">
         <div class="hud-score-row">
           <div id="hud-gifts-pill">🎁 <span id="hud-gifts">0</span></div>
@@ -728,16 +754,22 @@
 
     <div id="chill-banner" class="hidden">❄️ CHILL ACTIVE</div>
 
-    <!-- 3-2-1 Resume Countdown -->
+    <!-- v4.0 3-2-1 Resume Countdown -->
     <div id="resume-countdown" class="hidden">
       <div id="resume-countdown-num">3</div>
     </div>
 
-    <!-- Start Overlay -->
+    <!-- v4.0 Start Overlay with Gameplay Intro Bullets -->
     <div id="start-overlay" class="overlay">
       <div class="card">
         <h1 class="game-title">Santa Slay</h1>
-        <p class="game-subtitle">Tap to fly, dodge obstacles & match 3 colors!</p>
+        <p class="game-subtitle">Guide Rudolph & Santa through the winter night</p>
+
+        <ul class="intro-bullets">
+          <li><span>🎁</span><span>Only gifts score points—match 3 colors & build streaks for big multipliers.</span></li>
+          <li><span>🛷</span><span>Extra cargo bogies add climb weight and whip around sharp turns.</span></li>
+          <li><span>📜</span><span>Grab rare North Pole Letters to parachute gifts to the village & lighten your train.</span></li>
+        </ul>
 
         <div class="name-row">
           <span>🎅</span>
@@ -757,40 +789,27 @@
 
         <button id="btn-start" class="btn-primary">Take Flight</button>
 
-        <div class="action-grid-4">
-          <button class="action-tile" data-open="leaderboard">
-            <span class="action-tile-icon">🏆</span>
-            <span class="action-tile-label">Leaderboard</span>
-          </button>
-          <button class="action-tile" data-open="upgrades">
-            <span class="action-tile-icon">🛠️</span>
-            <span class="action-tile-label">Upgrades</span>
-          </button>
-          <button class="action-tile" data-open="quests">
-            <span class="action-tile-icon">📜</span>
-            <span class="action-tile-label">Quests</span>
-          </button>
-          <button class="action-tile" id="btn-start-share">
-            <span class="action-tile-icon">📤</span>
-            <span class="action-tile-label">Share</span>
-          </button>
+        <div class="start-btn-row">
+          <button class="btn-secondary" data-open="upgrades">🛠️ Upgrades</button>
+          <button class="btn-secondary" data-open="quests">📜 Quests</button>
+          <button class="btn-secondary" data-open="leaderboard">🏆 Top 15</button>
         </div>
       </div>
     </div>
 
-    <!-- Pause Overlay -->
+    <!-- v4.0 Pause Overlay -->
     <div id="pause-overlay" class="overlay hidden">
       <div class="card">
-        <h2 class="go-header">Flight Paused</h2>
+        <h2 class="go-header">Paused</h2>
         <div style="display:flex; flex-direction:column; gap:10px; margin-top:14px;">
           <button id="btn-resume" class="btn-primary">Resume</button>
-          <button id="btn-restart-pause" class="btn-secondary">Restart Flight</button>
+          <button id="btn-restart-pause" class="btn-secondary">Restart</button>
           <button id="btn-home-pause" class="btn-secondary">Main Menu</button>
         </div>
       </div>
     </div>
 
-    <!-- Post-Crash Step 1: Santa Wish Interstitial Card -->
+    <!-- Post-Crash Step 1: Santa Wish Interstitial Card (v4.1) -->
     <div id="wish-overlay" class="overlay hidden">
       <div class="card wish-card" id="wish-card-tap">
         <div class="wish-crash-title">Ho Oh Ohh No!</div>
@@ -804,7 +823,7 @@
       </div>
     </div>
 
-    <!-- Post-Crash Step 2: Conditional Personal Best Card -->
+    <!-- Post-Crash Step 2: Conditional Personal Best Card (v4.1) -->
     <div id="pb-overlay" class="overlay hidden">
       <div class="card" id="pb-card-tap" style="cursor:pointer;">
         <div class="pb-badge-icon">👑</div>
@@ -815,7 +834,7 @@
       </div>
     </div>
 
-    <!-- Post-Crash Step 3: Game Over Card -->
+    <!-- Post-Crash Step 3: Game Over Card (v4.1) -->
     <div id="gameover-overlay" class="overlay hidden">
       <div class="card">
         <div class="go-header">Flight Summary</div>
@@ -1185,7 +1204,7 @@
     }
 
     /*****************************************************************
-     * 7. v4.0 GAMEPLAY ENGINE (PHYSICS, TAP, OBSTACLES & RENDERING)
+     * 7. FULL v4.0 GAMEPLAY ENGINE
      *****************************************************************/
     const canvas = document.getElementById("game-canvas");
     const ctx = canvas.getContext("2d");
@@ -1229,6 +1248,7 @@
       colorQueue: [],
       obstacles: [],
       pickups: [],
+      parachutes: [], // v4.0 parachuting mini-gifts offloaded by North Pole Letters
       particles: [],
       floatingTexts: [],
       snow: [],
@@ -1238,22 +1258,22 @@
       pickupTimer: 0
     };
 
-    /* v4.0 Snowfall */
-    function initSnow(count = 70) {
+    /* v4.0 Right-to-Left Snowfall */
+    function initSnow(count = 75) {
       run.snow = [];
       for (let i = 0; i < count; i++) {
         run.snow.push({
           x: Math.random() * W,
           y: Math.random() * H,
-          r: 1.5 + Math.random() * 2.5,
-          vx: -(28 + Math.random() * 32),
-          vy: 42 + Math.random() * 48,
+          r: 1.4 + Math.random() * 2.5,
+          vx: -(48 + Math.random() * 38),
+          vy: 40 + Math.random() * 46,
           phase: Math.random() * Math.PI * 2,
           alpha: 0.35 + Math.random() * 0.55
         });
       }
     }
-    initSnow(70);
+    initSnow(75);
 
     function resetRun() {
       const cartCount = 2 + Math.floor(save.upgrades.pack / 2);
@@ -1287,11 +1307,12 @@
       run.colorQueue = [];
       run.obstacles = [];
       run.pickups = [];
+      run.parachutes = [];
       run.particles = [];
       run.floatingTexts = [];
       run.spawnTimer = 0.75;
       run.pickupTimer = 0.45;
-      initSnow(70);
+      initSnow(75);
       updateHUD();
     }
 
@@ -1398,13 +1419,13 @@
       }
     }
 
-    /* v4.0 Pickups & Present Sense Letter Unlock/Probability */
+    /* v4.0 Pickups (Rare letters available from first flight + Present Sense! boost) */
     function spawnPickup() {
       const senseLvl = save.upgrades.sense;
       const y = 72 + Math.random() * (H - 155);
       const roll = Math.random();
 
-      const letterChance = senseLvl > 0 ? 0.05 + senseLvl * 0.03 : 0;
+      const letterChance = 0.055 + senseLvl * 0.025;
       const chillChance = 0.055 + save.upgrades.chill * 0.012;
 
       if (roll < letterChance) {
@@ -1478,13 +1499,36 @@
       }
     }
 
+    /* v4.0 North Pole Letter: Parachutes loaded cargo to village cottages & lightens train */
     function handleLetterCollect(p) {
       save.totalLetters += 1;
-      const bonus = 120 + save.upgrades.sense * 30;
+      let offloadedCount = 0;
+
+      for (const c of run.carts) {
+        while (c.gifts.length > 0) {
+          const gColor = c.gifts.pop();
+          offloadedCount++;
+          run.parachutes.push({
+            x: c.x + (Math.random() - 0.5) * 16,
+            y: c.y,
+            vx: -35 - Math.random() * 25,
+            vy: 68 + Math.random() * 24,
+            sway: Math.random() * Math.PI * 2,
+            color: gColor
+          });
+        }
+      }
+
+      const bonus = 120 + save.upgrades.sense * 30 + offloadedCount * 20;
       run.score += bonus;
-      run.giftsEarned += 5;
-      save.totalGifts += 5;
-      addFloatingText(`✉️ LETTER! +${bonus}`, p.x, p.y - 22, "#fde68a", 17);
+      run.giftsEarned += 5 + offloadedCount;
+      save.totalGifts += 5 + offloadedCount;
+      run.colorQueue = [];
+
+      const msg = offloadedCount > 0
+        ? `📜 DELIVERED ${offloadedCount} GIFTS! +${bonus}`
+        : `📜 NORTH POLE POST! +${bonus}`;
+      addFloatingText(msg, p.x, p.y - 22, "#fde68a", 16);
       spawnBurst(p.x, p.y, "#fde68a", 18);
       playTone(880, 0.2, "triangle", 0.11);
     }
@@ -1553,11 +1597,12 @@
     }
 
     function update(dt) {
-      // v4.0 Snowfall
+      // Right-to-left snowfall
+      const windBoost = state === "playing" && run.chillTimer > 0 ? 1.3 : 1.0;
       for (const f of run.snow) {
         f.phase += dt * 2.2;
-        f.x += (f.vx + Math.sin(f.phase) * 12) * dt;
-        f.y += f.vy * dt;
+        f.x += f.vx * windBoost * dt;
+        f.y += (f.vy * windBoost + Math.sin(f.phase) * 5) * dt;
         if (f.x < -12) f.x = W + 12;
         if (f.y > H + 12) {
           f.y = -10;
@@ -1704,6 +1749,15 @@
         }
       }
 
+      // Parachuting mini-gifts from North Pole Letters
+      for (let i = run.parachutes.length - 1; i >= 0; i--) {
+        const pc = run.parachutes[i];
+        pc.sway += dt * 4;
+        pc.x += (pc.vx + Math.sin(pc.sway) * 18) * dt;
+        pc.y += pc.vy * dt;
+        if (pc.y > H + 20) run.parachutes.splice(i, 1);
+      }
+
       // Particles & Floating Texts
       for (let i = run.particles.length - 1; i >= 0; i--) {
         const pt = run.particles[i];
@@ -1723,7 +1777,7 @@
       updateHUD();
     }
 
-    /* v4.0 Rendering for Rudolph, Santa, Sleigh, Carts & Obstacles */
+    /* v4.0 Rendering */
     function draw() {
       ctx.clearRect(0, 0, W, H);
 
@@ -1736,6 +1790,26 @@
       }
 
       if (state === "start") return;
+
+      // Parachuting Mini-Gifts
+      for (const pc of run.parachutes) {
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.7)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pc.x - 8, pc.y - 12);
+        ctx.lineTo(pc.x, pc.y - 2);
+        ctx.moveTo(pc.x + 8, pc.y - 12);
+        ctx.lineTo(pc.x, pc.y - 2);
+        ctx.stroke();
+
+        ctx.fillStyle = "#fff8e7";
+        ctx.beginPath();
+        ctx.arc(pc.x, pc.y - 12, 9, Math.PI, 0);
+        ctx.fill();
+
+        ctx.fillStyle = pc.color.fill;
+        ctx.fillRect(pc.x - 5, pc.y - 2, 10, 10);
+      }
 
       // Obstacles
       for (const ob of run.obstacles) {
@@ -1964,7 +2038,7 @@
     requestAnimationFrame(gameLoop);
 
     /*****************************************************************
-     * 8. v4.1 HUD, POST-CRASH FLOW, 3-2-1 COUNTDOWN & MODALS
+     * 8. HUD, PAUSE/RESUME & POST-CRASH GAME OVER CARDS (v4.1)
      *****************************************************************/
     function updateHUD() {
       document.getElementById("hud-score").textContent = run.score.toLocaleString();
@@ -1999,6 +2073,7 @@
       });
     }
 
+    /* Post-Crash Step 1: Wish Card (Kept from v4.1) */
     function openWishCard() {
       const rhyme = crashRhymes[Math.floor(Math.random() * crashRhymes.length)];
       const wishObj = santaWishes[Math.floor(Math.random() * santaWishes.length)];
@@ -2029,11 +2104,13 @@
       }
     });
 
+    /* Post-Crash Step 2: Conditional Personal Best Card (Kept from v4.1) */
     document.getElementById("pb-card-tap").addEventListener("click", () => {
       document.getElementById("pb-overlay").classList.add("hidden");
       openGameOverCard();
     });
 
+    /* Post-Crash Step 3: Game Over Card (Kept from v4.1) */
     function openGameOverCard() {
       state = "gameover";
       document.getElementById("go-score").textContent = run.score.toLocaleString();
@@ -2046,7 +2123,7 @@
       document.getElementById("gameover-overlay").classList.remove("hidden");
     }
 
-    /* Pause & 3-2-1 Resume Countdown */
+    /* v4.0 Pause & 3-2-1 Resume Countdown */
     document.getElementById("btn-pause").addEventListener("click", e => {
       e.stopPropagation();
       if (state !== "playing") return;
@@ -2305,7 +2382,6 @@
       }
     }
 
-    document.getElementById("btn-start-share").addEventListener("click", () => shareScore(save.bestScore));
     document.getElementById("btn-go-share").addEventListener("click", () => shareScore(run.score));
 
     if ("serviceWorker" in navigator) {
