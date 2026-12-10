@@ -3,55 +3,70 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#071124" />
+  <meta name="theme-color" content="#090d1e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Santa Slay</title>
+
+  <!-- Open Graph / Social Share Preview Tags -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Santa Slay — Christmas Sleigh Arcade" />
+  <meta property="og:description" content="Guide Rudolph through the winter night, chain gift combos, deliver letters to children, and climb the global sleigh leaderboard!" />
+  <meta property="og:image" content="assets/tree1.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+
   <link rel="manifest" href="manifest.json" />
+  <title>Santa Slay</title>
   <style>
     :root {
-      --bg-deep: #061022;
-      --glass-card: rgba(16, 32, 62, 0.84);
-      --glass-tile: rgba(255, 255, 255, 0.08);
-      --glass-tile-hover: rgba(255, 255, 255, 0.14);
-      --gold: #fbbf24;
-      --gold-soft: #fde68a;
-      --cream: #fff8e7;
-      --red-cta: #ef4444;
-      --red-cta-dark: #dc2626;
-      --mint: #34d399;
-      --text-main: #f8fafc;
-      --text-muted: rgba(248, 250, 252, 0.68);
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
-      --font-serif: Georgia, "Palatino Linotype", "Book Antiqua", "Times New Roman", serif;
+      --bg-dark: #070b19;
+      --panel-bg: rgba(14, 22, 48, 0.94);
+      --gold: #ffd166;
+      --red: #ef476f;
+      --green: #06d6a0;
+      --blue: #118ab2;
+      --text-main: #f8f9fa;
+      --text-muted: #94a3b8;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      border: none;
-      outline: none;
-      -webkit-tap-highlight-color: transparent;
       user-select: none;
       -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
 
     html, body {
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: var(--bg-deep);
+      background: var(--bg-dark);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       color: var(--text-main);
-      font-family: var(--font-sans);
+      touch-action: manipulation;
     }
 
-    #game-shell {
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at center, #111b3b 0%, #050814 100%);
+    }
+
+    /* Stage Container for Video + Transparent Game Canvas */
+    #stage {
       position: relative;
       width: 100%;
       height: 100%;
+      max-width: 480px;
+      max-height: 100dvh;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 25%, #11274e 0%, #061022 100%);
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.85);
+      background: linear-gradient(180deg, #080e24 0%, #13224a 65%, #1d3557 100%);
     }
 
     #bg-video {
@@ -61,2334 +76,3089 @@
       height: 100%;
       object-fit: cover;
       pointer-events: none;
-      z-index: 1;
-      opacity: 0.92;
+      z-index: 0;
+      transition: filter 0.35s ease;
     }
 
-    #game-canvas {
-      position: absolute;
-      inset: 0;
+    #bg-video.chill-active {
+      filter: hue-rotate(-14deg) saturate(1.25) brightness(1.08);
+    }
+
+    canvas {
+      position: relative;
+      display: block;
       width: 100%;
       height: 100%;
-      display: block;
-      z-index: 2;
+      background: transparent;
+      z-index: 1;
     }
 
-    /* v4.0 Asymmetric HUD */
+    /* Asymmetric In-Game HUD: Pause Top-Left, Score + High Score Top-Right */
     #hud {
       position: absolute;
-      top: max(14px, env(safe-area-inset-top));
-      left: max(14px, env(safe-area-inset-left));
-      right: max(14px, env(safe-area-inset-right));
+      top: env(safe-area-inset-top, 12px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      padding: 12px 16px;
       display: flex;
-      align-items: flex-start;
       justify-content: space-between;
-      z-index: 10;
+      align-items: flex-start;
       pointer-events: none;
+      z-index: 5;
     }
 
-    #btn-pause {
+    .pause-btn {
       pointer-events: auto;
-      width: 40px;
-      height: 40px;
-      border-radius: 999px;
+      background: rgba(9, 14, 34, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(6px);
+      color: #fff;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(12, 24, 48, 0.56);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      color: #ffffff;
-      font-size: 16px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: transform 0.14s ease, background 0.16s ease;
     }
 
-    #btn-pause:active {
-      transform: scale(0.94);
-      background: rgba(255, 255, 255, 0.16);
+    .pause-btn:active {
+      transform: scale(0.92);
     }
 
-    #hud-right {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 4px;
+    .hud-score-box {
       text-align: right;
     }
 
-    .hud-score-row {
-      display: flex;
-      align-items: baseline;
-      gap: 10px;
-    }
-
-    #hud-score {
+    .hud-score {
       font-size: 30px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
+      font-weight: 900;
+      color: var(--gold);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
       line-height: 1;
-      color: #ffffff;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
     }
 
-    #hud-gifts-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(12, 24, 48, 0.56);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--gold-soft);
+    .hud-best {
+      font-size: 10px;
+      font-weight: 800;
+      color: rgba(248, 249, 250, 0.78);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      margin-top: 3px;
     }
 
-    #hud-sub {
-      font-size: 12px;
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.78);
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
-    }
-
-    #chill-banner {
+    /* Borderless Centered Chill Indicator (Shifted 100px Lower) */
+    #hud-chill {
       position: absolute;
-      top: max(62px, env(safe-area-inset-top));
+      top: calc(env(safe-area-inset-top, 12px) + 152px);
       left: 50%;
       transform: translateX(-50%);
-      padding: 5px 14px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.24);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      color: #e0f2fe;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      z-index: 9;
-      pointer-events: none;
-    }
-
-    /* 3-2-1 Resume Countdown */
-    #resume-countdown {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 25;
-      pointer-events: none;
-      background: rgba(6, 16, 34, 0.22);
-    }
-
-    #resume-countdown-num {
-      font-size: 84px;
+      color: #a8f9ff;
+      font-size: 15px;
       font-weight: 900;
-      color: #ffffff;
-      text-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
-      animation: popCount 0.65s ease;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      text-shadow: 0 0 14px rgba(114, 239, 221, 0.9), 0 2px 6px rgba(0, 0, 0, 0.75);
+      pointer-events: none;
+      z-index: 5;
+      white-space: nowrap;
     }
 
-    @keyframes popCount {
-      0% { transform: scale(1.45); opacity: 0.2; }
-      35% { transform: scale(1); opacity: 1; }
-      100% { transform: scale(0.92); opacity: 0.85; }
+    /* Temporary Chill-Styled Streak Broken Banner */
+    #hud-streak-banner {
+      position: absolute;
+      top: calc(env(safe-area-inset-top, 12px) + 182px);
+      left: 50%;
+      transform: translateX(-50%);
+      color: #ffd166;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+      text-shadow: 0 0 14px rgba(255, 209, 102, 0.85), 0 2px 6px rgba(0, 0, 0, 0.8);
+      pointer-events: none;
+      z-index: 5;
+      white-space: nowrap;
+      transition: opacity 0.25s ease;
     }
 
-    /* Borderless Flat Glass Overlays & Cards */
+    /* Subtle Side-Quest Toast */
+    #quest-toast {
+      position: absolute;
+      top: -60px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, #06d6a0, #118ab2);
+      color: #04151f;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      box-shadow: 0 6px 20px rgba(6, 214, 160, 0.4);
+      transition: top 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 20;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    #quest-toast.show {
+      top: calc(env(safe-area-inset-top, 12px) + 54px);
+    }
+
+    /* Overlay Menus */
     .overlay {
       position: absolute;
       inset: 0;
+      max-width: 480px;
+      margin: 0 auto;
+      background: rgba(6, 10, 26, 0.74);
+      backdrop-filter: blur(5px);
       display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: calc(env(safe-area-inset-top, 16px) + 14px) 18px calc(env(safe-area-inset-bottom, 16px) + 14px);
+      z-index: 10;
+      transition: opacity 0.2s ease;
+    }
+
+    /* Dedicated Full-Screen Tap-Anywhere Wish Interstitial */
+    #wish-interstitial {
+      position: absolute;
+      inset: 0;
+      max-width: 480px;
+      margin: 0 auto;
+      background: rgba(6, 10, 26, 0.82);
+      backdrop-filter: blur(7px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
       align-items: center;
+      padding: 24px 20px;
+      z-index: 16;
+      cursor: pointer;
+    }
+
+    .wish-interstitial-card {
+      width: 100%;
+      text-align: center;
+      background: linear-gradient(160deg, rgba(20, 31, 66, 0.96), rgba(11, 18, 40, 0.96));
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      border-radius: 24px;
+      padding: 28px 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .wish-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(255, 209, 102, 0.14);
+      border: 1px solid rgba(255, 209, 102, 0.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .wish-interstitial-text {
+      font-size: 19px;
+      font-weight: 800;
+      color: #fff8e7;
+      line-height: 1.48;
+    }
+
+    .wish-interstitial-reading {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(6, 214, 160, 0.16);
+      border: 1px solid rgba(6, 214, 160, 0.38);
+      color: #6ee7b7;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .tap-continue-hint {
+      margin-top: 22px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      animation: softBlink 1.8s infinite;
+    }
+
+    @keyframes softBlink {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+
+    .pause-overlay {
+      position: absolute;
+      inset: 0;
+      max-width: 480px;
+      margin: 0 auto;
+      background: rgba(6, 10, 26, 0.72);
+      backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
       justify-content: center;
       padding: 20px;
-      background: rgba(5, 12, 26, 0.62);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      z-index: 20;
-      transition: opacity 0.22s ease;
+      z-index: 15;
     }
 
     .hidden {
       display: none !important;
     }
 
-    .card {
-      width: 100%;
-      max-width: 390px;
-      max-height: 88vh;
-      overflow-y: auto;
-      border-radius: 26px;
-      padding: 24px 20px;
-      background: var(--glass-card);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48);
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wallet-badge {
+      background: rgba(255, 209, 102, 0.14);
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      color: var(--gold);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .menu-buttons {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      position: relative;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
+      padding: 8px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .notif-dot {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--red);
+      border: 2px solid #0b132b;
+    }
+
+    .center-card {
       text-align: center;
+      background: var(--panel-bg);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 22px;
+      padding: 20px 18px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
     }
 
-    .card::-webkit-scrollbar {
-      width: 0;
-      height: 0;
-    }
-
-    /* v4.0 Start Screen */
-    .game-title {
-      font-size: 38px;
+    h1 {
+      font-size: 30px;
       font-weight: 900;
-      letter-spacing: -0.03em;
-      background: linear-gradient(180deg, #ffffff 15%, #fde68a 100%);
+      letter-spacing: -0.5px;
+      background: linear-gradient(180deg, #ffffff 20%, #ffd166 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       margin-bottom: 6px;
     }
 
-    .game-subtitle {
+    .subtitle {
       font-size: 13px;
       color: var(--text-muted);
+      line-height: 1.45;
       margin-bottom: 14px;
     }
 
-    .intro-bullets {
-      list-style: none;
+    .start-brief-list {
       text-align: left;
-      background: rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 14px;
-      padding: 11px 13px;
-      margin-bottom: 14px;
+      padding: 10px 12px;
+      margin-bottom: 15px;
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.45;
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      font-size: 12px;
-      line-height: 1.4;
-      color: rgba(255, 255, 255, 0.84);
+      gap: 6px;
     }
 
-    .intro-bullets li {
+    .name-prompt-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      border-radius: 14px;
+      padding: 13px 14px;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 14px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .name-prompt-input:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .btn-row {
       display: flex;
-      align-items: flex-start;
       gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .play-btn {
+      flex: 1.3;
+      width: 100%;
+      padding: 15px 12px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ef476f 0%, #d90429 100%);
+      color: #fff;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(239, 71, 111, 0.45);
+    }
+
+    .play-btn-hero {
+      width: 100%;
+      padding: 18px 16px;
+      border: none;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #ef476f 0%, #d90429 100%);
+      color: #fff;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(239, 71, 111, 0.5);
+    }
+
+    .upgrade-cta-btn {
+      flex: 1;
+      padding: 12px 10px;
+      border: 1px solid rgba(255, 209, 102, 0.5);
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(255, 209, 102, 0.22) 0%, rgba(255, 183, 3, 0.14) 100%);
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .secondary-btn {
+      flex: 1;
+      padding: 12px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .share-btn {
+      flex: 0.9;
+      padding: 12px 10px;
+      border: 1px solid rgba(6, 214, 160, 0.45);
+      border-radius: 14px;
+      background: rgba(6, 214, 160, 0.14);
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .play-btn:active, .play-btn-hero:active, .upgrade-cta-btn:active, .secondary-btn:active, .share-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Game Over Score Hero & 3-Box Single Row */
+    .go-hero-score {
+      font-size: 52px;
+      font-weight: 900;
+      color: var(--gold);
+      line-height: 1;
+      margin-top: 4px;
+      text-shadow: 0 4px 18px rgba(255, 209, 102, 0.35);
+    }
+
+    .go-best-sub {
+      font-size: 12px;
+      font-weight: 800;
+      color: #cbd5e1;
+      margin-top: 4px;
+      margin-bottom: 14px;
+      letter-spacing: 0.4px;
+    }
+
+    .new-best-pill {
+      display: inline-block;
+      background: rgba(6, 214, 160, 0.2);
+      color: var(--green);
+      border: 1px solid rgba(6, 214, 160, 0.45);
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .stat-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 12px;
+      padding: 9px 6px;
+    }
+
+    .stat-val {
+      font-size: 17px;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .stat-lbl {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .rival-banner {
+      background: rgba(255, 209, 102, 0.14);
+      border: 1px solid rgba(255, 209, 102, 0.4);
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff3b0;
+      margin-bottom: 12px;
+    }
+
+    /* Drawer Modal (Upgrades / Quests / Leaderboard) */
+    #drawer {
+      position: absolute;
+      inset: 0;
+      max-width: 480px;
+      margin: 0 auto;
+      background: rgba(8, 13, 30, 0.97);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      padding: calc(env(safe-area-inset-top, 16px) + 12px) 16px calc(env(safe-area-inset-bottom, 16px) + 12px);
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .drawer-title {
+      font-size: 19px;
+      font-weight: 900;
+    }
+
+    .close-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: none;
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 6px;
+      padding-top: 10px;
+      overflow-x: auto;
+    }
+
+    .filter-tab {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-muted);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .filter-tab.active {
+      background: rgba(255, 209, 102, 0.2);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-item {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-info h4 {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tier-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      text-transform: uppercase;
+    }
+
+    .card-info p {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .pips {
+      display: flex;
+      gap: 3px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pip {
+      width: 12px;
+      height: 5px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .pip.filled {
+      background: var(--green);
+    }
+
+    .toggle-pill {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 900;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+
+    .toggle-pill.on {
+      background: rgba(6, 214, 160, 0.22);
+      color: var(--green);
+      border-color: var(--green);
+    }
+
+    .toggle-pill.off {
+      background: rgba(239, 71, 111, 0.2);
+      color: #ff8fa3;
+      border-color: var(--red);
+    }
+
+    .action-btn {
+      background: var(--gold);
+      color: #1a1400;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      min-width: 84px;
+    }
+
+    .action-btn:disabled {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+
+    .action-btn.claim {
+      background: var(--green);
+      color: #031c14;
+      animation: pulse 1.2s infinite;
+    }
+
+    .action-btn.claimed-done {
+      background: rgba(6, 214, 160, 0.15);
+      color: var(--green);
+      border: 1px solid rgba(6, 214, 160, 0.35);
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
     }
 
     .name-row {
       display: flex;
-      align-items: center;
       gap: 8px;
-      margin-bottom: 14px;
-      background: var(--glass-tile);
-      border-radius: 14px;
-      padding: 6px 12px;
+      margin-bottom: 10px;
     }
 
     .name-row input {
       flex: 1;
-      background: transparent;
-      color: #ffffff;
-      font-size: 14px;
-      font-weight: 600;
-      padding: 6px 2px;
-    }
-
-    .name-row input::placeholder {
-      color: rgba(255, 255, 255, 0.42);
-    }
-
-    .pill-stat-row {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .stat-chip {
-      flex: 1;
-      background: var(--glass-tile);
-      border-radius: 14px;
-      padding: 10px 8px;
-    }
-
-    .stat-chip-val {
-      font-size: 18px;
-      font-weight: 800;
-      color: #ffffff;
-    }
-
-    .stat-chip-lbl {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .btn-primary {
-      width: 100%;
-      padding: 15px 18px;
-      border-radius: 16px;
-      background: linear-gradient(180deg, var(--red-cta) 0%, var(--red-cta-dark) 100%);
-      color: #ffffff;
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      cursor: pointer;
-      box-shadow: 0 10px 24px rgba(239, 68, 68, 0.36);
-      transition: transform 0.14s ease, filter 0.14s ease;
-    }
-
-    .btn-primary:active {
-      transform: scale(0.97);
-      filter: brightness(0.95);
-    }
-
-    .btn-secondary {
-      width: 100%;
-      padding: 13px 16px;
-      border-radius: 14px;
-      background: var(--glass-tile);
-      color: #ffffff;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.15s ease, transform 0.14s ease;
-    }
-
-    .btn-secondary:active {
-      transform: scale(0.97);
-      background: var(--glass-tile-hover);
-    }
-
-    /* v4.0 Start Menu 3-Button Row */
-    .start-btn-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    /* v4.1 Game Over 4-Column Icon-Above-Label Action Row */
-    .action-grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin: 14px 0;
-    }
-
-    .action-tile {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      padding: 11px 4px;
-      border-radius: 14px;
-      background: var(--glass-tile);
-      color: #ffffff;
-      cursor: pointer;
-      transition: background 0.15s ease, transform 0.14s ease;
-    }
-
-    .action-tile:active {
-      transform: scale(0.95);
-      background: var(--glass-tile-hover);
-    }
-
-    .action-tile-icon {
-      font-size: 20px;
-      line-height: 1;
-    }
-
-    .action-tile-label {
-      font-size: 11px;
-      font-weight: 700;
-      color: rgba(255, 255, 255, 0.88);
-      letter-spacing: 0.01em;
-    }
-
-    /* Post-Crash Step 1: Wish Interstitial Card (Kept from v4.1) */
-    .wish-card {
-      padding: 28px 22px 24px;
-      cursor: pointer;
-    }
-
-    .wish-crash-title {
-      font-size: 28px;
-      font-weight: 900;
-      letter-spacing: -0.02em;
-      color: #ffffff;
-      margin-bottom: 10px;
-    }
-
-    .wish-rhyme-intro {
-      font-size: 14px;
-      line-height: 1.5;
-      color: rgba(255, 255, 255, 0.82);
-      white-space: pre-line;
-      margin-bottom: 20px;
-    }
-
-    .wish-interstitial-text {
-      font-family: var(--font-serif);
-      font-style: italic;
-      font-size: 19px;
-      font-weight: 700;
-      color: var(--cream);
-      line-height: 1.48;
-      max-width: 295px;
-      margin: 0 auto;
-      text-wrap: balance;
-    }
-
-    .wish-interstitial-reading {
-      margin-top: 16px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      background: transparent;
-    }
-
-    .wish-interstitial-reading .read-label {
-      font-family: var(--font-sans);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: rgba(255, 248, 231, 0.62);
-    }
-
-    .wish-interstitial-reading .read-verse {
-      font-family: var(--font-serif);
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--gold-soft);
-    }
-
-    .tap-continue-hint {
-      margin-top: 22px;
-      font-size: 12px;
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.52);
-      letter-spacing: 0.03em;
-    }
-
-    /* Post-Crash Step 2: Personal Best Card (Kept from v4.1) */
-    .pb-badge-icon {
-      font-size: 46px;
-      margin-bottom: 8px;
-    }
-
-    .pb-title {
-      font-size: 26px;
-      font-weight: 900;
-      color: var(--gold);
-      margin-bottom: 6px;
-    }
-
-    .pb-score-big {
-      font-size: 44px;
-      font-weight: 900;
-      color: #ffffff;
-      margin: 10px 0 6px;
-    }
-
-    /* Post-Crash Step 3: Game Over Card (Kept from v4.1) */
-    .go-header {
-      font-size: 22px;
-      font-weight: 900;
-      color: #ffffff;
-      margin-bottom: 14px;
-    }
-
-    .go-stats-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-
-    .go-stat-box {
-      background: var(--glass-tile);
-      border-radius: 14px;
-      padding: 12px 6px;
-    }
-
-    .go-stat-val {
-      font-size: 20px;
-      font-weight: 900;
-      color: #ffffff;
-    }
-
-    .go-stat-lbl {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .go-tip-footer {
-      margin-top: 16px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.05);
-      font-size: 12px;
-      line-height: 1.45;
-      color: rgba(255, 255, 255, 0.76);
-    }
-
-    /* Sub-Modals */
-    .modal-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-
-    .modal-title {
-      font-size: 20px;
-      font-weight: 900;
-    }
-
-    .btn-close-x {
-      width: 32px;
-      height: 32px;
-      border-radius: 999px;
-      background: var(--glass-tile);
-      color: #ffffff;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .list-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      text-align: left;
-    }
-
-    .upgrade-item, .quest-item, .lb-row {
-      background: var(--glass-tile);
-      border-radius: 14px;
-      padding: 12px;
-    }
-
-    .upgrade-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .upg-name {
-      font-size: 14px;
-      font-weight: 800;
-      color: #ffffff;
-    }
-
-    .upg-desc {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .upg-lvl {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--gold-soft);
-      margin-top: 4px;
-    }
-
-    .btn-buy {
-      padding: 9px 12px;
-      border-radius: 12px;
-      background: var(--gold);
-      color: #1e1b18;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .btn-buy:disabled {
-      opacity: 0.42;
-      cursor: default;
-    }
-
-    .filter-row {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-
-    .filter-pill {
-      flex: 1;
-      padding: 7px 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       border-radius: 10px;
-      background: var(--glass-tile);
-      color: var(--text-muted);
-      font-size: 12px;
+      padding: 9px 12px;
+      color: #fff;
+      font-size: 14px;
       font-weight: 700;
-      cursor: pointer;
-    }
-
-    .filter-pill.active {
-      background: rgba(251, 191, 36, 0.24);
-      color: var(--gold-soft);
-    }
-
-    .quest-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .quest-title {
-      font-size: 13px;
-      font-weight: 800;
-    }
-
-    .quest-reward {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--gold-soft);
-    }
-
-    .quest-desc {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 3px;
-    }
-
-    .quest-bar {
-      width: 100%;
-      height: 6px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
-      margin-top: 8px;
-      overflow: hidden;
-    }
-
-    .quest-bar-fill {
-      height: 100%;
-      background: var(--mint);
-      border-radius: 999px;
+      user-select: text;
+      -webkit-user-select: text;
     }
 
     .lb-row {
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
       padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 12px;
+      font-size: 13px;
     }
 
     .lb-row.me {
-      background: rgba(251, 191, 36, 0.2);
+      border: 1px solid var(--gold);
+      background: rgba(255, 209, 102, 0.1);
     }
 
-    .lb-rank {
-      width: 28px;
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--gold-soft);
-    }
-
-    .lb-name {
-      flex: 1;
-      font-size: 13px;
-      font-weight: 700;
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 4px;
       overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      margin-top: 6px;
     }
 
-    .lb-score {
-      font-size: 14px;
-      font-weight: 900;
-      color: #ffffff;
-    }
-
-    #toast {
-      position: absolute;
-      bottom: max(24px, env(safe-area-inset-bottom));
-      left: 50%;
-      transform: translateX(-50%);
-      padding: 10px 16px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.92);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 700;
-      z-index: 40;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.2s ease;
-    }
-
-    #toast.show {
-      opacity: 1;
+    .progress-fill {
+      height: 100%;
+      background: var(--green);
+      transition: width 0.25s ease;
     }
   </style>
 </head>
 <body>
-  <div id="game-shell">
-    <video id="bg-video" src="assets/bg.mp4" autoplay loop muted playsinline></video>
-    <canvas id="game-canvas"></canvas>
-
-    <!-- v4.0 Asymmetric HUD -->
-    <div id="hud" class="hidden">
-      <button id="btn-pause" aria-label="Pause">❚❚</button>
-      <div id="hud-right">
-        <div class="hud-score-row">
-          <div id="hud-gifts-pill">🎁 <span id="hud-gifts">0</span></div>
-          <div id="hud-score">0</div>
-        </div>
-        <div id="hud-sub">Streak x1 · Best 0</div>
-      </div>
-    </div>
-
-    <div id="chill-banner" class="hidden">❄️ CHILL ACTIVE</div>
-
-    <!-- v4.0 3-2-1 Resume Countdown -->
-    <div id="resume-countdown" class="hidden">
-      <div id="resume-countdown-num">3</div>
-    </div>
-
-    <!-- v4.0 Start Overlay with Gameplay Intro Bullets -->
-    <div id="start-overlay" class="overlay">
-      <div class="card">
-        <h1 class="game-title">Santa Slay</h1>
-        <p class="game-subtitle">Guide Rudolph & Santa through the winter night</p>
-
-        <ul class="intro-bullets">
-          <li><span>🎁</span><span>Only gifts score points—match 3 colors & build streaks for big multipliers.</span></li>
-          <li><span>🛷</span><span>Extra cargo bogies add climb weight and whip around sharp turns.</span></li>
-          <li><span>📜</span><span>Grab rare North Pole Letters to parachute gifts to the village & lighten your train.</span></li>
-        </ul>
-
-        <div class="name-row">
-          <span>🎅</span>
-          <input id="player-name-input" type="text" maxlength="18" placeholder="Enter pilot name" />
-        </div>
-
-        <div class="pill-stat-row">
-          <div class="stat-chip">
-            <div class="stat-chip-val" id="start-best">0</div>
-            <div class="stat-chip-lbl">Best Score</div>
-          </div>
-          <div class="stat-chip">
-            <div class="stat-chip-val" id="start-bank">0</div>
-            <div class="stat-chip-lbl">Gift Bank</div>
-          </div>
-        </div>
-
-        <button id="btn-start" class="btn-primary">Take Flight</button>
-
-        <div class="start-btn-row">
-          <button class="btn-secondary" data-open="upgrades">🛠️ Upgrades</button>
-          <button class="btn-secondary" data-open="quests">📜 Quests</button>
-          <button class="btn-secondary" data-open="leaderboard">🏆 Top 15</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- v4.0 Pause Overlay -->
-    <div id="pause-overlay" class="overlay hidden">
-      <div class="card">
-        <h2 class="go-header">Paused</h2>
-        <div style="display:flex; flex-direction:column; gap:10px; margin-top:14px;">
-          <button id="btn-resume" class="btn-primary">Resume</button>
-          <button id="btn-restart-pause" class="btn-secondary">Restart</button>
-          <button id="btn-home-pause" class="btn-secondary">Main Menu</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Post-Crash Step 1: Santa Wish Interstitial Card (v4.1) -->
-    <div id="wish-overlay" class="overlay hidden">
-      <div class="card wish-card" id="wish-card-tap">
-        <div class="wish-crash-title">Ho Oh Ohh No!</div>
-        <div class="wish-rhyme-intro" id="wish-rhyme-text"></div>
-        <div class="wish-interstitial-text" id="wish-main-text"></div>
-        <div class="wish-interstitial-reading hidden" id="wish-card-reading">
-          <span class="read-label">Read</span>
-          <span class="read-verse" id="wish-card-verse"></span>
-        </div>
-        <div class="tap-continue-hint">Tap anywhere to continue</div>
-      </div>
-    </div>
-
-    <!-- Post-Crash Step 2: Conditional Personal Best Card (v4.1) -->
-    <div id="pb-overlay" class="overlay hidden">
-      <div class="card" id="pb-card-tap" style="cursor:pointer;">
-        <div class="pb-badge-icon">👑</div>
-        <div class="pb-title">New Personal Best!</div>
-        <div class="pb-score-big" id="pb-score-val">0</div>
-        <p class="game-subtitle" style="margin-bottom:0;">Your sleigh set a new flight record!</p>
-        <div class="tap-continue-hint">Tap anywhere to continue</div>
-      </div>
-    </div>
-
-    <!-- Post-Crash Step 3: Game Over Card (v4.1) -->
-    <div id="gameover-overlay" class="overlay hidden">
-      <div class="card">
-        <div class="go-header">Flight Summary</div>
-
-        <div class="go-stats-row">
-          <div class="go-stat-box">
-            <div class="go-stat-val" id="go-score">0</div>
-            <div class="go-stat-lbl">Score</div>
-          </div>
-          <div class="go-stat-box">
-            <div class="go-stat-val" id="go-best">0</div>
-            <div class="go-stat-lbl">Best</div>
-          </div>
-          <div class="go-stat-box">
-            <div class="go-stat-val" id="go-gifts">+0</div>
-            <div class="go-stat-lbl">Gifts</div>
-          </div>
-        </div>
-
-        <div class="action-grid-4">
-          <button class="action-tile" data-open="leaderboard">
-            <span class="action-tile-icon">🏆</span>
-            <span class="action-tile-label">Leaderboard</span>
-          </button>
-          <button class="action-tile" data-open="upgrades">
-            <span class="action-tile-icon">🛠️</span>
-            <span class="action-tile-label">Upgrades</span>
-          </button>
-          <button class="action-tile" data-open="quests">
-            <span class="action-tile-icon">📜</span>
-            <span class="action-tile-label">Quests</span>
-          </button>
-          <button class="action-tile" id="btn-go-share">
-            <span class="action-tile-icon">📤</span>
-            <span class="action-tile-label">Share</span>
-          </button>
-        </div>
-
-        <button id="btn-fly-again" class="btn-primary">FLY AGAIN</button>
-
-        <div class="go-tip-footer" id="go-tip-text"></div>
-      </div>
-    </div>
-
-    <!-- Upgrades Modal -->
-    <div id="upgrades-overlay" class="overlay hidden">
-      <div class="card">
-        <div class="modal-top">
-          <div class="modal-title">🛠️ Workshop · 🎁 <span id="upg-bank">0</span></div>
-          <button class="btn-close-x" data-close="upgrades">✕</button>
-        </div>
-        <div class="list-stack" id="upgrades-list"></div>
-      </div>
-    </div>
-
-    <!-- Quests Modal -->
-    <div id="quests-overlay" class="overlay hidden">
-      <div class="card">
-        <div class="modal-top">
-          <div class="modal-title">📜 Quests (<span id="quest-count">0/38</span>)</div>
-          <button class="btn-close-x" data-close="quests">✕</button>
-        </div>
-        <div class="filter-row">
-          <button class="filter-pill active" data-qfilter="all">All</button>
-          <button class="filter-pill" data-qfilter="active">In Progress</button>
-          <button class="filter-pill" data-qfilter="done">Completed</button>
-        </div>
-        <div class="list-stack" id="quests-list"></div>
-      </div>
-    </div>
-
-    <!-- Leaderboard Modal -->
-    <div id="leaderboard-overlay" class="overlay hidden">
-      <div class="card">
-        <div class="modal-top">
-          <div class="modal-title">🏆 Top 15 Pilots</div>
-          <button class="btn-close-x" data-close="leaderboard">✕</button>
-        </div>
-        <div class="list-stack" id="leaderboard-list"></div>
-      </div>
-    </div>
-
-    <div id="toast"></div>
+<div id="app">
+  <div id="stage">
+    <video id="bg-video" src="assets/bg.mp4" autoplay loop muted playsinline preload="auto"></video>
+    <canvas id="game"></canvas>
   </div>
 
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <!-- Subtle Side-Quest Toast -->
+  <div id="quest-toast">📜 Achievement Unlocked! Claim in Quests</div>
 
-  <script>
-    /*****************************************************************
-     * 1. FIREBASE CONFIGURATION
-     *****************************************************************/
-    const FIREBASE_CONFIG = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
-    };
+  <!-- Asymmetric In-Game HUD -->
+  <div id="hud" class="hidden">
+    <button class="pause-btn" onclick="togglePause()" aria-label="Pause">⏸</button>
+    <div id="hud-chill" class="hidden">❄️ CHILL</div>
+    <div id="hud-streak-banner" class="hidden"></div>
+    <div class="hud-score-box">
+      <div class="hud-score" id="hud-score">0</div>
+      <div class="hud-best" id="hud-best">Best: 0</div>
+    </div>
+  </div>
 
-    let db = null;
+  <!-- Pause Overlay -->
+  <div id="pause-overlay" class="pause-overlay hidden">
+    <div class="center-card">
+      <h1 style="font-size:28px;">Flight Paused</h1>
+      <p class="subtitle">Take a breather—your cargo train is hovering safely.</p>
+      <div class="btn-row" style="margin-bottom:0;">
+        <button class="secondary-btn" onclick="quitToMenu()">Menu</button>
+        <button class="play-btn" onclick="togglePause()">RESUME</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 1 Post-Crash: Tap-Anywhere Santa Wish Interstitial Card -->
+  <div id="wish-interstitial" class="hidden" onclick="dismissWishCard()">
+    <div class="wish-interstitial-card">
+      <div class="wish-badge">🎅 Santa's Christmas Wish</div>
+      <div class="wish-interstitial-text" id="wish-card-text">
+        Wish someone "Merry Christmas" with a big, warm smile!
+      </div>
+      <div class="wish-interstitial-reading hidden" id="wish-card-reading"></div>
+      <div class="tap-continue-hint">Tap anywhere to continue</div>
+    </div>
+  </div>
+
+  <!-- Start / Step 2 Game Over Overlay -->
+  <div id="menu-overlay" class="overlay">
+    <div class="top-bar">
+      <div class="wallet-badge">🎁 <span id="wallet-count">0</span></div>
+      <div class="menu-buttons">
+        <button class="icon-btn" onclick="openDrawer('upgrades')">🛠️ Upgrades</button>
+        <button class="icon-btn" onclick="openDrawer('quests')">
+          📜 Quests
+          <span id="quest-dot" class="notif-dot hidden"></span>
+        </button>
+        <button class="icon-btn" onclick="openDrawer('leaderboard')">🏆 Leaderboard</button>
+      </div>
+    </div>
+
+    <!-- First-Time Player Name Card -->
+    <div id="name-card" class="center-card hidden">
+      <h1>Welcome to Santa Slay</h1>
+      <p class="subtitle">
+        Enter your sleigh pilot name for the global leaderboard before takeoff:
+      </p>
+      <input id="first-name-input" class="name-prompt-input" maxlength="12" placeholder="Enter your nickname..." />
+      <button class="play-btn" onclick="confirmFirstName()">SAVE & CONTINUE</button>
+    </div>
+
+    <!-- Start Screen Card ("Game Begins") -->
+    <div id="start-card" class="center-card">
+      <h1>Santa Slay</h1>
+      <p class="subtitle">
+        Tap to guide Rudolph through the winter night and deliver Christmas joy!
+      </p>
+      <div class="start-brief-list">
+        <div>🎁 <strong>Collect Gifts:</strong> Only gifts score points—chain colors & streaks for huge multipliers!</div>
+        <div>🛷 <strong>Watch Your Tail:</strong> Extra cargo bogies add weight to climbs and whip wide around sharp turns.</div>
+        <div>✉️ <strong>Letters to Santa:</strong> Grab mail scrolls to parachute gifts to the village and lighten your train.</div>
+      </div>
+      <button class="play-btn" onclick="startGame()">TAP TO LAUNCH</button>
+    </div>
+
+    <!-- Streamlined Game Over Card -->
+    <div id="gameover-card" class="center-card hidden">
+      <h1 style="font-size:26px;">Ho Oh Ohh No!</h1>
+
+      <!-- Biggest Score Display + Smaller Personal Best Below -->
+      <div class="go-hero-score" id="go-score">0</div>
+      <div class="go-best-sub" id="go-best-line">Best Score: 0</div>
+
+      <!-- Single-Row 3-Box Stats: Gifts Earned, Flight Time, Best Streak -->
+      <div class="stat-grid-3">
+        <div class="stat-box">
+          <div class="stat-val" id="go-gifts">+0 🎁</div>
+          <div class="stat-lbl">Gifts Earned</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="go-time">0.0s</div>
+          <div class="stat-lbl">Flight Time</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="go-streak">0x</div>
+          <div class="stat-lbl">Best Streak</div>
+        </div>
+      </div>
+
+      <!-- Conditional Top-12-Only Leaderboard Banner -->
+      <div id="rival-banner" class="rival-banner hidden"></div>
+
+      <!-- Leaderboard, Upgrades & Share Row -->
+      <div class="btn-row">
+        <button class="secondary-btn" onclick="openDrawer('leaderboard')">🏆 Top 15</button>
+        <button class="upgrade-cta-btn" id="go-upgrade-btn" onclick="openDrawer('upgrades')">🛠️ Upgrades</button>
+        <button class="share-btn" id="go-share-btn" onclick="shareScore()">📤 Share</button>
+      </div>
+
+      <!-- Biggest Primary Action Button -->
+      <button class="play-btn-hero" onclick="startGame()">FLY AGAIN</button>
+    </div>
+
+    <div style="text-align:center; font-size:11px; color:var(--text-muted);">
+      38 Achievements Ready — Check Quests to Claim Gift Rewards!
+    </div>
+  </div>
+
+  <!-- Slide-over Menu Drawer -->
+  <div id="drawer" class="hidden">
+    <div class="drawer-header">
+      <div class="drawer-title" id="drawer-title">Menu</div>
+      <button class="close-btn" onclick="closeDrawer()">✕</button>
+    </div>
+    <div id="drawer-filters" class="filter-bar hidden"></div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </div>
+</div>
+
+<!-- Firebase SDKs (Personal-Best-Only Sync + 60s Read Cache) -->
+<script type="module">
+  const FIREBASE_CONFIG = {
+    apiKey: "",
+    authDomain: "",
+    projectId: "",
+    storageBucket: "",
+    messagingSenderId: "",
+    appId: ""
+  };
+
+  window.cloudDB = null;
+  let cachedTop = null;
+  let lastFetchTs = 0;
+
+  if (FIREBASE_CONFIG.apiKey) {
+    import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js").then(async ({ initializeApp }) => {
+      const { getFirestore, doc, setDoc, getDocs, collection, query, orderBy, limit } =
+        await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+      const app = initializeApp(FIREBASE_CONFIG);
+      const db = getFirestore(app);
+
+      window.cloudDB = {
+        async submitBest(playerId, entry) {
+          await setDoc(doc(db, "sleigh_leaderboard", playerId), entry, { merge: true });
+          lastFetchTs = 0; // Invalidate cache so player sees their new record
+        },
+        async fetchTop(force = false) {
+          const now = Date.now();
+          if (!force && cachedTop && (now - lastFetchTs) < 60000) {
+            return cachedTop;
+          }
+          const q = query(
+            collection(db, "sleigh_leaderboard"),
+            orderBy("score", "desc"),
+            orderBy("time", "desc"),
+            limit(15)
+          );
+          const snap = await getDocs(q);
+          cachedTop = snap.docs.map(d => d.data());
+          lastFetchTs = now;
+          return cachedTop;
+        }
+      };
+    }).catch(err => console.warn("Firebase init skipped:", err));
+  }
+</script>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').then((reg) => {
+      reg.update().catch(() => {});
+    }).catch(() => {});
+  }
+
+  // =========================================================================
+  // 1. SANTA WISHES (40 RANDOM END-CARD BLESSINGS & SCRIPTURE READINGS)
+  // =========================================================================
+  const santaWishes = [
+    { text: "Spend a little extra time with Jesus today.", reading: "Matthew 11:25–30" },
+    { text: "Play a nice Christmas song and sing along!", reading: null },
+    { text: "Take a moment to thank God for all your blessings.", reading: "Psalm 103:1–5" },
+    { text: "Call or message an old friend you miss.", reading: null },
+    { text: "Do something nice to make someone smile today!", reading: null },
+    { text: "Light a candle and pray for someone you love.", reading: "Philippians 1:3–6" },
+    { text: "Tell Jesus all your worries—He will take care of you.", reading: "Matthew 6:25–34" },
+    { text: "Spend some happy time with your family today.", reading: null },
+    { text: "Forgive someone who hurt you, and feel peaceful inside.", reading: "Colossians 3:12–15" },
+    { text: "Keep a nice Bible verse as your phone wallpaper.", reading: null },
+    { text: "Cheer up someone who is having a sad or hard day.", reading: null },
+    { text: "Send a sweet Christmas card or message to someone special.", reading: null },
+    { text: "Surprise someone with a small, kind help today.", reading: null },
+    { text: "Say sorry or make peace with someone you fought with.", reading: "Romans 12:17–21" },
+    { text: "Sit with your family and pray together today.", reading: null },
+    { text: "Take a peaceful walk and pray along the way.", reading: null },
+    { text: "Appreciate someone for the good they bring into your life.", reading: null },
+    { text: "Take a break from social media and spend time in prayer.", reading: "Psalm 46:1–11" },
+    { text: "Ask a friend for a prayer intention and remember it.", reading: null },
+    { text: "Make room in your heart for Jesus today.", reading: "Luke 2:1–7" },
+    { text: "Reach out to someone who feels left out.", reading: null },
+    { text: "Thank someone who has made a difference in your life.", reading: null },
+    { text: "Decorate your Christmas tree or set up a small crib at home!", reading: null },
+    { text: "Avoid an argument today and choose kindness instead.", reading: null },
+    { text: "Donate food or essentials to someone in need.", reading: null },
+    { text: "Share your favourite Christmas memory with your family.", reading: null },
+    { text: "Spend a few moments asking Jesus to prepare your heart for His coming.", reading: "Isaiah 40:1–5" },
+    { text: "Help someone at home with their daily work today.", reading: null },
+    { text: "Help clean and tidy up the house to welcome Christmas!", reading: null },
+    { text: "Give a warm hug or kind word to your parents or elders.", reading: null },
+    { text: "Pray for people who are sick or lonely this Christmas.", reading: null },
+    { text: "Share a sweet treat or snack with a neighbour or friend.", reading: null },
+    { text: "Put your phone away during dinner and talk with your family.", reading: null },
+    { text: "Wrap a small, thoughtful gift to surprise someone you care about!", reading: null },
+    { text: "Speak gently and patiently to everyone you meet today.", reading: null },
+    { text: "Write a short thank-you note to someone who helps you every day.", reading: null },
+    { text: "Spend five quiet minutes just thanking Jesus for coming into the world.", reading: "John 1:1–14" },
+    { text: "Visit or call a relative you haven't spoken to in a long time.", reading: null },
+    { text: "Let go of anger and ask God for a calm, happy heart.", reading: "Philippians 4:4–9" },
+    { text: "Wish someone \"Merry Christmas\" with a big, warm smile!", reading: null }
+  ];
+
+  // =========================================================================
+  // 2. STARTUP-BAKED PROPORTIONAL ALPHA HULL SCANNER FOR TREES & ORNAMENTS
+  // =========================================================================
+  function bakeTreeHull(img, bands = 16) {
     try {
-      if (FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey !== "YOUR_API_KEY" && window.firebase) {
-        firebase.initializeApp(FIREBASE_CONFIG);
-        db = firebase.firestore();
+      const c = document.createElement('canvas');
+      const w = 64, h = 128;
+      c.width = w;
+      c.height = h;
+      const octx = c.getContext('2d');
+      octx.drawImage(img, 0, 0, w, h);
+      const data = octx.getImageData(0, 0, w, h).data;
+
+      const hull = new Float32Array(bands);
+      const rowsPerBand = h / bands;
+
+      for (let b = 0; b < bands; b++) {
+        let maxHalfW = 0.04;
+        const yStart = Math.floor(b * rowsPerBand);
+        const yEnd = Math.floor((b + 1) * rowsPerBand);
+
+        for (let y = yStart; y < yEnd; y++) {
+          for (let x = 0; x < w; x++) {
+            if (data[(y * w + x) * 4 + 3] > 140) {
+              const distFromCenter = Math.abs(x - w * 0.5) / w;
+              if (distFromCenter > maxHalfW) maxHalfW = distFromCenter;
+            }
+          }
+        }
+        hull[b] = maxHalfW * 0.88;
       }
-    } catch (e) {
-      console.warn("Firebase offline mode:", e);
+      return hull;
+    } catch {
+      return null;
     }
+  }
 
-    /*****************************************************************
-     * 2. NARRATIVE POOLS (10 Rhymes, 40 Wishes, 12 Tips)
-     *****************************************************************/
-    const crashRhymes = [
-      "The sleigh took a tumble into the snow,\nNow Christmas is yours—grab the reins and go!",
-      "A branch clipped the runners and halted my flight,\nStep into my boots and deliver tonight!",
-      "The reindeer are dizzy, my sack took a spill,\nKeep the magic alive over valley and hill!",
-      "One ornament too many brought down the sleigh,\nTake charge of the gifts and save Christmas Day!",
-      "My sled hit a snag in the wintry breeze,\nFly onward for me past the rooftops and trees!",
-      "A bump in the sky grounded Santa too soon,\nGuide the sleigh safely beneath the bright moon!",
-      "The bells gave a jingle and down came my ride,\nTake the wheel for tonight with the stars as your guide!",
-      "Snowdrifts and baubles have slowed down my pace,\nCarry my wishes to every warm place!",
-      "A sudden gust tilted the sleigh off its track,\nHop into the driver's seat—bring Christmas back!",
-      "My boots are snow-covered, my journey must pause,\nTonight you're the pilot for dear Santa Claus!"
-    ];
+  function bakeOrnamentHull(img, aspect = 1.0) {
+    try {
+      const c = document.createElement('canvas');
+      const h = 48;
+      const w = Math.max(24, Math.round(h * aspect));
+      c.width = w;
+      c.height = h;
+      const octx = c.getContext('2d');
+      octx.drawImage(img, 0, 0, w, h);
+      const data = octx.getImageData(0, 0, w, h).data;
 
-    const santaWishes = [
-      { text: "May your home be filled with laughter, warm lights, and quiet peace this Christmas.", verse: "Luke 2:14" },
-      { text: "Wishing you simple joys, kind company, and a heart full of gratitude.", verse: "" },
-      { text: "May hope shine brightly in every corner of your life all year long.", verse: "John 1:5" },
-      { text: "Sending warmth across the miles to you and everyone you hold dear.", verse: "" },
-      { text: "May the true spirit of giving bring deep joy to your table tonight.", verse: "Acts 20:35" },
-      { text: "Wishing you restful nights, bright mornings, and reasons to smile every day.", verse: "" },
-      { text: "May peace rule your heart and kindness guide every step you take.", verse: "Colossians 3:15" },
-      { text: "Here is to cozy evenings, sweet memories, and fresh beginnings ahead.", verse: "" },
-      { text: "May love surround your family like snow on a quiet winter night.", verse: "1 John 4:9" },
-      { text: "Wishing you courage for tomorrow and wonder in the little things today.", verse: "" },
-      { text: "May the joy of this season stay with you long after the lights come down.", verse: "Romans 15:13" },
-      { text: "Sending a sleigh full of health, happiness, and gentle moments your way.", verse: "" },
-      { text: "May every door you open this season welcome you with grace and warmth.", verse: "Numbers 6:24-26" },
-      { text: "Wishing you timeless moments with the people who matter most.", verse: "" },
-      { text: "May your days be merry, your burdens light, and your spirit renewed.", verse: "Matthew 11:28" },
-      { text: "Here is to bright stars above you and steady ground beneath your feet.", verse: "" },
-      { text: "May wonder fill your eyes just like the very first Christmas morning.", verse: "Luke 2:10-11" },
-      { text: "Wishing you laughter that echoes and friendships that last a lifetime.", verse: "" },
-      { text: "May goodness and mercy follow you through every season to come.", verse: "Psalm 23:6" },
-      { text: "Sending warm wishes for a peaceful holiday and a hopeful new year.", verse: "" },
-      { text: "May the gift of love bring healing and harmony wherever you go.", verse: "1 Corinthians 13:13" },
-      { text: "Wishing you sweet surprises, warm cocoa, and a truly joyful season.", verse: "" },
-      { text: "May your heart be a welcoming home for peace, patience, and joy.", verse: "Galatians 5:22" },
-      { text: "Here is to sharing smiles freely and making bright memories together.", verse: "" },
-      { text: "May light break through every cloud and fill your days with gladness.", verse: "Isaiah 9:2" },
-      { text: "Wishing you calm amidst the rush and warmth in the winter chill.", verse: "" },
-      { text: "May every good and perfect gift find its way to your doorstep.", verse: "James 1:17" },
-      { text: "Sending festive cheer and heartfelt wishes for the year ahead.", verse: "" },
-      { text: "May your spirit stay young and your heart stay open to wonder.", verse: "Matthew 18:3" },
-      { text: "Wishing you safe travels, warm welcomes, and happy reunions.", verse: "" },
-      { text: "May kindness be the brightest ornament you hang this Christmas.", verse: "Ephesians 4:32" },
-      { text: "Here is to grateful hearts and peaceful nights under winter skies.", verse: "" },
-      { text: "May joy overflow in your home from Christmas Eve into the new year.", verse: "Psalm 16:11" },
-      { text: "Wishing you moments of stillness and plenty of reasons to celebrate.", verse: "" },
-      { text: "May hope anchor your soul and brighten every path before you.", verse: "Hebrews 6:19" },
-      { text: "Sending warm holiday greetings wrapped in gratitude and good cheer.", verse: "" },
-      { text: "May peace dwell within your walls and joy fill every conversation.", verse: "Psalm 122:7" },
-      { text: "Wishing you a season rich in love, laughter, and simple blessings.", verse: "" },
-      { text: "May the star of hope guide you toward peace all through the year.", verse: "Matthew 2:9-10" },
-      { text: "From the North Pole to your home, wishing you a truly blessed Christmas.", verse: "" }
-    ];
+      let minY = h, maxY = 0, minX = w, maxX = 0;
+      let found = false;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          if (data[(y * w + x) * 4 + 3] > 140) {
+            found = true;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+          }
+        }
+      }
+      if (!found) return { cyNorm: 0.52, rNormH: 0.34 };
+      const cyNorm = ((minY + maxY) * 0.5) / h;
+      const rNormH = (Math.min(maxX - minX, maxY - minY) * 0.5 / h) * 0.85;
+      return { cyNorm, rNormH: Math.max(0.20, rNormH) };
+    } catch {
+      return { cyNorm: 0.52, rNormH: 0.34 };
+    }
+  }
 
-    const gameOverTips = [
-      "Match 3 gifts of the same color in a row for a big bonus.",
-      "Sleigh carts swing when you turn—move carefully to avoid obstacles.",
-      "Upgrade Mag-Ho-Ho-Net! to pull nearby gifts into your sleigh.",
-      "Upgrade Christmas and Chill to fly obstacle-free for a few seconds.",
-      "Upgrade Present Sense! to get 2x, 3x, and 5x gifts more often.",
-      "Upgrade Pack to the Future! to hold more gifts in each cart.",
-      "Upgrade Present Sense! to increase your chance of finding rare letters.",
-      "Upgrade Clause Control for smoother handling and easier gift pickups.",
-      "Open Quests after a flight to claim unlocked gift rewards.",
-      "Short, steady taps give better height control than long holds.",
-      "Collect gifts without missing to build your streak bonus.",
-      "Beat your best score to get featured on the Top-15 leaderboard."
-    ];
+  const TREE_FILES = [
+    'assets/tree1.png',
+    'assets/tree2.png',
+    'assets/tree3.png',
+    'assets/tree4.png'
+  ];
+  const treeAssets = TREE_FILES.map(src => {
+    const img = new Image();
+    const entry = { img, ready: false, aspect: 0.44, hull: null };
+    img.onload = () => {
+      entry.ready = img.naturalWidth > 0 && img.naturalHeight > 0;
+      if (entry.ready) {
+        entry.aspect = img.naturalWidth / img.naturalHeight;
+        entry.hull = bakeTreeHull(img, 16);
+      }
+    };
+    img.src = src;
+    return entry;
+  });
 
-    /*****************************************************************
-     * 3. UPGRADES & 38 QUESTS
-     *****************************************************************/
-    const UPGRADE_DEFS = [
-      { id: "pack", name: "Pack to the Future!", desc: "Hold more gifts in each sleigh cart", max: 6, baseCost: 35, mult: 1.65 },
-      { id: "sense", name: "Present Sense!", desc: "More 2x/3x/5x gifts & rare letters", max: 6, baseCost: 40, mult: 1.7 },
-      { id: "control", name: "Clause Control", desc: "Smoother handling & wider gift pickup", max: 6, baseCost: 35, mult: 1.65 },
-      { id: "magnet", name: "Mag-Ho-Ho-Net!", desc: "Stronger pull radius for nearby gifts", max: 6, baseCost: 45, mult: 1.7 },
-      { id: "chill", name: "Christmas and Chill", desc: "Longer obstacle-free Chill flights", max: 6, baseCost: 50, mult: 1.75 }
-    ];
+  const HANG_FILES = [
+    'assets/hang1.png', 'assets/hang2.png', 'assets/hang3.png',
+    'assets/hang4.png', 'assets/hang5.png', 'assets/hang6.png',
+    'assets/hang7.png', 'assets/hang8.png', 'assets/hang9.png'
+  ];
+  const hangAssets = HANG_FILES.map(src => {
+    const img = new Image();
+    const entry = { img, ready: false, aspect: 0.90, hull: { cyNorm: 0.52, rNormH: 0.34 } };
+    img.onload = () => {
+      entry.ready = img.naturalWidth > 0 && img.naturalHeight > 0;
+      if (entry.ready) {
+        entry.aspect = img.naturalWidth / img.naturalHeight;
+        entry.hull = bakeOrnamentHull(img, entry.aspect);
+      }
+    };
+    img.src = src;
+    return entry;
+  });
 
-    function buildQuestCatalog() {
-      const quests = [];
-      const addTiered = (prefix, titleBase, descFn, targets, rewards, statKey) => {
-        targets.forEach((t, idx) => {
-          quests.push({
-            id: `${prefix}_${idx + 1}`,
-            title: `${titleBase} ${["I", "II", "III", "IV", "V", "VI"][idx] || idx + 1}`,
-            desc: descFn(t),
-            target: t,
-            reward: rewards[idx],
-            statKey
-          });
-        });
+  // =========================================================================
+  // 3. GIFT COLOR PALETTES & TIERS
+  // =========================================================================
+  const GIFT_COLORS = {
+    red:    { name: 'Crimson', box: '#e63946', lid: '#ff4d5a', shade: '#a4161a', ribbon: '#ffd166', ribbonDark: '#e09f3e' },
+    green:  { name: 'Emerald', box: '#06d6a0', lid: '#2ae8b5', shade: '#048a67', ribbon: '#ef476f', ribbonDark: '#b5173e' },
+    blue:   { name: 'Royal',   box: '#118ab2', lid: '#2ec4f5', shade: '#073b4c', ribbon: '#ffd166', ribbonDark: '#e09f3e' },
+    purple: { name: 'Violet',  box: '#8338ec', lid: '#a366ff', shade: '#4c1d95', ribbon: '#06d6a0', ribbonDark: '#048a67' },
+    gold:   { name: 'Golden',  box: '#ffb703', lid: '#ffd166', shade: '#b56500', ribbon: '#d90429', ribbonDark: '#800f2f' }
+  };
+  const STANDARD_COLOR_KEYS = ['red', 'green', 'blue', 'purple'];
+
+  // =========================================================================
+  // 4. PERSISTENT SAVE STATE, 9-LEVEL UPGRADE TREE & 38 TIERED ACHIEVEMENTS
+  // =========================================================================
+  const STEEP_COSTS_A = [10, 25, 60, 140, 300, 620, 1200, 2200];
+  const STEEP_COSTS_B = [15, 35, 80, 180, 380, 760, 1450, 2600];
+
+  const UPGRADE_DEFS = [
+    {
+      id: 'quality',
+      name: 'Royal Gift Wrapping',
+      desc: (lv) => {
+        const tiers = [
+          'Standard 1x gifts only.',
+          'Spawns 2x Big Gifts (6% chance).',
+          'More 2x Big Gifts (11% chance).',
+          'Unlocks 3x Mega Gifts (4% chance) + 2x Big Gifts.',
+          'Higher 2x (15%) & 3x (7%) gift spawn rates.',
+          'Unlocks rare 5x Golden Gifts (2.5% chance)!',
+          'Boosts 2x (18%), 3x (9%) & 5x Golden (4.5%) odds.',
+          'Strong odds for 2x (21%), 3x (12%) & 5x Golden (7%).',
+          'Max Luxury: 2x (24%), 3x (15%) & 5x Golden (10%)!'
+        ];
+        return tiers[lv - 1];
+      },
+      values: [
+        [0.00, 0.00, 0.00],
+        [0.06, 0.00, 0.00],
+        [0.11, 0.00, 0.00],
+        [0.13, 0.04, 0.00],
+        [0.15, 0.07, 0.00],
+        [0.16, 0.08, 0.025],
+        [0.18, 0.09, 0.045],
+        [0.21, 0.12, 0.07],
+        [0.24, 0.15, 0.10]
+      ],
+      costs: STEEP_COSTS_B
+    },
+    {
+      id: 'capacity',
+      name: 'Pack to the Future!',
+      desc: (lv) => `Holds ${[4, 5, 6, 7, 9, 11, 13, 16, 20][lv - 1]} gifts per cart before adding a trailing bogie.`,
+      values: [4, 5, 6, 7, 9, 11, 13, 16, 20],
+      costs: STEEP_COSTS_A
+    },
+    {
+      id: 'delivery',
+      name: 'Present Sense',
+      desc: (lv) => {
+        const [offload, chance] = [
+          [2, 0.08],
+          [3, 0.11],
+          [4, 0.14],
+          [5, 0.18],
+          [6, 0.22],
+          [7, 0.26],
+          [8, 0.30],
+          [9, 0.35],
+          [10, 0.40]
+        ][lv - 1];
+        return `Mail frequency ${Math.round(chance * 100)}% & delivers ${offload} gifts to children.`;
+      },
+      values: [
+        [2, 0.08],
+        [3, 0.11],
+        [4, 0.14],
+        [5, 0.18],
+        [6, 0.22],
+        [7, 0.26],
+        [8, 0.30],
+        [9, 0.35],
+        [10, 0.40]
+      ],
+      costs: STEEP_COSTS_A
+    },
+    {
+      id: 'handling',
+      name: 'Clause Control',
+      desc: (lv) => `Reduces cargo climb drag & tail whip by ${[0, 10, 20, 30, 40, 50, 60, 70, 80][lv - 1]}%.`,
+      values: [1.0, 0.90, 0.80, 0.70, 0.60, 0.50, 0.40, 0.30, 0.20],
+      costs: STEEP_COSTS_B
+    },
+    {
+      id: 'chill',
+      name: 'Christhmas and Chill',
+      desc: (lv) => lv === 1
+        ? 'Unlocks obstacle-free chill flight at launch.'
+        : `Clears all obstacles for ${[0, 3, 4.5, 6, 7.5, 9, 11, 13.5, 16][lv - 1]}s at launch!`,
+      values: [0, 3, 4.5, 6, 7.5, 9, 11, 13.5, 16],
+      costs: STEEP_COSTS_B
+    },
+    {
+      id: 'magnet',
+      name: 'Mag ho ho net!',
+      desc: (lv) => lv === 1
+        ? 'Unlocks magnetic pull for gifts (ignores mail).'
+        : `Pulls gifts within ${[0, 45, 65, 85, 105, 130, 155, 180, 210][lv - 1]}px (ignores mail).`,
+      values: [0, 45, 65, 85, 105, 130, 155, 180, 210],
+      costs: STEEP_COSTS_A
+    }
+  ];
+
+  const MAX_UPGRADE_LV = 9;
+
+  const QUEST_POOL = [
+    // Tier 1: Starter
+    { id: 'q_color_3',     tier: 'Starter', title: 'Monochrome Start',        desc: 'Collect 3 same-colored gifts in a row',             type: 'maxColorStreak', target: 3,    reward: 25 },
+    { id: 'q_mail_1',      tier: 'Starter', title: 'First Mail Drop',         desc: 'Deliver 1 gift to children via Mail',               type: 'totalDelivered', target: 1,    reward: 25 },
+    { id: 'q_streak_5',    tier: 'Starter', title: 'Holiday Rhythm',          desc: 'Reach a 5x Gift Combo Streak (no misses)',          type: 'maxStreak',      target: 5,    reward: 35 },
+    { id: 'q_time_30',     tier: 'Starter', title: 'Night Patrol',            desc: 'Survive for 30 seconds in a single flight',         type: 'runTime',        target: 30,   reward: 40 },
+    { id: 'q_score_50',    tier: 'Starter', title: 'Rookie Pilot',            desc: 'Score 50 pts in a single run',                      type: 'runScore',       target: 50,   reward: 40 },
+    { id: 'q_lux_5',       tier: 'Starter', title: 'First Sparkle',           desc: 'Collect 5 upgraded gifts (2x, 3x, or 5x)',          type: 'totalLuxury',    target: 5,    reward: 45 },
+    { id: 'q_carts_3',     tier: 'Starter', title: 'Getting Heavy',           desc: 'Fly with 3 cargo carts attached',                   type: 'maxCarts',       target: 3,    reward: 45 },
+    { id: 'q_wish_5',      tier: 'Starter', title: 'First Blessing',          desc: 'See 5 unique Santa Wishes on Game Over',            type: 'uniqueWishes',   target: 5,    reward: 50 },
+
+    // Tier 2: Skilled
+    { id: 'q_color_5',     tier: 'Skilled', title: 'Color Harmony',           desc: 'Collect 5 same-colored gifts in a row',             type: 'maxColorStreak', target: 5,    reward: 85 },
+    { id: 'q_mail_8',      tier: 'Skilled', title: 'Special Delivery',        desc: 'Deliver 8 gifts to children in one run',            type: 'runDelivered',   target: 8,    reward: 90 },
+    { id: 'q_streak_12',   tier: 'Skilled', title: 'Sleigh Flow',             desc: 'Reach a 12x Gift Combo Streak (no misses)',         type: 'maxStreak',      target: 12,   reward: 120 },
+    { id: 'q_time_60',     tier: 'Skilled', title: 'Midnight Express',        desc: 'Survive for 60 seconds in a single flight',         type: 'runTime',        target: 60,   reward: 130 },
+    { id: 'q_gold_3',      tier: 'Skilled', title: 'Golden Touch',            desc: 'Collect 3 rare 5x Golden Gifts',                    type: 'totalGold',      target: 3,    reward: 140 },
+    { id: 'q_score_175',   tier: 'Skilled', title: 'Seasoned Flyer',          desc: 'Score 175 pts in a single run',                     type: 'runScore',       target: 175,  reward: 140 },
+    { id: 'q_carts_5',     tier: 'Skilled', title: 'Heavy Freight Train',     desc: 'Fly with 5 cargo carts attached',                   type: 'maxCarts',       target: 5,    reward: 150 },
+
+    // Tier 3: Veteran
+    { id: 'q_wish_20',     tier: 'Veteran', title: 'Halfway Blessed',         desc: 'See 20 unique Santa Wishes on Game Over',           type: 'uniqueWishes',   target: 20,   reward: 200 },
+    { id: 'q_upg_20',      tier: 'Veteran', title: 'Master Tinkerer',         desc: 'Reach Total Upgrade Level 20 across your sleigh',   type: 'upgradeLevel',   target: 20,   reward: 200 },
+    { id: 'q_color_8',     tier: 'Veteran', title: 'Pure Palette Master',     desc: 'Collect 8 same-colored gifts in a row',             type: 'maxColorStreak', target: 8,    reward: 220 },
+    { id: 'q_mail_18',     tier: 'Veteran', title: 'Village Hero',            desc: 'Deliver 18 gifts to children in one run',           type: 'runDelivered',   target: 18,   reward: 260 },
+    { id: 'q_streak_22',   tier: 'Veteran', title: 'Zero Waste Flyer',        desc: 'Reach a 22x Gift Combo Streak (no misses)',         type: 'maxStreak',      target: 22,   reward: 340 },
+    { id: 'q_time_110',    tier: 'Veteran', title: 'Around the World',        desc: 'Survive for 110 seconds in a single flight',        type: 'runTime',        target: 110,  reward: 380 },
+    { id: 'q_score_400',   tier: 'Veteran', title: 'Sleigh Ace',              desc: 'Score 400 pts in a single run',                     type: 'runScore',       target: 400,  reward: 380 },
+    { id: 'q_carts_7',     tier: 'Veteran', title: 'Locomotive Sleigh',       desc: 'Fly with 7 cargo carts attached',                   type: 'maxCarts',       target: 7,    reward: 400 },
+
+    // Tier 4: Master
+    { id: 'q_gold_15',     tier: 'Master',  title: 'Royal Treasury',          desc: 'Collect 15 rare 5x Golden Gifts',                   type: 'totalGold',      target: 15,   reward: 420 },
+    { id: 'q_mail_150',    tier: 'Master',  title: 'Beloved by Children',     desc: 'Deliver 150 total gifts across all runs',           type: 'totalDelivered', target: 150,  reward: 480 },
+    { id: 'q_color_11',    tier: 'Master',  title: 'Chromatic Legend',        desc: 'Collect 11 same-colored gifts in a row',            type: 'maxColorStreak', target: 11,   reward: 550 },
+    { id: 'q_heavy_champ', tier: 'Master',  title: 'Heavyweight Champion',    desc: 'Score 100+ pts in one run after attaching 5+ carts',type: 'heavyScore100',  target: 1,    reward: 600 },
+    { id: 'q_wish_40',     tier: 'Master',  title: 'Heart of Christmas',      desc: 'See all 40 unique Santa Wishes on Game Over',       type: 'uniqueWishes',   target: 40,   reward: 650 },
+    { id: 'q_mail_30',     tier: 'Master',  title: "Santa's Postal Legend",   desc: 'Deliver 30 gifts to children in one run',           type: 'runDelivered',   target: 30,   reward: 700 },
+    { id: 'q_upg_40',      tier: 'Master',  title: 'Ultimate Sleigh',         desc: 'Reach Total Upgrade Level 40 across your sleigh',   type: 'upgradeLevel',   target: 40,   reward: 750 },
+
+    // Tier 5: Mythic
+    { id: 'q_streak_35',   tier: 'Mythic',  title: 'Unstoppable Sleigh',      desc: 'Reach a 35x Gift Combo Streak (no misses)',         type: 'maxStreak',      target: 35,   reward: 800 },
+    { id: 'q_score_900',   tier: 'Mythic',  title: 'North Pole Legend',       desc: 'Score 900 pts in a single run',                     type: 'runScore',       target: 900,  reward: 900 },
+    { id: 'q_carts_8',     tier: 'Mythic',  title: 'Max Load Master',         desc: 'Fly with all 8 cargo carts attached',               type: 'maxCarts',       target: 8,    reward: 950 },
+    { id: 'q_time_180',    tier: 'Mythic',  title: 'Dawn Approaching',        desc: 'Survive for 180 seconds in a single flight',        type: 'runTime',        target: 180,  reward: 950 },
+    { id: 'q_gold_40',     tier: 'Mythic',  title: 'Midas of the North Pole', desc: 'Collect 40 rare 5x Golden Gifts',                   type: 'totalGold',      target: 40,   reward: 1100 },
+    { id: 'q_color_15',    tier: 'Mythic',  title: 'Unbroken Spectrum',       desc: 'Collect 15 same-colored gifts in a row',            type: 'maxColorStreak', target: 15,   reward: 1200 },
+    { id: 'q_streak_50',   tier: 'Mythic',  title: "Santa's Miracle",         desc: 'Reach a 50x Gift Combo Streak (no misses)',         type: 'maxStreak',      target: 50,   reward: 1600 },
+    { id: 'q_score_2000',  tier: 'Mythic',  title: 'Mythic Santa',            desc: 'Score 2,000 pts in a single run',                   type: 'runScore',       target: 2000, reward: 2000 }
+  ];
+
+  const DEFAULT_SAVE = {
+    playerId: '',
+    playerName: '',
+    nameSet: false,
+    personalBest: 0,
+    personalBestTime: 0,
+    wallet: 0,
+    magnetEnabled: true,
+    seenWishes: [],
+    upgrades: { quality: 1, capacity: 1, delivery: 1, handling: 1, chill: 1, magnet: 1 },
+    quests: QUEST_POOL.map(q => ({ ...q, progress: 0, completed: false, claimed: false })),
+    localScores: [
+      { name: 'DasherPro', score: 112, time: 62.4, lv: 24 },
+      { name: 'NorthPoleAce', score: 74, time: 46.1, lv: 16 },
+      { name: 'SnowDrift', score: 42, time: 31.5, lv: 11 },
+      { name: 'ElfJunior', score: 18, time: 18.0, lv: 6 }
+    ]
+  };
+
+  let saveData = loadSave();
+  let currentQuestFilter = 'all';
+  let lastShareText = '';
+
+  function generatePlayerId() {
+    return 'sp_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+  }
+
+  function sanitizeNickname(raw) {
+    const cleaned = (raw || '').trim().replace(/[<>]/g, '').slice(0, 12);
+    const blocked = /\b(fuck|shit|bitch|asshole|cunt|dick|nigger|nigga|fag|slut|whore|porn|nazi)\b/i;
+    if (cleaned.length < 2 || blocked.test(cleaned)) {
+      return 'Santa_' + Math.floor(100 + Math.random() * 899);
+    }
+    return cleaned;
+  }
+
+  function loadSave() {
+    try {
+      const raw =
+        localStorage.getItem('santa_slay_v40') ||
+        localStorage.getItem('santa_slay_v32') ||
+        localStorage.getItem('santa_slay_v31') ||
+        localStorage.getItem('santa_slay_v30');
+      if (!raw) {
+        const fresh = structuredClone(DEFAULT_SAVE);
+        fresh.playerId = generatePlayerId();
+        return fresh;
+      }
+      const parsed = JSON.parse(raw);
+
+      const mergedQuests = QUEST_POOL.map(def => {
+        const existing = (parsed.quests || []).find(q => q.id === def.id);
+        return existing
+          ? { ...def, progress: existing.progress || 0, completed: !!existing.completed, claimed: !!existing.claimed }
+          : { ...def, progress: 0, completed: false, claimed: false };
+      });
+
+      const loaded = {
+        ...structuredClone(DEFAULT_SAVE),
+        ...parsed,
+        playerId: parsed.playerId || generatePlayerId(),
+        seenWishes: Array.isArray(parsed.seenWishes) ? parsed.seenWishes : [],
+        upgrades: { ...structuredClone(DEFAULT_SAVE.upgrades), ...(parsed.upgrades || {}) },
+        quests: mergedQuests
       };
 
-      addTiered("score", "High Flyer", t => `Score ${t.toLocaleString()} points in a single flight`, [250, 750, 1500, 3000, 6000, 10000], [25, 50, 90, 150, 250, 400], "bestScore");
-      addTiered("gifts", "Gift Collector", t => `Collect ${t.toLocaleString()} total gifts`, [25, 100, 300, 750, 1500, 3000], [20, 40, 75, 130, 220, 350], "totalGifts");
-      addTiered("matches", "Color Matcher", t => `Complete ${t} three-of-a-kind color matches`, [3, 15, 40, 90, 180, 300], [30, 60, 100, 160, 250, 380], "totalMatches");
-      addTiered("letters", "North Pole Post", t => `Collect ${t} rare North Pole letters`, [1, 5, 15, 30, 60, 100], [35, 70, 120, 200, 300, 450], "totalLetters");
-      addTiered("chill", "Winter Chill", t => `Trigger Christmas and Chill ${t} times`, [1, 5, 15, 35, 70], [30, 60, 110, 180, 280], "totalChills");
-      addTiered("runs", "Sleigh Veteran", t => `Complete ${t} flights`, [1, 5, 15, 35, 75], [15, 35, 70, 120, 200], "totalRuns");
-      addTiered("streak", "Hot Streak", t => `Reach a ${t}x gift collection streak`, [5, 12, 25, 45], [30, 65, 120, 220], "bestStreak");
-      return quests;
-    }
-
-    const QUEST_CATALOG = buildQuestCatalog();
-
-    /*****************************************************************
-     * 4. PERSISTENT SAVE STATE
-     *****************************************************************/
-    const SAVE_KEY = "santa_slay_save_v41";
-
-    function loadSave() {
-      const defaults = {
-        playerId: "pilot_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36),
-        playerName: "",
-        bank: 0,
-        bestScore: 0,
-        bestStreak: 0,
-        totalGifts: 0,
-        totalMatches: 0,
-        totalLetters: 0,
-        totalChills: 0,
-        totalRuns: 0,
-        upgrades: { pack: 0, sense: 0, control: 0, magnet: 0, chill: 0 },
-        claimedQuests: []
-      };
-      try {
-        const raw = localStorage.getItem(SAVE_KEY);
-        if (!raw) return defaults;
-        const parsed = JSON.parse(raw);
-        return {
-          ...defaults,
-          ...parsed,
-          upgrades: { ...defaults.upgrades, ...(parsed.upgrades || {}) },
-          claimedQuests: Array.isArray(parsed.claimedQuests) ? parsed.claimedQuests : []
-        };
-      } catch {
-        return defaults;
+      // Derive personalBest from localScores if migrating from v3.2
+      if (!loaded.personalBest && loaded.playerName && Array.isArray(loaded.localScores)) {
+        const mine = loaded.localScores.filter(s => s.name === loaded.playerName);
+        if (mine.length) {
+          mine.sort((a, b) => b.score - a.score || b.time - a.time);
+          loaded.personalBest = mine[0].score;
+          loaded.personalBestTime = mine[0].time;
+        }
       }
+
+      const totalLv = Object.values(loaded.upgrades).reduce((a, b) => a + b, 0);
+      loaded.quests.forEach(q => {
+        if (q.type === 'upgradeLevel' && !q.completed) {
+          q.progress = Math.min(q.target, totalLv);
+          if (q.progress >= q.target) q.completed = true;
+        }
+      });
+
+      return loaded;
+    } catch {
+      const fresh = structuredClone(DEFAULT_SAVE);
+      fresh.playerId = generatePlayerId();
+      return fresh;
     }
+  }
 
-    let save = loadSave();
+  function persistSave() {
+    localStorage.setItem('santa_slay_v40', JSON.stringify(saveData));
+    updateWalletUI();
+  }
 
-    function persistSave() {
-      try {
-        localStorage.setItem(SAVE_KEY, JSON.stringify(save));
-      } catch (e) {
-        console.warn("Save failed:", e);
+  function getUpgradeVal(id) {
+    const def = UPGRADE_DEFS.find(u => u.id === id);
+    const lv = Math.min(MAX_UPGRADE_LV, saveData.upgrades[id] || 1);
+    return def.values[lv - 1];
+  }
+
+  function getTotalUpgradeLevel() {
+    return Object.values(saveData.upgrades).reduce((a, b) => a + b, 0);
+  }
+
+  function countAffordableUpgrades() {
+    return UPGRADE_DEFS.filter(u => {
+      const lv = saveData.upgrades[u.id] || 1;
+      return lv < MAX_UPGRADE_LV && saveData.wallet >= u.costs[lv - 1];
+    }).length;
+  }
+
+  // =========================================================================
+  // 5. PROCEDURAL WEB AUDIO (INCLUDING JOLLY "HO HO HO!") & HAPTICS
+  // =========================================================================
+  const AudioFX = {
+    ctx: null,
+    init() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
       }
-    }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    },
+    tone(freq, type, dur, vol = 0.08, delay = 0) {
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime + delay;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur);
+    },
+    flap() {
+      this.tone(320, 'triangle', 0.09, 0.05);
+      this.tone(640, 'sine', 0.06, 0.03, 0.02);
+    },
+    gift(streak, tierMult = 1) {
+      const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+      const note = scale[Math.min(streak - 1, scale.length - 1)];
+      this.tone(note, 'sine', 0.18, 0.1);
+      if (tierMult >= 2) this.tone(note * 1.25, 'triangle', 0.22, 0.09, 0.05);
+      if (tierMult >= 5) this.tone(note * 1.5, 'sine', 0.28, 0.11, 0.1);
+      if (navigator.vibrate) navigator.vibrate(tierMult >= 2 ? [15, 20, 15] : 12);
+    },
+    hoHoHo() {
+      if (!this.ctx) return;
+      const syllables = [
+        { delay: 0.00, pitch: 155, endPitch: 130 },
+        { delay: 0.22, pitch: 165, endPitch: 138 },
+        { delay: 0.44, pitch: 185, endPitch: 142 }
+      ];
 
-    /*****************************************************************
-     * 5. ASSETS LOADER & STARTUP-BAKED ALPHA HULLS (v4.0)
-     *****************************************************************/
-    const assets = {
-      rudolph: null,
-      santa: null,
-      sled: null,
-      trees: [],
-      hangs: []
+      syllables.forEach(s => {
+        const t0 = this.ctx.currentTime + s.delay;
+        const dur = 0.18;
+
+        const osc = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(s.pitch, t0);
+        osc.frequency.exponentialRampToValueAtTime(s.endPitch, t0 + dur);
+
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(480, t0);
+        filter.Q.setValueAtTime(3.2, t0);
+
+        gain.gain.setValueAtTime(0.001, t0);
+        gain.gain.linearRampToValueAtTime(0.24, t0 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(t0);
+        osc.stop(t0 + dur);
+
+        this.tone(880 + s.pitch, 'sine', 0.16, 0.05, s.delay);
+      });
+
+      if (navigator.vibrate) navigator.vibrate([20, 40, 20, 40, 30]);
+    },
+    crash() {
+      this.tone(130, 'sawtooth', 0.35, 0.14);
+      if (navigator.vibrate) navigator.vibrate(65);
+    }
+  };
+
+  // =========================================================================
+  // 6. CANVAS, VIDEO BACKGROUND SYNC, GENTLE DRIFT SNOW & TAIL-WHIP ENGINE
+  // =========================================================================
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const bgVideo = document.getElementById('bg-video');
+
+  const W = 400;
+  const H = 700;
+  canvas.width = W;
+  canvas.height = H;
+
+  let gameState = 'MENU';
+  let lastTime = 0;
+  let run = {};
+  let lastTreeVariant = -1;
+  let lastHangPair = [];
+
+  function syncBackgroundVideo(isChillActive) {
+    if (!bgVideo) return;
+    if (gameState === 'PAUSED') {
+      if (!bgVideo.paused) bgVideo.pause();
+      return;
+    }
+    if (bgVideo.paused) {
+      bgVideo.play().catch(() => {});
+    }
+    if (gameState === 'PLAYING') {
+      const speedFactor = 1.0 + ((run.speed - run.baseSpeed) / (run.maxSpeed - run.baseSpeed)) * 0.45;
+      bgVideo.playbackRate = Number((isChillActive ? Math.max(1.3, speedFactor * 1.12) : speedFactor).toFixed(2));
+    } else {
+      bgVideo.playbackRate = 1.0;
+    }
+    bgVideo.classList.toggle('chill-active', !!isChillActive);
+  }
+
+  // 75 normal snowflakes + 23 Chill-only snowflakes = 98 (+30% snow during Chill)
+  const snowflakes = Array.from({ length: 98 }, (_, i) => ({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    r: 0.65 + Math.random() * 0.85,
+    vy: 28 + Math.random() * 42,
+    vx: -14 - Math.random() * 18,
+    phase: Math.random() * Math.PI * 2,
+    flutterFreq: 1.4 + Math.random() * 1.8,
+    flutterAmp: 8 + Math.random() * 10,
+    chillOnly: i >= 75
+  }));
+
+  let chain = [];
+  let pathHistory = [];
+  let obstacles = [];
+  let items = [];
+  let particles = [];
+  let crashSparks = [];
+  let floatingTexts = [];
+  let distanceSinceSpawn = 0;
+
+  function resetRun() {
+    const chillSeconds = getUpgradeVal('chill');
+    run = {
+      score: 0,
+      giftsCollected: 0,
+      currentCargo: 0,
+      streak: 0,
+      maxStreak: 0,
+      streakShield: false,
+      streakBannerTimer: 0,
+      lastColor: null,
+      colorStreak: 0,
+      maxColorStreak: 0,
+      recentColors: [],
+      deliveredCount: 0,
+      lettersCount: 0,
+      maxCarts: 1,
+      elapsed: 0,
+      speed: 175,
+      baseSpeed: 175,
+      maxSpeed: 325,
+      chillTimer: chillSeconds,
+      crashTimer: 0,
+      crashInfo: null
     };
 
-    function loadImage(src) {
-      return new Promise(resolve => {
-        const img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = () => resolve(null);
-        img.src = src;
+    lastTreeVariant = -1;
+    lastHangPair = [];
+
+    chain = [
+      { type: 'reindeer', x: 132, y: H * 0.44, vy: 0, angle: 0 },
+      { type: 'sleigh',   x: 90,  y: H * 0.44, vy: 0, angle: 0 }
+    ];
+
+    pathHistory = [];
+    for (let i = 0; i < 280; i++) {
+      pathHistory.push({ x: 132 - i * 2, y: H * 0.44 });
+    }
+
+    obstacles = [];
+    items = [];
+    particles = [];
+    crashSparks = [];
+    floatingTexts = [];
+    distanceSinceSpawn = 220;
+    document.getElementById('hud-score').textContent = '0';
+    document.getElementById('hud-best').textContent = `Best: ${saveData.personalBest}`;
+    document.getElementById('hud-streak-banner').classList.add('hidden');
+    syncCargoCarts();
+  }
+
+  function syncCargoCarts() {
+    const capPerCart = getUpgradeVal('capacity');
+    const extraCarts = Math.min(7, Math.floor(run.currentCargo / capPerCart));
+    const desiredLen = 2 + extraCarts;
+
+    while (chain.length < desiredLen) {
+      const tail = chain[chain.length - 1];
+      chain.push({
+        type: 'cart',
+        x: tail.x - 32,
+        y: tail.y,
+        vy: tail.vy || 0,
+        angle: tail.angle
+      });
+    }
+    while (chain.length > desiredLen) {
+      chain.pop();
+    }
+
+    const totalCarts = 1 + extraCarts;
+    if (totalCarts > run.maxCarts) run.maxCarts = totalCarts;
+    updateQuestProgress('maxCarts', run.maxCarts, true);
+    checkHeavyweightChampion();
+  }
+
+  function checkHeavyweightChampion() {
+    if (run.maxCarts >= 5 && run.score >= 100) {
+      updateQuestProgress('heavyScore100', 1, true);
+    }
+  }
+
+  function flap() {
+    if (gameState !== 'PLAYING') return;
+    AudioFX.init();
+    AudioFX.flap();
+    if (bgVideo && bgVideo.paused) bgVideo.play().catch(() => {});
+
+    const extraCarts = chain.length - 2;
+    const handlingMult = getUpgradeVal('handling');
+    const weightPenalty = extraCarts * 22 * handlingMult;
+    const jumpVel = Math.max(-210, -355 + weightPenalty);
+
+    chain[0].vy = jumpVel;
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (gameState === 'PLAYING') flap();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Escape' || e.code === 'KeyP') {
+      if (gameState === 'PLAYING' || gameState === 'PAUSED') {
+        e.preventDefault();
+        togglePause();
+      }
+      return;
+    }
+    if (e.code === 'Space' || e.code === 'ArrowUp') {
+      if (gameState === 'PLAYING') {
+        e.preventDefault();
+        flap();
+      } else if (gameState === 'WISH') {
+        e.preventDefault();
+        dismissWishCard();
+      }
+    }
+  });
+
+  window.togglePause = function() {
+    if (gameState === 'PLAYING') {
+      gameState = 'PAUSED';
+      syncBackgroundVideo(false);
+      document.getElementById('pause-overlay').classList.remove('hidden');
+    } else if (gameState === 'PAUSED') {
+      gameState = 'PLAYING';
+      lastTime = performance.now();
+      syncBackgroundVideo(run.chillTimer > 0);
+      document.getElementById('pause-overlay').classList.add('hidden');
+    }
+  };
+
+  window.quitToMenu = function() {
+    gameState = 'MENU';
+    syncBackgroundVideo(false);
+    document.getElementById('pause-overlay').classList.add('hidden');
+    document.getElementById('wish-interstitial').classList.add('hidden');
+    document.getElementById('hud').classList.add('hidden');
+    document.getElementById('gameover-card').classList.add('hidden');
+    document.getElementById('start-card').classList.remove('hidden');
+    document.getElementById('menu-overlay').classList.remove('hidden');
+    resetRun();
+  };
+
+  function startGame() {
+    if (!saveData.nameSet) {
+      showFirstNamePrompt();
+      return;
+    }
+    AudioFX.init();
+    closeDrawer();
+    document.getElementById('pause-overlay').classList.add('hidden');
+    document.getElementById('wish-interstitial').classList.add('hidden');
+    document.getElementById('menu-overlay').classList.add('hidden');
+    document.getElementById('hud').classList.remove('hidden');
+    resetRun();
+    gameState = 'PLAYING';
+    syncBackgroundVideo(run.chillTimer > 0);
+    flap();
+  }
+
+  function showFirstNamePrompt() {
+    document.getElementById('start-card').classList.add('hidden');
+    document.getElementById('gameover-card').classList.add('hidden');
+    document.getElementById('name-card').classList.remove('hidden');
+    setTimeout(() => document.getElementById('first-name-input').focus(), 50);
+  }
+
+  window.confirmFirstName = function() {
+    const input = document.getElementById('first-name-input');
+    saveData.playerName = sanitizeNickname(input.value);
+    saveData.nameSet = true;
+    persistSave();
+
+    document.getElementById('name-card').classList.add('hidden');
+    document.getElementById('start-card').classList.remove('hidden');
+  };
+
+  // =========================================================================
+  // 7. NON-REPEATING PROPORTIONAL TREES & STAGGERED HANGING ORNAMENTS
+  // =========================================================================
+  function rollGiftSpec() {
+    const [pBig, pMega, pGold] = getUpgradeVal('quality');
+    const r = Math.random();
+
+    if (r < pGold) {
+      return { colorKey: 'gold', worth: 5, size: 32, label: '5x' };
+    }
+    const colorKey = STANDARD_COLOR_KEYS[Math.floor(Math.random() * STANDARD_COLOR_KEYS.length)];
+    if (r < pGold + pMega) {
+      return { colorKey, worth: 3, size: 30, label: '3x' };
+    }
+    if (r < pGold + pMega + pBig) {
+      return { colorKey, worth: 2, size: 27, label: '2x' };
+    }
+    return { colorKey, worth: 1, size: 22, label: '' };
+  }
+
+  function pickNonRepeatingTree() {
+    const candidates = [0, 1, 2, 3].filter(idx => idx !== lastTreeVariant);
+    const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+    lastTreeVariant = chosen;
+    return chosen;
+  }
+
+  function pickNonRepeatingHangPair() {
+    const pool = [0, 1, 2, 3, 4, 5, 6, 7, 8].filter(idx => !lastHangPair.includes(idx));
+    const firstIdx = Math.floor(Math.random() * pool.length);
+    const leftVar = pool[firstIdx];
+    pool.splice(firstIdx, 1);
+    const rightVar = pool[Math.floor(Math.random() * pool.length)];
+    lastHangPair = [leftVar, rightVar];
+    return [leftVar, rightVar];
+  }
+
+  function spawnWave(skipObstacles = false) {
+    const gapHeight = Math.max(166, 202 - (run.speed - run.baseSpeed) * 0.2);
+    // Clamped vertical band so full-tree proportional scaling always yields balanced silhouettes
+    const minTop = 105;
+    const maxTop = H - gapHeight - 235;
+    const topEnd = minTop + Math.random() * (maxTop - minTop);
+    const bottomStart = topEnd + gapHeight;
+
+    if (!skipObstacles) {
+      const treeVariant = pickNonRepeatingTree();
+      const [leftHangVar, rightHangVar] = pickNonRepeatingHangPair();
+
+      // Organic random height stagger between the pair (14px to 44px difference)
+      const stagger = 14 + Math.random() * 30;
+      const leftHangsLower = Math.random() < 0.5;
+      const leftLen = leftHangsLower ? topEnd : Math.max(66, topEnd - stagger);
+      const rightLen = leftHangsLower ? Math.max(66, topEnd - stagger) : topEnd;
+
+      obstacles.push({
+        x: W + 72,
+        topEnd,
+        bottomStart,
+        treeVariant,
+        treeFlip: Math.random() < 0.5,
+        danglerOffsets: [
+          { dx: -19, len: leftLen, variant: leftHangVar },
+          { dx: 21,  len: rightLen, variant: rightHangVar }
+        ]
       });
     }
 
-    function bakeAlphaHull(img, slices = 16) {
-      if (!img || !img.naturalWidth || !img.naturalHeight) return null;
-      try {
-        const off = document.createElement("canvas");
-        const w = Math.min(64, img.naturalWidth);
-        const h = Math.min(64, img.naturalHeight);
-        off.width = w;
-        off.height = h;
-        const octx = off.getContext("2d");
-        octx.drawImage(img, 0, 0, w, h);
-        const data = octx.getImageData(0, 0, w, h).data;
-        const hull = [];
-        for (let s = 0; s < slices; s++) {
-          const y0 = Math.floor((s / slices) * h);
-          const y1 = Math.max(y0 + 1, Math.floor(((s + 1) / slices) * h));
-          let minX = w;
-          let maxX = -1;
-          for (let y = y0; y < y1; y++) {
-            for (let x = 0; x < w; x++) {
-              const alpha = data[(y * w + x) * 4 + 3];
-              if (alpha > 40) {
-                if (x < minX) minX = x;
-                if (x > maxX) maxX = x;
-              }
-            }
+    const midY = topEnd + gapHeight * 0.5;
+    const riskyOffset = (Math.random() - 0.5) * (gapHeight * 0.54);
+
+    const g1 = rollGiftSpec();
+    items.push({
+      kind: 'gift',
+      ...g1,
+      x: W + 72,
+      y: midY + riskyOffset,
+      r: g1.size * 0.65,
+      bob: Math.random() * Math.PI * 2,
+      collected: false,
+      missed: false
+    });
+
+    const g2 = rollGiftSpec();
+    const nextY = 160 + Math.random() * (H - 320);
+    items.push({
+      kind: 'gift',
+      ...g2,
+      x: W + 218,
+      y: nextY,
+      r: g2.size * 0.65,
+      bob: Math.random() * Math.PI * 2,
+      collected: false,
+      missed: false
+    });
+
+    const [, mailChance] = getUpgradeVal('delivery');
+    if (Math.random() < mailChance) {
+      items.push({
+        kind: 'letter',
+        x: W + 145,
+        y: midY - riskyOffset * 0.6,
+        r: 16,
+        bob: 0,
+        collected: false,
+        missed: false
+      });
+    }
+  }
+
+  function addFloatingText(x, y, text, color = '#ffd166') {
+    floatingTexts.push({ x, y, text, color, life: 1.15 });
+  }
+
+  function showStreakBrokenBanner(brokenCount) {
+    const banner = document.getElementById('hud-streak-banner');
+    banner.textContent = `🔥 STREAK ENDED: ${brokenCount}x`;
+    banner.classList.remove('hidden');
+    run.streakBannerTimer = 1.65;
+  }
+
+  // =========================================================================
+  // 8. UPDATE LOOP (PROPORTIONAL ALPHA HULLS, TAIL WHIP & GENTLE DRIFT SNOW)
+  // =========================================================================
+  function update(dt) {
+    if (gameState === 'CRASHING') {
+      run.crashTimer -= dt;
+      for (let i = crashSparks.length - 1; i >= 0; i--) {
+        const sp = crashSparks[i];
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.vy += 260 * dt;
+        sp.life -= dt;
+        if (sp.life <= 0) crashSparks.splice(i, 1);
+      }
+      if (run.crashTimer <= 0) {
+        openWishInterstitial();
+      }
+      return;
+    }
+
+    if (gameState === 'PAUSED') return;
+
+    const isChillActive = gameState === 'PLAYING' && run.chillTimer > 0;
+    const snowSpeedMult = isChillActive ? 1.3 : 1.0;
+
+    snowflakes.forEach(f => {
+      if (f.chillOnly && !isChillActive) return;
+      f.phase += f.flutterFreq * dt;
+      const swayVx = Math.sin(f.phase) * f.flutterAmp;
+      f.x += (f.vx + swayVx) * snowSpeedMult * dt;
+      f.y += f.vy * snowSpeedMult * dt;
+      if (f.y > H) { f.y = -5; f.x = Math.random() * W; }
+      if (f.x < 0) f.x += W;
+      if (f.x > W) f.x -= W;
+    });
+
+    if (gameState !== 'PLAYING') return;
+
+    run.elapsed += dt;
+    updateQuestProgress('runTime', Math.floor(run.elapsed), true);
+
+    run.speed = Math.min(run.maxSpeed, run.baseSpeed + run.elapsed * 2.3);
+    syncBackgroundVideo(isChillActive);
+
+    const chillLabel = document.getElementById('hud-chill');
+    if (isChillActive) {
+      run.chillTimer = Math.max(0, run.chillTimer - dt);
+      chillLabel.classList.remove('hidden');
+      chillLabel.textContent = `❄️ CHILL ${run.chillTimer.toFixed(1)}s`;
+    } else {
+      chillLabel.classList.add('hidden');
+    }
+
+    if (run.streakBannerTimer > 0) {
+      run.streakBannerTimer -= dt;
+      if (run.streakBannerTimer <= 0) {
+        document.getElementById('hud-streak-banner').classList.add('hidden');
+      }
+    }
+
+    const lead = chain[0];
+    const extraCarts = chain.length - 2;
+    const handlingMult = getUpgradeVal('handling');
+
+    const gravity = 980 + extraCarts * 82 * handlingMult;
+
+    lead.vy += gravity * dt;
+    lead.y += lead.vy * dt;
+    lead.angle = Math.max(-0.55, Math.min(0.65, lead.vy / 480));
+
+    for (let i = 0; i < pathHistory.length; i++) {
+      pathHistory[i].x -= run.speed * dt;
+    }
+    pathHistory.unshift({ x: lead.x, y: lead.y });
+    if (pathHistory.length > 460) pathHistory.pop();
+
+    const spacings = [0, 42, 74, 104, 134, 164, 194, 224, 254];
+    for (let c = 1; c < chain.length; c++) {
+      const seg = chain[c];
+      const targetDist = spacings[c] || (42 + (c - 1) * 30);
+
+      let accDist = 0;
+      let chosen = pathHistory[pathHistory.length - 1];
+      for (let i = 1; i < pathHistory.length; i++) {
+        const dx = pathHistory[i].x - pathHistory[i - 1].x;
+        const dy = pathHistory[i].y - pathHistory[i - 1].y;
+        const d = Math.hypot(dx, dy);
+        if (accDist + d >= targetDist) {
+          const t = (targetDist - accDist) / (d || 1);
+          chosen = {
+            x: pathHistory[i - 1].x + dx * t,
+            y: pathHistory[i - 1].y + dy * t
+          };
+          break;
+        }
+        accDist += d;
+      }
+
+      seg.x = lead.x - targetDist;
+
+      if (c === 1) {
+        seg.y += (chosen.y - seg.y) * Math.min(1, 20 * dt);
+      } else {
+        const cartIdx = c - 1;
+        const sagOffset = cartIdx * 6.8 * handlingMult;
+        const inertiaFactor = 1 + (cartIdx - 1) * 0.14 * handlingMult;
+        const targetY = chosen.y + sagOffset;
+
+        const stiffness = Math.max(24, (58 - cartIdx * 5.2) / inertiaFactor);
+        const damping = Math.max(3.6, 6.4 - cartIdx * 0.35);
+        const ay = (targetY - seg.y) * stiffness - (seg.vy || 0) * damping;
+
+        seg.vy = (seg.vy || 0) + ay * dt;
+        seg.y += seg.vy * dt;
+      }
+
+      const ahead = chain[c - 1];
+      seg.angle = Math.atan2(ahead.y - seg.y, ahead.x - seg.x) * 0.92;
+    }
+
+    if (lead.y < 24) {
+      lead.y = 24;
+      lead.vy = 0;
+    }
+    if (lead.y > H - 42) {
+      triggerCrash(0, 'GROUNDED!');
+      return;
+    }
+
+    distanceSinceSpawn += run.speed * dt;
+    const spawnSpacing = Math.max(288, 268 + run.speed * 0.22);
+    if (distanceSinceSpawn >= spawnSpacing) {
+      spawnWave(isChillActive);
+      distanceSinceSpawn = 0;
+    }
+
+    // Proportional Alpha Hull Collision Check for Trees & Hanging Ornaments
+    const ornH = 38;
+    for (let i = obstacles.length - 1; i >= 0; i--) {
+      const ob = obstacles[i];
+      ob.x -= run.speed * dt;
+
+      const treeAsset = treeAssets[ob.treeVariant];
+      const treeHeight = H - ob.bottomStart;
+      const treeDrawWidth = treeHeight * (treeAsset ? treeAsset.aspect : 0.44);
+
+      for (let c = 0; c < chain.length; c++) {
+        const seg = chain[c];
+        const rx = c === 0 ? 13 : c === 1 ? 16 : 13;
+        const ry = c === 0 ? 10 : c === 1 ? 12 : 10;
+        const segLabel = c === 0 ? 'RUDOLPH HIT!' : c === 1 ? 'SLEIGH HIT!' : `CART #${c - 1} CLIPPED!`;
+
+        // 1. Check Top Hanging Ornaments + Twine Ropes
+        for (let k = 0; k < ob.danglerOffsets.length; k++) {
+          const d = ob.danglerOffsets[k];
+          const dx = ob.x + d.dx;
+          const hAsset = hangAssets[d.variant];
+          const attachY = Math.max(8, d.len - ornH);
+          const ornCy = attachY + ornH * hAsset.hull.cyNorm;
+          const ornR = ornH * hAsset.hull.rNormH;
+
+          const hitOrn = Math.hypot(seg.x - dx, seg.y - ornCy) < (ornR + rx * 0.75);
+          const hitRope = Math.abs(seg.x - dx) < (2.5 + rx * 0.45) && (seg.y - ry) < ornCy;
+
+          if (hitOrn || hitRope) {
+            triggerCrash(c, segLabel);
+            return;
           }
-          if (maxX >= minX) {
-            hull.push([minX / w, (maxX + 1) / w]);
+        }
+
+        // 2. Check Bottom Tree (Proportional 16-band baked alpha width hull)
+        if (seg.y + ry > ob.bottomStart + 6) {
+          const depthRatio = Math.max(0, Math.min(0.999, (seg.y + ry - ob.bottomStart) / treeHeight));
+          let halfWidthAtY;
+
+          if (treeAsset && treeAsset.hull) {
+            const band = Math.floor(depthRatio * treeAsset.hull.length);
+            halfWidthAtY = treeAsset.hull[band] * treeDrawWidth;
           } else {
-            hull.push(null);
+            halfWidthAtY = depthRatio < 0.78
+              ? 6 + (depthRatio / 0.78) * (treeDrawWidth * 0.40)
+              : 9;
+          }
+
+          if (Math.abs(seg.x - ob.x) < halfWidthAtY + rx * 0.55) {
+            triggerCrash(c, segLabel);
+            return;
           }
         }
-        return hull;
-      } catch {
-        return null;
       }
+
+      if (ob.x < -120) obstacles.splice(i, 1);
     }
 
-    async function initAssets() {
-      assets.rudolph = await loadImage("assets/rudolph.png");
-      assets.santa = await loadImage("assets/santa.png");
-      assets.sled = await loadImage("assets/sled.png");
+    const magnetRadius = saveData.magnetEnabled ? getUpgradeVal('magnet') : 0;
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i];
+      it.x -= run.speed * dt;
+      it.bob += dt * 4.5;
 
-      for (let i = 1; i <= 4; i++) {
-        const img = await loadImage(`assets/tree${i}.png`);
-        if (img) {
-          assets.trees.push({ img, hull: bakeAlphaHull(img, 18) });
+      if (magnetRadius > 0 && it.kind === 'gift') {
+        const dist = Math.hypot(lead.x - it.x, lead.y - it.y);
+        if (dist < magnetRadius) {
+          it.x += (lead.x - it.x) * 6 * dt;
+          it.y += (lead.y - it.y) * 6 * dt;
         }
       }
-      for (let i = 1; i <= 9; i++) {
-        const img = await loadImage(`assets/hang${i}.png`);
-        if (img) {
-          assets.hangs.push({ img, hull: bakeAlphaHull(img, 14) });
+
+      const hitLead = Math.hypot(lead.x - it.x, lead.y - it.y) < it.r + 18;
+      const hitSleigh = Math.hypot(chain[1].x - it.x, chain[1].y - it.y) < it.r + 20;
+
+      if (!it.collected && (hitLead || hitSleigh)) {
+        it.collected = true;
+        if (it.kind === 'gift') {
+          collectGift(it);
+        } else {
+          collectLetter(it.x, it.y);
+        }
+        items.splice(i, 1);
+        continue;
+      }
+
+      if (!it.collected && !it.missed && it.x < chain[1].x - 28) {
+        it.missed = true;
+        if (it.kind === 'gift' && run.streak > 0) {
+          if (run.streakShield) {
+            run.streakShield = false;
+            addFloatingText(chain[1].x, chain[1].y - 26, 'SHIELD SAVED STREAK!', '#06d6a0');
+          } else {
+            if (run.streak >= 2) {
+              showStreakBrokenBanner(run.streak);
+            }
+            run.streak = 0;
+          }
         }
       }
+
+      if (it.x < -50) items.splice(i, 1);
     }
 
-    initAssets();
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.sway += dt * 5;
+      p.life -= dt;
+      if (p.life <= 0 || p.y >= H - 46) particles.splice(i, 1);
+    }
 
-    /*****************************************************************
-     * 6. WEB AUDIO SYNTH
-     *****************************************************************/
-    let audioCtx = null;
-    function playTone(freq, duration = 0.08, type = "sine", vol = 0.08) {
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+      const ft = floatingTexts[i];
+      ft.y -= 34 * dt;
+      ft.life -= dt * 0.95;
+      if (ft.life <= 0) floatingTexts.splice(i, 1);
+    }
+  }
+
+  function triggerCrash(segmentIndex, reasonLabel) {
+    gameState = 'CRASHING';
+    AudioFX.crash();
+
+    const seg = chain[segmentIndex] || chain[0];
+    run.crashTimer = 0.52;
+    run.crashInfo = {
+      segIndex: segmentIndex,
+      x: seg.x,
+      y: seg.y,
+      label: reasonLabel
+    };
+
+    for (let s = 0; s < 16; s++) {
+      const ang = (Math.PI * 2 * s) / 16 + Math.random() * 0.3;
+      const spd = 60 + Math.random() * 110;
+      crashSparks.push({
+        x: seg.x,
+        y: seg.y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 40,
+        color: s % 2 === 0 ? '#ff002b' : '#ffd166',
+        life: 0.55
+      });
+    }
+  }
+
+  function collectGift(it) {
+    const giftValue = it.worth || 1;
+    run.giftsCollected += giftValue;
+    run.currentCargo += 1;
+    run.recentColors.push(it.colorKey);
+    if (run.recentColors.length > 25) run.recentColors.shift();
+
+    run.streak += 1;
+    if (run.streak > run.maxStreak) run.maxStreak = run.streak;
+    if (run.streak === 5) run.streakShield = true;
+
+    if (it.colorKey === run.lastColor) {
+      run.colorStreak += 1;
+    } else {
+      run.lastColor = it.colorKey;
+      run.colorStreak = 1;
+    }
+    if (run.colorStreak > run.maxColorStreak) run.maxColorStreak = run.colorStreak;
+
+    const streakMult = run.streak >= 10 ? 4 : run.streak >= 6 ? 3 : run.streak >= 3 ? 2 : 1;
+    const totalPoints = giftValue * streakMult;
+    run.score += totalPoints;
+
+    AudioFX.gift(run.streak, giftValue);
+    document.getElementById('hud-score').textContent = run.score;
+    if (run.score > saveData.personalBest) {
+      document.getElementById('hud-best').textContent = `Best: ${run.score}`;
+    }
+    syncCargoCarts();
+    checkHeavyweightChampion();
+
+    const colorMeta = GIFT_COLORS[it.colorKey] || GIFT_COLORS.red;
+    const tag = giftValue > 1 ? `+${totalPoints} (${giftValue}x!)` : `+${totalPoints} 🎁`;
+    addFloatingText(it.x, it.y - 12, tag, it.colorKey === 'gold' ? '#ffd166' : colorMeta.lid);
+
+    updateQuestProgress('runScore', run.score, true);
+    updateQuestProgress('maxStreak', run.maxStreak, true);
+    updateQuestProgress('maxColorStreak', run.maxColorStreak, true);
+    if (giftValue >= 2) updateQuestProgress('totalLuxury', 1, false);
+    if (it.colorKey === 'gold') updateQuestProgress('totalGold', 1, false);
+  }
+
+  function collectLetter(x, y) {
+    AudioFX.hoHoHo();
+    const [offloadAmount] = getUpgradeVal('delivery');
+    const actualOffloaded = Math.min(run.currentCargo, offloadAmount);
+
+    run.currentCargo = Math.max(0, run.currentCargo - offloadAmount);
+    run.lettersCount += 1;
+    run.deliveredCount += actualOffloaded;
+    run.score += 2;
+    document.getElementById('hud-score').textContent = run.score;
+    if (run.score > saveData.personalBest) {
+      document.getElementById('hud-best').textContent = `Best: ${run.score}`;
+    }
+
+    syncCargoCarts();
+    checkHeavyweightChampion();
+
+    const drops = Math.max(1, Math.min(6, actualOffloaded || 1));
+    for (let d = 0; d < drops; d++) {
+      const droppedColor = run.recentColors.pop() || STANDARD_COLOR_KEYS[d % STANDARD_COLOR_KEYS.length];
+      particles.push({
+        x: chain[1].x - d * 11,
+        y: chain[1].y + 10,
+        vx: -24 - Math.random() * 18,
+        vy: 82 + Math.random() * 28,
+        sway: Math.random() * Math.PI * 2,
+        colorKey: droppedColor,
+        life: 3.2
+      });
+    }
+
+    const giftWord = actualOffloaded === 1 ? 'gift' : 'gifts';
+    addFloatingText(
+      W * 0.5,
+      y - 16,
+      `${actualOffloaded} ${giftWord} delivered to children!`,
+      '#06d6a0'
+    );
+
+    updateQuestProgress('runScore', run.score, true);
+    updateQuestProgress('runDelivered', run.deliveredCount, true);
+    if (actualOffloaded > 0) {
+      updateQuestProgress('totalDelivered', actualOffloaded, false);
+    }
+  }
+
+  // =========================================================================
+  // 9. SIDE QUESTS / ACHIEVEMENTS TRACKER (ALL 38 OPEN)
+  // =========================================================================
+  function updateQuestProgress(type, value, isRunMax) {
+    let anyCompleted = false;
+    saveData.quests.forEach(q => {
+      if (q.completed || q.claimed || q.type !== type) return;
+      if (isRunMax) {
+        if (value > q.progress) q.progress = Math.min(q.target, value);
+      } else {
+        q.progress = Math.min(q.target, q.progress + value);
+      }
+      if (q.progress >= q.target) {
+        q.completed = true;
+        anyCompleted = true;
+        showQuestToast(q.title);
+      }
+    });
+    if (anyCompleted) {
+      persistSave();
+      updateQuestDot();
+    }
+  }
+
+  function showQuestToast(title) {
+    const toast = document.getElementById('quest-toast');
+    toast.textContent = `📜 Achievement: ${title}! Claim in Quests`;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  function updateQuestDot() {
+    const hasReady = saveData.quests.some(q => q.completed && !q.claimed);
+    document.getElementById('quest-dot').classList.toggle('hidden', !hasReady);
+  }
+
+  // =========================================================================
+  // 10. TWO-STEP POST-CRASH: WISH CARD -> STREAMLINED GAME OVER & SHARE
+  // =========================================================================
+  function openWishInterstitial() {
+    gameState = 'WISH';
+    syncBackgroundVideo(false);
+
+    const wishIdx = Math.floor(Math.random() * santaWishes.length);
+    const chosenWish = santaWishes[wishIdx];
+    if (!saveData.seenWishes.includes(wishIdx)) {
+      saveData.seenWishes.push(wishIdx);
+    }
+    updateQuestProgress('uniqueWishes', saveData.seenWishes.length, true);
+
+    document.getElementById('wish-card-text').textContent = chosenWish.text;
+    const readingEl = document.getElementById('wish-card-reading');
+    if (chosenWish.reading) {
+      readingEl.textContent = `📖 ${chosenWish.reading}`;
+      readingEl.classList.remove('hidden');
+    } else {
+      readingEl.classList.add('hidden');
+    }
+
+    const shareUrl = window.location.href.split('#')[0];
+    lastShareText = `🎅 I scored ${run.score} pts (${run.maxStreak}x streak!) in Santa Slay!\n✨ Santa's Wish: "${chosenWish.text}"\nCan you beat my sleigh? ${shareUrl}`;
+
+    document.getElementById('hud').classList.add('hidden');
+    document.getElementById('wish-interstitial').classList.remove('hidden');
+  }
+
+  window.dismissWishCard = function() {
+    if (gameState !== 'WISH') return;
+    document.getElementById('wish-interstitial').classList.add('hidden');
+    finalizeGameOver();
+  };
+
+  async function finalizeGameOver() {
+    gameState = 'GAMEOVER';
+    syncBackgroundVideo(false);
+
+    saveData.wallet += run.giftsCollected;
+    const runTimeNum = Number(run.elapsed.toFixed(1));
+    const isNewBest = run.score > saveData.personalBest ||
+      (run.score === saveData.personalBest && run.score > 0 && runTimeNum > saveData.personalBestTime);
+
+    if (isNewBest) {
+      saveData.personalBest = run.score;
+      saveData.personalBestTime = runTimeNum;
+    }
+
+    const entry = {
+      name: saveData.playerName,
+      score: run.score,
+      time: runTimeNum,
+      lv: getTotalUpgradeLevel()
+    };
+
+    saveData.localScores.push(entry);
+    saveData.localScores.sort((a, b) => b.score - a.score || b.time - a.time);
+    saveData.localScores = saveData.localScores.slice(0, 15);
+    persistSave();
+
+    // Sync to Firebase only when beating personal best (1 document per playerId)
+    if (window.cloudDB && isNewBest && run.score > 0) {
+      window.cloudDB.submitBest(saveData.playerId, {
+        name: saveData.playerName,
+        score: saveData.personalBest,
+        time: saveData.personalBestTime,
+        lv: getTotalUpgradeLevel()
+      }).catch(() => {});
+    }
+
+    document.getElementById('start-card').classList.add('hidden');
+    document.getElementById('gameover-card').classList.remove('hidden');
+    document.getElementById('menu-overlay').classList.remove('hidden');
+
+    document.getElementById('go-score').textContent = run.score;
+    document.getElementById('go-best-line').innerHTML = isNewBest
+      ? `Best Score: ${saveData.personalBest} <span class="new-best-pill">NEW BEST!</span>`
+      : `Best Score: ${saveData.personalBest}`;
+
+    document.getElementById('go-gifts').textContent = `+${run.giftsCollected} 🎁`;
+    document.getElementById('go-time').textContent = `${run.elapsed.toFixed(1)}s`;
+    document.getElementById('go-streak').textContent = `${run.maxStreak}x`;
+
+    const affordable = countAffordableUpgrades();
+    document.getElementById('go-upgrade-btn').textContent =
+      affordable > 0 ? `🛠️ Upgrades (${affordable})` : '🛠️ Upgrades';
+
+    updateTop12Banner(entry);
+  }
+
+  async function updateTop12Banner(myEntry) {
+    const banner = document.getElementById('rival-banner');
+    banner.classList.add('hidden');
+
+    let board = saveData.localScores;
+    if (window.cloudDB) {
       try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + duration);
+        const remote = await window.cloudDB.fetchTop(false);
+        if (remote && remote.length) board = remote;
       } catch {}
     }
 
-    /*****************************************************************
-     * 7. FULL v4.0 GAMEPLAY ENGINE
-     *****************************************************************/
-    const canvas = document.getElementById("game-canvas");
-    const ctx = canvas.getContext("2d");
-
-    let W = window.innerWidth;
-    let H = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    function resizeCanvas() {
-      W = window.innerWidth;
-      H = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.floor(W * dpr);
-      canvas.height = Math.floor(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    window.addEventListener("resize", resizeCanvas);
-    resizeCanvas();
-
-    const GIFT_COLORS = [
-      { name: "red", fill: "#ef4444", ribbon: "#fde047" },
-      { name: "green", fill: "#10b981", ribbon: "#fef08a" },
-      { name: "blue", fill: "#3b82f6", ribbon: "#ffffff" },
-      { name: "gold", fill: "#f59e0b", ribbon: "#ef4444" }
-    ];
-
-    let state = "start"; // start | playing | paused | countdown | wish | pb | gameover
-    let lastTime = 0;
-
-    const run = {
-      score: 0,
-      giftsEarned: 0,
-      streak: 0,
-      speed: 250,
-      dist: 0,
-      chillTimer: 0,
-      isNewPB: false,
-      sleigh: { x: 120, y: 240, vy: 0, pitch: 0, radius: 16 },
-      rudolph: { x: 166, y: 240, bobPhase: 0 },
-      carts: [],
-      colorQueue: [],
-      obstacles: [],
-      pickups: [],
-      parachutes: [], // v4.0 parachuting mini-gifts offloaded by North Pole Letters
-      particles: [],
-      floatingTexts: [],
-      snow: [],
-      lastTreeIdx: -1,
-      lastHangIdx: -1,
-      spawnTimer: 0,
-      pickupTimer: 0
-    };
-
-    /* v4.0 Right-to-Left Snowfall */
-    function initSnow(count = 75) {
-      run.snow = [];
-      for (let i = 0; i < count; i++) {
-        run.snow.push({
-          x: Math.random() * W,
-          y: Math.random() * H,
-          r: 1.4 + Math.random() * 2.5,
-          vx: -(48 + Math.random() * 38),
-          vy: 40 + Math.random() * 46,
-          phase: Math.random() * Math.PI * 2,
-          alpha: 0.35 + Math.random() * 0.55
-        });
-      }
-    }
-    initSnow(75);
-
-    function resetRun() {
-      const cartCount = 2 + Math.floor(save.upgrades.pack / 2);
-      const cartCap = 2 + Math.floor((save.upgrades.pack + 1) / 2);
-      const baseX = Math.min(132, Math.max(96, W * 0.25));
-
-      run.score = 0;
-      run.giftsEarned = 0;
-      run.streak = 0;
-      run.speed = 250;
-      run.dist = 0;
-      run.chillTimer = 0;
-      run.isNewPB = false;
-      run.sleigh = { x: baseX, y: H * 0.44, vy: 0, pitch: 0, radius: 16 };
-      run.rudolph = { x: baseX + 46, y: H * 0.44, bobPhase: 0 };
-      run.carts = [];
-
-      for (let i = 0; i < cartCount; i++) {
-        run.carts.push({
-          x: baseX - (i + 1) * 32,
-          y: H * 0.44,
-          vy: 0,
-          pitch: 0,
-          w: 24,
-          h: 14,
-          gifts: [],
-          cap: cartCap
-        });
-      }
-
-      run.colorQueue = [];
-      run.obstacles = [];
-      run.pickups = [];
-      run.parachutes = [];
-      run.particles = [];
-      run.floatingTexts = [];
-      run.spawnTimer = 0.75;
-      run.pickupTimer = 0.45;
-      initSnow(75);
-      updateHUD();
+    // Check best rank for this player (using personal best or current run)
+    const bestScore = Math.max(myEntry.score, saveData.personalBest);
+    let idx = board.findIndex(r => r.name === myEntry.name && r.score === bestScore);
+    if (idx === -1) {
+      idx = board.findIndex(r => r.name === myEntry.name && r.score === myEntry.score);
     }
 
-    /* v4.0 Discrete Tap-to-Flap Impulse with Weight-Scaled Climb Resistance */
-    function flap() {
-      if (state !== "playing") return;
-      const loadedGifts = run.carts.reduce((sum, c) => sum + c.gifts.length, 0);
-      const weightPenalty = run.carts.length * 10 + loadedGifts * 2.8;
-      const controlLift = save.upgrades.control * 15;
-      const jumpImpulse = -(365 - weightPenalty + controlLift);
-
-      run.sleigh.vy = Math.min(jumpImpulse, -250);
-      playTone(430, 0.06, "sine", 0.06);
-    }
-
-    function addFloatingText(text, x, y, color = "#ffffff", size = 16) {
-      run.floatingTexts.push({ text, x, y, color, size, life: 1.0 });
-    }
-
-    function spawnBurst(x, y, color, count = 14) {
-      for (let i = 0; i < count; i++) {
-        const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
-        const spd = 45 + Math.random() * 110;
-        run.particles.push({
-          x,
-          y,
-          vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd,
-          r: 2 + Math.random() * 2.5,
-          color,
-          life: 0.65 + Math.random() * 0.35
-        });
-      }
-    }
-
-    function pickNonRepeatingIndex(len, lastIdx) {
-      if (len <= 1) return 0;
-      let idx = Math.floor(Math.random() * len);
-      if (idx === lastIdx) idx = (idx + 1) % len;
-      return idx;
-    }
-
-    /* v4.0 Obstacle Spawning (Proportional Trees & Hanging Ornaments) */
-    function spawnObstacles() {
-      if (run.chillTimer > 0) return;
-
-      const spawnBoth = Math.random() < 0.36;
-      const spawnTop = spawnBoth || Math.random() < 0.48;
-      const spawnBottom = spawnBoth || !spawnTop;
-
-      if (spawnTop) {
-        const len = assets.hangs.length || 9;
-        const idx = pickNonRepeatingIndex(len, run.lastHangIdx);
-        run.lastHangIdx = idx;
-        const entry = assets.hangs[idx] || { img: null, hull: null };
-        const targetSize = 32;
-        let w = targetSize;
-        let h = targetSize;
-        if (entry.img && entry.img.naturalWidth && entry.img.naturalHeight) {
-          const scale = targetSize / Math.max(entry.img.naturalWidth, entry.img.naturalHeight);
-          w = entry.img.naturalWidth * scale;
-          h = entry.img.naturalHeight * scale;
-        }
-        const maxCord = spawnBoth ? H * 0.27 : H * 0.42;
-        const cordLen = 42 + Math.random() * Math.max(40, maxCord - 42);
-
-        run.obstacles.push({
-          kind: "hang",
-          img: entry.img,
-          hull: entry.hull,
-          x: W + 45 + (spawnBoth ? 32 : 0),
-          y: cordLen,
-          w,
-          h,
-          cordLen,
-          swayPhase: Math.random() * Math.PI * 2
-        });
-      }
-
-      if (spawnBottom) {
-        const len = assets.trees.length || 4;
-        const idx = pickNonRepeatingIndex(len, run.lastTreeIdx);
-        run.lastTreeIdx = idx;
-        const entry = assets.trees[idx] || { img: null, hull: null };
-        const maxTreeH = spawnBoth ? H * 0.33 : H * 0.46;
-        const targetH = 105 + Math.random() * Math.max(45, maxTreeH - 105);
-        let w = targetH * 0.62;
-        let h = targetH;
-        if (entry.img && entry.img.naturalWidth && entry.img.naturalHeight) {
-          const aspect = entry.img.naturalWidth / entry.img.naturalHeight;
-          w = targetH * aspect;
-          h = targetH;
-        }
-
-        run.obstacles.push({
-          kind: "tree",
-          img: entry.img,
-          hull: entry.hull,
-          x: W + 45,
-          y: H - h * 0.5,
-          w,
-          h
-        });
-      }
-    }
-
-    /* v4.0 Pickups (Rare letters available from first flight + Present Sense! boost) */
-    function spawnPickup() {
-      const senseLvl = save.upgrades.sense;
-      const y = 72 + Math.random() * (H - 155);
-      const roll = Math.random();
-
-      const letterChance = 0.055 + senseLvl * 0.025;
-      const chillChance = 0.055 + save.upgrades.chill * 0.012;
-
-      if (roll < letterChance) {
-        run.pickups.push({ kind: "letter", x: W + 30, y, r: 15, bob: Math.random() * 6 });
-        return;
-      }
-
-      if (roll < letterChance + chillChance) {
-        run.pickups.push({ kind: "chill", x: W + 30, y, r: 15, bob: Math.random() * 6 });
-        return;
-      }
-
-      const color = GIFT_COLORS[Math.floor(Math.random() * GIFT_COLORS.length)];
-      let mult = 1;
-      const mRoll = Math.random();
-      if (mRoll < 0.03 + senseLvl * 0.02) mult = 5;
-      else if (mRoll < 0.10 + senseLvl * 0.035) mult = 3;
-      else if (mRoll < 0.24 + senseLvl * 0.05) mult = 2;
-
-      run.pickups.push({
-        kind: "gift",
-        color,
-        mult,
-        x: W + 30,
-        y,
-        r: 14,
-        bob: Math.random() * 6
-      });
-    }
-
-    function handleGiftCollect(p) {
-      run.streak += 1;
-      if (run.streak > save.bestStreak) save.bestStreak = run.streak;
-
-      const streakBonus = 1 + Math.min(Math.floor(run.streak / 5) * 0.25, 2.0);
-      const pts = Math.round(15 * p.mult * streakBonus);
-      run.score += pts;
-      run.giftsEarned += p.mult;
-      save.totalGifts += p.mult;
-
-      for (const cart of run.carts) {
-        if (cart.gifts.length < cart.cap) {
-          cart.gifts.push(p.color);
-          break;
-        }
-      }
-
-      run.colorQueue.push(p.color.name);
-      if (run.colorQueue.length > 3) run.colorQueue.shift();
-
-      if (
-        run.colorQueue.length === 3 &&
-        run.colorQueue[0] === run.colorQueue[1] &&
-        run.colorQueue[1] === run.colorQueue[2]
-      ) {
-        const matchBonus = 75 * p.mult;
-        run.score += matchBonus;
-        run.giftsEarned += 3;
-        save.totalGifts += 3;
-        save.totalMatches += 1;
-        run.colorQueue = [];
-        run.carts.forEach(c => (c.gifts = []));
-        addFloatingText(`3x COLOR MATCH! +${matchBonus}`, run.sleigh.x + 20, run.sleigh.y - 34, "#fde047", 17);
-        spawnBurst(run.sleigh.x, run.sleigh.y, p.color.fill, 20);
-        playTone(784, 0.18, "triangle", 0.11);
+    // Only display rank message if inside Top 12 (#1 to #12)
+    if (idx >= 0 && idx < 12) {
+      banner.classList.remove('hidden');
+      if (idx === 0) {
+        banner.innerHTML = `👑 <strong>#1 Top Sleigh!</strong> You hold the #1 leaderboard spot!`;
       } else {
-        const label = p.mult > 1 ? `${p.mult}x +${pts}` : `+${pts}`;
-        addFloatingText(label, p.x, p.y - 16, "#ffffff", 15);
-        spawnBurst(p.x, p.y, p.color.fill, 10);
-        playTone(520 + Math.min(run.streak * 12, 240), 0.08, "sine", 0.07);
+        banner.innerHTML = `🏆 Ranked <strong>#${idx + 1}</strong> on the Top 12 Leaderboard!`;
       }
     }
+  }
 
-    /* v4.0 North Pole Letter: Parachutes loaded cargo to village cottages & lightens train */
-    function handleLetterCollect(p) {
-      save.totalLetters += 1;
-      let offloadedCount = 0;
-
-      for (const c of run.carts) {
-        while (c.gifts.length > 0) {
-          const gColor = c.gifts.pop();
-          offloadedCount++;
-          run.parachutes.push({
-            x: c.x + (Math.random() - 0.5) * 16,
-            y: c.y,
-            vx: -35 - Math.random() * 25,
-            vy: 68 + Math.random() * 24,
-            sway: Math.random() * Math.PI * 2,
-            color: gColor
-          });
-        }
-      }
-
-      const bonus = 120 + save.upgrades.sense * 30 + offloadedCount * 20;
-      run.score += bonus;
-      run.giftsEarned += 5 + offloadedCount;
-      save.totalGifts += 5 + offloadedCount;
-      run.colorQueue = [];
-
-      const msg = offloadedCount > 0
-        ? `📜 DELIVERED ${offloadedCount} GIFTS! +${bonus}`
-        : `📜 NORTH POLE POST! +${bonus}`;
-      addFloatingText(msg, p.x, p.y - 22, "#fde68a", 16);
-      spawnBurst(p.x, p.y, "#fde68a", 18);
-      playTone(880, 0.2, "triangle", 0.11);
-    }
-
-    function handleChillCollect(p) {
-      save.totalChills += 1;
-      run.chillTimer = 4.2 + save.upgrades.chill * 0.85;
-      run.obstacles = [];
-      addFloatingText("❄️ CHILL!", p.x, p.y - 18, "#7dd3fc", 20);
-      spawnBurst(p.x, p.y, "#38bdf8", 22);
-      playTone(660, 0.24, "sine", 0.11);
-    }
-
-    function checkHullCollision(ob, centerX, tx, ty, tr) {
-      const left = centerX - ob.w * 0.5;
-      const top = ob.y - ob.h * 0.5;
-      const right = left + ob.w;
-      const bottom = top + ob.h;
-
-      if (tx + tr < left || tx - tr > right || ty + tr < top || ty - tr > bottom) {
-        return false;
-      }
-
-      if (ob.hull && ob.hull.length) {
-        const slices = ob.hull.length;
-        const startSlice = Math.max(0, Math.floor(((ty - tr - top) / ob.h) * slices));
-        const endSlice = Math.min(slices - 1, Math.floor(((ty + tr - top) / ob.h) * slices));
-        for (let s = startSlice; s <= endSlice; s++) {
-          const span = ob.hull[s];
-          if (!span) continue;
-          const rowLeft = left + span[0] * ob.w;
-          const rowRight = left + span[1] * ob.w;
-          if (tx + tr * 0.84 > rowLeft && tx - tr * 0.84 < rowRight) {
-            return true;
-          }
-        }
-        return false;
-      }
-
-      if (ob.kind === "hang") {
-        return Math.hypot(tx - centerX, ty - ob.y) < tr + Math.max(ob.w, ob.h) * 0.42;
-      }
-      const progress = Math.max(0, Math.min(1, (ty - top) / ob.h));
-      const halfW = ob.w * 0.44 * (0.2 + 0.8 * progress);
-      return Math.abs(tx - centerX) < halfW + tr * 0.8;
-    }
-
-    function triggerCrash() {
-      state = "wish";
-      save.totalRuns += 1;
-      save.bank += run.giftsEarned;
-
-      if (run.score > save.bestScore) {
-        save.bestScore = run.score;
-        run.isNewPB = true;
-      }
-
-      persistSave();
-      syncScoreToLeaderboard();
-      playTone(170, 0.28, "sawtooth", 0.11);
-
-      document.getElementById("hud").classList.add("hidden");
-      document.getElementById("chill-banner").classList.add("hidden");
-
-      openWishCard();
-    }
-
-    function update(dt) {
-      // Right-to-left snowfall
-      const windBoost = state === "playing" && run.chillTimer > 0 ? 1.3 : 1.0;
-      for (const f of run.snow) {
-        f.phase += dt * 2.2;
-        f.x += f.vx * windBoost * dt;
-        f.y += (f.vy * windBoost + Math.sin(f.phase) * 5) * dt;
-        if (f.x < -12) f.x = W + 12;
-        if (f.y > H + 12) {
-          f.y = -10;
-          f.x = Math.random() * W;
-        }
-      }
-
-      if (state !== "playing") return;
-
-      run.speed = Math.min(440, 250 + run.dist * 0.018);
-      run.dist += run.speed * dt;
-      run.score += Math.floor(run.speed * dt * 0.05);
-
-      if (run.chillTimer > 0) {
-        run.chillTimer -= dt;
-        document.getElementById("chill-banner").classList.remove("hidden");
-        if (run.chillTimer <= 0) {
-          run.chillTimer = 0;
-          document.getElementById("chill-banner").classList.add("hidden");
-        }
-      }
-
-      // v4.0 Gravity & Tap Physics with cargo weight sag
-      const loadedGifts = run.carts.reduce((sum, c) => sum + c.gifts.length, 0);
-      const gravity = 1040 + run.carts.length * 18 + loadedGifts * 4.5;
-      run.sleigh.vy += gravity * dt;
-      run.sleigh.vy = Math.max(-450, Math.min(560, run.sleigh.vy));
-      run.sleigh.y += run.sleigh.vy * dt;
-      run.sleigh.pitch = Math.max(-0.42, Math.min(0.52, run.sleigh.vy / 640));
-
-      // Rudolph lead position
-      run.rudolph.bobPhase += dt * 9.5;
-      run.rudolph.x = run.sleigh.x + 46;
-      run.rudolph.y += (run.sleigh.y - 4 + Math.sin(run.rudolph.bobPhase) * 3 - run.rudolph.y) * Math.min(1, dt * 18);
-
-      // Ceiling & ground bounds
-      if (run.sleigh.y < 26) {
-        run.sleigh.y = 26;
-        run.sleigh.vy = 0;
-      }
-      if (run.sleigh.y > H - 24) {
-        run.sleigh.y = H - 24;
-        triggerCrash();
-        return;
-      }
-
-      // v4.0 High-Inertia Tail-Whip Cargo Carts with Gravity Sag
-      let anchorX = run.sleigh.x;
-      let anchorY = run.sleigh.y;
-      for (let i = 0; i < run.carts.length; i++) {
-        const c = run.carts[i];
-        const spacing = 31;
-        const targetX = anchorX - spacing;
-        const sag = 3.8 + c.gifts.length * 1.2;
-        const targetY = anchorY + sag;
-
-        c.x += (targetX - c.x) * Math.min(1, dt * 18);
-        const springForce = (targetY - c.y) * 56;
-        c.vy = (c.vy + springForce * dt) * Math.pow(0.13, dt);
-        c.y += c.vy * dt;
-        c.pitch = Math.max(-0.46, Math.min(0.46, (c.y - anchorY) * 0.032));
-
-        anchorX = c.x;
-        anchorY = c.y;
-      }
-
-      // Obstacle & Pickup Spawners
-      run.spawnTimer -= dt;
-      if (run.spawnTimer <= 0) {
-        spawnObstacles();
-        run.spawnTimer = Math.max(0.95, 1.75 - run.dist * 0.000045);
-      }
-
-      run.pickupTimer -= dt;
-      if (run.pickupTimer <= 0) {
-        spawnPickup();
-        run.pickupTimer = 0.62 + Math.random() * 0.45;
-      }
-
-      // Update Obstacles & Collisions
-      for (let i = run.obstacles.length - 1; i >= 0; i--) {
-        const ob = run.obstacles[i];
-        ob.x -= run.speed * dt;
-        let centerX = ob.x;
-        if (ob.kind === "hang") {
-          ob.swayPhase += dt * 2.6;
-          centerX = ob.x + Math.sin(ob.swayPhase) * 6;
-        }
-
-        const targets = [
-          { x: run.rudolph.x, y: run.rudolph.y, r: 11 },
-          { x: run.sleigh.x, y: run.sleigh.y, r: run.sleigh.radius },
-          ...run.carts.map(c => ({ x: c.x, y: c.y, r: 12 }))
-        ];
-
-        let hit = false;
-        for (const t of targets) {
-          if (checkHullCollision(ob, centerX, t.x, t.y, t.r)) {
-            hit = true;
-            break;
-          }
-        }
-
-        if (hit) {
-          spawnBurst(run.sleigh.x, run.sleigh.y, "#ef4444", 24);
-          triggerCrash();
-          return;
-        }
-
-        if (ob.x < -100) run.obstacles.splice(i, 1);
-      }
-
-      // Pickups & Magnet
-      const magnetRadius = 32 + save.upgrades.magnet * 28 + save.upgrades.control * 6;
-      const pickupReach = 24 + save.upgrades.control * 3;
-
-      for (let i = run.pickups.length - 1; i >= 0; i--) {
-        const p = run.pickups[i];
-        p.bob += dt * 4;
-        p.x -= run.speed * dt;
-        const py = p.y + Math.sin(p.bob) * 5;
-
-        const dx = run.sleigh.x - p.x;
-        const dy = run.sleigh.y - py;
-        const dist = Math.hypot(dx, dy);
-
-        if (dist < magnetRadius && dist > 1) {
-          const pull = (260 + save.upgrades.magnet * 75) * dt;
-          p.x += (dx / dist) * pull;
-          p.y += (dy / dist) * pull;
-        }
-
-        if (dist < pickupReach + p.r) {
-          if (p.kind === "gift") handleGiftCollect(p);
-          else if (p.kind === "letter") handleLetterCollect(p);
-          else if (p.kind === "chill") handleChillCollect(p);
-          run.pickups.splice(i, 1);
-          continue;
-        }
-
-        if (p.x < -40) {
-          if (p.kind === "gift") run.streak = 0;
-          run.pickups.splice(i, 1);
-        }
-      }
-
-      // Parachuting mini-gifts from North Pole Letters
-      for (let i = run.parachutes.length - 1; i >= 0; i--) {
-        const pc = run.parachutes[i];
-        pc.sway += dt * 4;
-        pc.x += (pc.vx + Math.sin(pc.sway) * 18) * dt;
-        pc.y += pc.vy * dt;
-        if (pc.y > H + 20) run.parachutes.splice(i, 1);
-      }
-
-      // Particles & Floating Texts
-      for (let i = run.particles.length - 1; i >= 0; i--) {
-        const pt = run.particles[i];
-        pt.x += pt.vx * dt;
-        pt.y += pt.vy * dt;
-        pt.life -= dt * 1.4;
-        if (pt.life <= 0) run.particles.splice(i, 1);
-      }
-
-      for (let i = run.floatingTexts.length - 1; i >= 0; i--) {
-        const ft = run.floatingTexts[i];
-        ft.y -= 34 * dt;
-        ft.life -= dt * 1.15;
-        if (ft.life <= 0) run.floatingTexts.splice(i, 1);
-      }
-
-      updateHUD();
-    }
-
-    /* v4.0 Rendering */
-    function draw() {
-      ctx.clearRect(0, 0, W, H);
-
-      // Snowfall
-      for (const f of run.snow) {
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
-        ctx.fill();
-      }
-
-      if (state === "start") return;
-
-      // Parachuting Mini-Gifts
-      for (const pc of run.parachutes) {
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.7)";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(pc.x - 8, pc.y - 12);
-        ctx.lineTo(pc.x, pc.y - 2);
-        ctx.moveTo(pc.x + 8, pc.y - 12);
-        ctx.lineTo(pc.x, pc.y - 2);
-        ctx.stroke();
-
-        ctx.fillStyle = "#fff8e7";
-        ctx.beginPath();
-        ctx.arc(pc.x, pc.y - 12, 9, Math.PI, 0);
-        ctx.fill();
-
-        ctx.fillStyle = pc.color.fill;
-        ctx.fillRect(pc.x - 5, pc.y - 2, 10, 10);
-      }
-
-      // Obstacles
-      for (const ob of run.obstacles) {
-        if (ob.kind === "hang") {
-          const swayX = ob.x + Math.sin(ob.swayPhase) * 6;
-          ctx.strokeStyle = "rgba(255, 248, 231, 0.45)";
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.moveTo(ob.x, 0);
-          ctx.lineTo(swayX, ob.y);
-          ctx.stroke();
-
-          if (ob.img) {
-            ctx.drawImage(ob.img, swayX - ob.w / 2, ob.y - ob.h / 2, ob.w, ob.h);
-          } else {
-            ctx.beginPath();
-            ctx.arc(swayX, ob.y, Math.max(ob.w, ob.h) * 0.45, 0, Math.PI * 2);
-            ctx.fillStyle = "#ef4444";
-            ctx.fill();
-          }
-        } else {
-          if (ob.img) {
-            ctx.drawImage(ob.img, ob.x - ob.w / 2, ob.y - ob.h / 2, ob.w, ob.h);
-          } else {
-            ctx.fillStyle = "#15803d";
-            ctx.beginPath();
-            ctx.moveTo(ob.x, ob.y - ob.h / 2);
-            ctx.lineTo(ob.x + ob.w / 2, ob.y + ob.h / 2);
-            ctx.lineTo(ob.x - ob.w / 2, ob.y + ob.h / 2);
-            ctx.closePath();
-            ctx.fill();
-          }
-        }
-      }
-
-      // Pickups
-      for (const p of run.pickups) {
-        const py = p.y + Math.sin(p.bob) * 5;
-        if (p.kind === "gift") {
-          ctx.fillStyle = p.color.fill;
-          ctx.beginPath();
-          ctx.roundRect(p.x - 12, py - 12, 24, 24, 5);
-          ctx.fill();
-
-          ctx.fillStyle = p.color.ribbon;
-          ctx.fillRect(p.x - 2.5, py - 12, 5, 24);
-          ctx.fillRect(p.x - 12, py - 2.5, 24, 5);
-
-          if (p.mult > 1) {
-            ctx.fillStyle = "#ffffff";
-            ctx.font = "800 11px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText(`${p.mult}x`, p.x, py - 16);
-          }
-        } else if (p.kind === "letter") {
-          ctx.fillStyle = "#fef3c7";
-          ctx.beginPath();
-          ctx.roundRect(p.x - 14, py - 10, 28, 20, 4);
-          ctx.fill();
-          ctx.strokeStyle = "#dc2626";
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(p.x - 13, py - 9);
-          ctx.lineTo(p.x, py + 1);
-          ctx.lineTo(p.x + 13, py - 9);
-          ctx.stroke();
-        } else if (p.kind === "chill") {
-          ctx.fillStyle = "rgba(56, 189, 248, 0.28)";
-          ctx.beginPath();
-          ctx.arc(p.x, py, 17, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = "#e0f2fe";
-          ctx.font = "18px sans-serif";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText("❄️", p.x, py);
-        }
-      }
-
-      // Trailing Cargo Carts & Tow Hitches
-      let prevX = run.sleigh.x - 18;
-      let prevY = run.sleigh.y + 5;
-      for (const c of run.carts) {
-        ctx.strokeStyle = "rgba(253, 230, 138, 0.65)";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(prevX, prevY);
-        ctx.lineTo(c.x + 12, c.y + 4);
-        ctx.stroke();
-
-        ctx.save();
-        ctx.translate(c.x, c.y);
-        ctx.rotate(c.pitch);
-
-        ctx.fillStyle = "#991b1b";
-        ctx.beginPath();
-        ctx.roundRect(-12, -5, 24, 12, 4);
-        ctx.fill();
-
-        ctx.strokeStyle = "#fbbf24";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(-14, 9);
-        ctx.lineTo(13, 9);
-        ctx.quadraticCurveTo(16, 9, 17, 6);
-        ctx.stroke();
-
-        c.gifts.forEach((g, idx) => {
-          const gx = -8 + (idx % 3) * 6;
-          const gy = -11 - Math.floor(idx / 3) * 6;
-          ctx.fillStyle = g.fill;
-          ctx.fillRect(gx, gy, 5.5, 6);
+  window.shareScore = async function() {
+    const btn = document.getElementById('go-share-btn');
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'Santa Slay',
+          text: lastShareText
         });
+        return;
+      } catch {}
+    }
+    try {
+      await navigator.clipboard.writeText(lastShareText);
+      const orig = btn.textContent;
+      btn.textContent = '✓ Copied!';
+      setTimeout(() => { btn.textContent = orig; }, 1800);
+    } catch {}
+  };
 
-        ctx.restore();
-        prevX = c.x - 12;
-        prevY = c.y + 4;
+  // =========================================================================
+  // 11. TRANSPARENT-CANVAS PROPORTIONAL SPRITE & VECTOR ART RENDERER
+  // =========================================================================
+  function draw() {
+    const isChillActive = (gameState === 'PLAYING' || gameState === 'PAUSED') && run.chillTimer > 0;
+
+    ctx.clearRect(0, 0, W, H);
+
+    if (isChillActive) {
+      const chillGrad = ctx.createLinearGradient(0, 0, 0, H * 0.55);
+      chillGrad.addColorStop(0, 'rgba(114, 239, 221, 0.16)');
+      chillGrad.addColorStop(1, 'rgba(114, 239, 221, 0)');
+      ctx.fillStyle = chillGrad;
+      ctx.fillRect(0, 0, W, H * 0.55);
+    }
+
+    // Obstacles (Top Hanging Ornaments 1-9 + Bottom Trees 1-4)
+    obstacles.forEach(ob => {
+      drawTopDanglers(ob);
+      drawTreeObstacle(ob);
+    });
+
+    // Floating Multi-Color Gift Boxes & Letters to Santa
+    items.forEach(it => {
+      const y = it.y + Math.sin(it.bob) * 5;
+      if (it.kind === 'gift') {
+        drawProperGiftBox(it.x, y, it.size, it.colorKey, it.label);
+      } else {
+        drawLetterScroll(it.x, y);
       }
+    });
 
-      // Harness Reins connecting Santa's Sleigh to Rudolph
-      ctx.strokeStyle = "rgba(253, 230, 138, 0.72)";
-      ctx.lineWidth = 1.6;
+    // Dropped Mini Gift Boxes parachuting to the village
+    particles.forEach(p => {
+      const px = p.x + Math.sin(p.sway) * 5;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(run.sleigh.x + 16, run.sleigh.y - 2);
-      ctx.quadraticCurveTo(
-        (run.sleigh.x + run.rudolph.x) * 0.5,
-        Math.max(run.sleigh.y, run.rudolph.y) + 6,
-        run.rudolph.x - 10,
-        run.rudolph.y
-      );
+      ctx.moveTo(px - 8, p.y - 13);
+      ctx.lineTo(px - 3, p.y - 5);
+      ctx.moveTo(px + 8, p.y - 13);
+      ctx.lineTo(px + 3, p.y - 5);
       ctx.stroke();
 
-      // Rudolph
-      ctx.save();
-      ctx.translate(run.rudolph.x, run.rudolph.y);
-      ctx.rotate(run.sleigh.pitch * 0.75);
-      if (assets.rudolph) {
-        ctx.drawImage(assets.rudolph, -18, -16, 36, 32);
-      } else {
-        ctx.fillStyle = "#92400e";
-        ctx.beginPath();
-        ctx.ellipse(0, 2, 11, 7, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(9, -4, 6, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#fde68a";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(7, -9);
-        ctx.lineTo(5, -16);
-        ctx.moveTo(9, -9);
-        ctx.lineTo(11, -16);
-        ctx.stroke();
-        ctx.fillStyle = "#ef4444";
-        ctx.beginPath();
-        ctx.arc(15, -4, 3.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      ctx.fillStyle = 'rgba(255, 248, 231, 0.92)';
+      ctx.beginPath();
+      ctx.arc(px, p.y - 13, 8, Math.PI, 0);
+      ctx.fill();
       ctx.restore();
 
-      // Santa & Sleigh
+      drawProperGiftBox(px, p.y, 12, p.colorKey, '');
+    });
+
+    // Articulated Chain
+    drawGoldenReins();
+    for (let c = chain.length - 1; c >= 0; c--) {
+      const seg = chain[c];
+      if (seg.type === 'cart') drawCargoCart(seg, c);
+      else if (seg.type === 'sleigh') drawSantaSleigh(seg);
+      else drawRudolph(seg);
+    }
+
+    // Fine Snowflakes (75 normal, 98 during Chill)
+    ctx.fillStyle = isChillActive ? 'rgba(232, 252, 255, 0.90)' : 'rgba(255, 255, 255, 0.78)';
+    ctx.beginPath();
+    for (let i = 0; i < snowflakes.length; i++) {
+      const f = snowflakes[i];
+      if (f.chillOnly && !isChillActive) continue;
+      ctx.moveTo(f.x + f.r, f.y);
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    }
+    ctx.fill();
+
+    // Floating Popups
+    floatingTexts.forEach(ft => {
       ctx.save();
-      ctx.translate(run.sleigh.x, run.sleigh.y);
-      ctx.rotate(run.sleigh.pitch);
-
-      if (run.chillTimer > 0) {
-        ctx.beginPath();
-        ctx.arc(0, 0, 32, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(56, 189, 248, 0.24)";
-        ctx.fill();
-      }
-
-      if (assets.santa && assets.sled) {
-        ctx.drawImage(assets.santa, -16, -24, 34, 30);
-        ctx.drawImage(assets.sled, -24, -10, 48, 26);
-      } else if (assets.santa) {
-        ctx.drawImage(assets.santa, -26, -22, 52, 44);
-      } else {
-        ctx.fillStyle = "#dc2626";
-        ctx.beginPath();
-        ctx.roundRect(-20, -6, 40, 16, 6);
-        ctx.fill();
-        ctx.strokeStyle = "#fbbf24";
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.moveTo(-22, 13);
-        ctx.lineTo(20, 13);
-        ctx.quadraticCurveTo(25, 13, 26, 7);
-        ctx.stroke();
-        ctx.font = "20px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("🎅", -2, -6);
-      }
+      ctx.globalAlpha = Math.max(0, ft.life);
+      ctx.font = '900 15px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = ft.color;
+      ctx.shadowColor = '#000';
+      ctx.shadowBlur = 6;
+      ctx.fillText(ft.text, ft.x, ft.y);
       ctx.restore();
+    });
 
-      // Particles
-      for (const pt of run.particles) {
-        ctx.globalAlpha = Math.max(0, pt.life);
-        ctx.fillStyle = pt.color;
+    if (gameState === 'CRASHING' && run.crashInfo) {
+      drawCrashHighlight(run.crashInfo);
+    }
+  }
+
+  function drawTwineRope(x, yTop, yBottom) {
+    ctx.save();
+    ctx.strokeStyle = '#9c7a54';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(x, yTop);
+    ctx.lineTo(x, yBottom);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#d6bc94';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(x - 0.5, yTop);
+    ctx.lineTo(x - 0.5, yBottom);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawTopDanglers(ob) {
+    const ornH = 38;
+    ob.danglerOffsets.forEach(d => {
+      const dx = ob.x + d.dx;
+      const asset = hangAssets[d.variant];
+      const attachY = Math.max(8, d.len - ornH);
+
+      drawTwineRope(dx, 0, attachY + 4);
+
+      if (asset && asset.ready) {
+        const ornW = ornH * asset.aspect;
+        ctx.drawImage(asset.img, dx - ornW * 0.5, attachY, ornW, ornH);
+      } else {
+        ctx.save();
+        ctx.fillStyle = '#ef476f';
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+        ctx.arc(dx, attachY + ornH * 0.52, 12, 0, Math.PI * 2);
         ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-
-      // Floating Texts
-      for (const ft of run.floatingTexts) {
-        ctx.globalAlpha = Math.max(0, ft.life);
-        ctx.fillStyle = ft.color;
-        ctx.font = `800 ${ft.size}px -apple-system, sans-serif`;
-        ctx.textAlign = "center";
-        ctx.fillText(ft.text, ft.x, ft.y);
-      }
-      ctx.globalAlpha = 1;
-    }
-
-    function gameLoop(ts) {
-      if (!lastTime) lastTime = ts;
-      const dt = Math.min(0.05, (ts - lastTime) / 1000);
-      lastTime = ts;
-      update(dt);
-      draw();
-      requestAnimationFrame(gameLoop);
-    }
-    requestAnimationFrame(gameLoop);
-
-    /*****************************************************************
-     * 8. HUD, PAUSE/RESUME & POST-CRASH GAME OVER CARDS (v4.1)
-     *****************************************************************/
-    function updateHUD() {
-      document.getElementById("hud-score").textContent = run.score.toLocaleString();
-      document.getElementById("hud-gifts").textContent = run.giftsEarned.toLocaleString();
-      const mult = (1 + Math.min(Math.floor(run.streak / 5) * 0.25, 2.0)).toFixed(2).replace(/\.00$/, "");
-      document.getElementById("hud-sub").textContent = `Streak x${mult} · Best ${save.bestScore.toLocaleString()}`;
-    }
-
-    function refreshStartStats() {
-      document.getElementById("start-best").textContent = save.bestScore.toLocaleString();
-      document.getElementById("start-bank").textContent = save.bank.toLocaleString();
-      document.getElementById("player-name-input").value = save.playerName || "";
-    }
-    refreshStartStats();
-
-    function startFlight() {
-      const nameInput = document.getElementById("player-name-input").value.trim();
-      if (nameInput) {
-        save.playerName = nameInput;
-        persistSave();
-      }
-      hideAllOverlays();
-      resetRun();
-      state = "playing";
-      document.getElementById("hud").classList.remove("hidden");
-      flap();
-    }
-
-    function hideAllOverlays() {
-      ["start-overlay", "pause-overlay", "wish-overlay", "pb-overlay", "gameover-overlay", "upgrades-overlay", "quests-overlay", "leaderboard-overlay"].forEach(id => {
-        document.getElementById(id).classList.add("hidden");
-      });
-    }
-
-    /* Post-Crash Step 1: Wish Card (Kept from v4.1) */
-    function openWishCard() {
-      const rhyme = crashRhymes[Math.floor(Math.random() * crashRhymes.length)];
-      const wishObj = santaWishes[Math.floor(Math.random() * santaWishes.length)];
-
-      document.getElementById("wish-rhyme-text").textContent = rhyme;
-      document.getElementById("wish-main-text").textContent = wishObj.text;
-
-      const readingEl = document.getElementById("wish-card-reading");
-      const verseEl = document.getElementById("wish-card-verse");
-      if (wishObj.verse) {
-        verseEl.textContent = wishObj.verse;
-        readingEl.classList.remove("hidden");
-      } else {
-        readingEl.classList.add("hidden");
-      }
-
-      document.getElementById("wish-overlay").classList.remove("hidden");
-    }
-
-    document.getElementById("wish-card-tap").addEventListener("click", () => {
-      document.getElementById("wish-overlay").classList.add("hidden");
-      if (run.isNewPB && run.score > 0) {
-        state = "pb";
-        document.getElementById("pb-score-val").textContent = run.score.toLocaleString();
-        document.getElementById("pb-overlay").classList.remove("hidden");
-      } else {
-        openGameOverCard();
+        ctx.strokeStyle = '#ffd166';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(dx - 11, attachY + ornH * 0.52);
+        ctx.lineTo(dx + 11, attachY + ornH * 0.52);
+        ctx.stroke();
+        ctx.restore();
       }
     });
+  }
 
-    /* Post-Crash Step 2: Conditional Personal Best Card (Kept from v4.1) */
-    document.getElementById("pb-card-tap").addEventListener("click", () => {
-      document.getElementById("pb-overlay").classList.add("hidden");
-      openGameOverCard();
-    });
+  function drawTreeObstacle(ob) {
+    const treeHeight = H - ob.bottomStart;
+    const asset = treeAssets[ob.treeVariant];
+    const drawWidth = treeHeight * (asset ? asset.aspect : 0.44);
 
-    /* Post-Crash Step 3: Game Over Card (Kept from v4.1) */
-    function openGameOverCard() {
-      state = "gameover";
-      document.getElementById("go-score").textContent = run.score.toLocaleString();
-      document.getElementById("go-best").textContent = save.bestScore.toLocaleString();
-      document.getElementById("go-gifts").textContent = `+${run.giftsEarned.toLocaleString()}`;
-
-      const tip = gameOverTips[Math.floor(Math.random() * gameOverTips.length)];
-      document.getElementById("go-tip-text").textContent = `Tip: ${tip}`;
-
-      document.getElementById("gameover-overlay").classList.remove("hidden");
+    if (asset && asset.ready) {
+      ctx.save();
+      ctx.translate(ob.x, ob.bottomStart);
+      if (ob.treeFlip) ctx.scale(-1, 1);
+      ctx.drawImage(asset.img, -drawWidth * 0.5, 0, drawWidth, treeHeight);
+      ctx.restore();
+      return;
     }
 
-    /* v4.0 Pause & 3-2-1 Resume Countdown */
-    document.getElementById("btn-pause").addEventListener("click", e => {
-      e.stopPropagation();
-      if (state !== "playing") return;
-      state = "paused";
-      document.getElementById("pause-overlay").classList.remove("hidden");
+    const topY = ob.bottomStart + 14;
+    const baseY = H;
+    const tiers = 5;
+    const maxHalfBase = drawWidth * 0.45;
+
+    for (let t = tiers - 1; t >= 0; t--) {
+      const pTop = t / tiers;
+      const pBot = (t + 1) / tiers;
+      const y0 = topY + pTop * (baseY - topY) - (t === 0 ? 0 : 10);
+      const y1 = topY + pBot * (baseY - topY) + 4;
+      const halfWTop = pTop * (maxHalfBase * 0.55);
+      const halfWBot = 10 + Math.pow(pBot, 1.15) * (maxHalfBase - 10);
+
+      ctx.fillStyle = t % 2 === 0 ? '#1b4332' : '#2d6a4f';
+      ctx.beginPath();
+      ctx.moveTo(ob.x - halfWTop, y0);
+      ctx.lineTo(ob.x - halfWBot, y1);
+      ctx.lineTo(ob.x + halfWBot, y1);
+      ctx.lineTo(ob.x + halfWTop, y0);
+      ctx.closePath();
+      ctx.fill();
+    }
+    drawStar(ob.x, ob.bottomStart + 8, 5, 13, 6, '#ffd166');
+  }
+
+  function drawCrashHighlight(info) {
+    const pulse = 1 + Math.sin((0.52 - run.crashTimer) * 28) * 0.18;
+    ctx.save();
+
+    ctx.strokeStyle = '#ff002b';
+    ctx.shadowColor = '#ff002b';
+    ctx.shadowBlur = 18;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.arc(info.x, info.y, 22 * pulse, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(info.x, info.y, 15 * pulse, 0, Math.PI * 2);
+    ctx.stroke();
+
+    crashSparks.forEach(sp => {
+      ctx.fillStyle = sp.color;
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, 2.5, 0, Math.PI * 2);
+      ctx.fill();
     });
 
-    function startResumeCountdown() {
-      document.getElementById("pause-overlay").classList.add("hidden");
-      state = "countdown";
-      const cdEl = document.getElementById("resume-countdown");
-      const numEl = document.getElementById("resume-countdown-num");
-      cdEl.classList.remove("hidden");
+    const labelX = Math.max(75, Math.min(W - 75, info.x));
+    const labelY = Math.max(46, info.y - 34);
+    ctx.font = '900 13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ff4d6d';
+    ctx.shadowColor = '#000';
+    ctx.shadowBlur = 8;
+    ctx.fillText(info.label, labelX, labelY);
 
-      let count = 3;
-      numEl.textContent = count;
-      playTone(540, 0.08, "sine", 0.08);
+    ctx.restore();
+  }
 
-      const timer = setInterval(() => {
-        count -= 1;
-        if (count > 0) {
-          numEl.textContent = count;
-          numEl.style.animation = "none";
-          void numEl.offsetWidth;
-          numEl.style.animation = "popCount 0.65s ease";
-          playTone(540, 0.08, "sine", 0.08);
-        } else {
-          clearInterval(timer);
-          cdEl.classList.add("hidden");
-          lastTime = performance.now();
-          state = "playing";
-          playTone(760, 0.12, "triangle", 0.09);
-        }
-      }, 680);
+  function drawProperGiftBox(x, y, size, colorKey = 'red', label = '') {
+    const pal = GIFT_COLORS[colorKey] || GIFT_COLORS.red;
+    const half = size / 2;
+    const lidH = Math.max(3, size * 0.24);
+    const ribW = Math.max(2.2, size * 0.16);
+
+    ctx.save();
+    ctx.translate(x, y);
+
+    ctx.shadowColor = colorKey === 'gold' ? 'rgba(255, 209, 102, 0.85)' : 'rgba(0, 0, 0, 0.45)';
+    ctx.shadowBlur = colorKey === 'gold' ? 16 : 8;
+
+    ctx.fillStyle = pal.box;
+    ctx.beginPath();
+    ctx.roundRect(-half, -half + lidH * 0.6, size, size - lidH * 0.6, 3);
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = pal.shade;
+    ctx.fillRect(half * 0.35, -half + lidH, half * 0.65, size - lidH);
+
+    ctx.fillStyle = pal.ribbon;
+    ctx.fillRect(-ribW / 2, -half + lidH * 0.6, ribW, size - lidH * 0.6);
+
+    ctx.fillStyle = pal.lid;
+    ctx.beginPath();
+    ctx.roundRect(-half - 1.5, -half, size + 3, lidH, 2);
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+    ctx.fillRect(-half, -half + lidH, size, 1.5);
+
+    ctx.fillStyle = pal.ribbon;
+    ctx.fillRect(-ribW / 2, -half, ribW, lidH);
+
+    const bowR = Math.max(2.5, size * 0.18);
+    ctx.strokeStyle = pal.ribbon;
+    ctx.lineWidth = Math.max(1.6, size * 0.09);
+
+    ctx.beginPath();
+    ctx.ellipse(-bowR * 0.85, -half - bowR * 0.55, bowR, bowR * 0.58, -0.35, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.ellipse(bowR * 0.85, -half - bowR * 0.55, bowR, bowR * 0.58, 0.35, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = pal.ribbonDark;
+    ctx.beginPath();
+    ctx.arc(0, -half - 1, Math.max(1.6, ribW * 0.55), 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+    ctx.fillRect(-half + 2, -half + lidH + 2, 2.5, size * 0.35);
+
+    if (label) {
+      ctx.fillStyle = '#090d1e';
+      ctx.beginPath();
+      ctx.roundRect(-10, 1, 20, 12, 4);
+      ctx.fill();
+
+      ctx.font = '900 9px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#ffd166';
+      ctx.fillText(label, 0, 7.5);
     }
 
-    document.getElementById("btn-resume").addEventListener("click", startResumeCountdown);
-    document.getElementById("btn-restart-pause").addEventListener("click", startFlight);
-    document.getElementById("btn-home-pause").addEventListener("click", () => {
-      hideAllOverlays();
-      document.getElementById("hud").classList.add("hidden");
-      document.getElementById("chill-banner").classList.add("hidden");
-      refreshStartStats();
-      state = "start";
-      document.getElementById("start-overlay").classList.remove("hidden");
-    });
+    ctx.restore();
+  }
 
-    document.getElementById("btn-start").addEventListener("click", startFlight);
-    document.getElementById("btn-fly-again").addEventListener("click", startFlight);
-
-    /* Discrete Tap Controls */
-    canvas.addEventListener("pointerdown", e => {
-      if (state !== "playing") return;
-      if (e.target && e.target.closest("#btn-pause")) return;
-      flap();
-    });
-
-    window.addEventListener("keydown", e => {
-      if ((e.code === "Space" || e.code === "ArrowUp") && !e.repeat) {
-        if (state === "playing") {
-          e.preventDefault();
-          flap();
-        }
-      }
-    });
-
-    /*****************************************************************
-     * 9. UPGRADES, QUESTS, LEADERBOARD & SHARE
-     *****************************************************************/
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2200);
+  function drawStar(cx, cy, spikes, outerR, innerR, color) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 14;
+    ctx.beginPath();
+    let rot = (Math.PI / 2) * 3;
+    const step = Math.PI / spikes;
+    ctx.moveTo(cx, cy - outerR);
+    for (let i = 0; i < spikes; i++) {
+      ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+      rot += step;
+      ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+      rot += step;
     }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
 
-    function renderUpgrades() {
-      document.getElementById("upg-bank").textContent = save.bank.toLocaleString();
-      const list = document.getElementById("upgrades-list");
-      list.innerHTML = "";
+  function drawGoldenReins() {
+    if (chain.length < 2) return;
+    ctx.save();
+    ctx.strokeStyle = '#ffd166';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(chain[1].x + 12, chain[1].y - 2);
+    ctx.quadraticCurveTo((chain[0].x + chain[1].x) / 2, chain[1].y + 8, chain[0].x - 6, chain[0].y - 2);
+    ctx.stroke();
 
-      for (const u of UPGRADE_DEFS) {
-        const lvl = save.upgrades[u.id] || 0;
-        const maxed = lvl >= u.max;
-        const cost = Math.round(u.baseCost * Math.pow(u.mult, lvl));
+    ctx.strokeStyle = '#e09f3e';
+    ctx.lineWidth = 3;
+    for (let c = 2; c < chain.length; c++) {
+      ctx.beginPath();
+      ctx.moveTo(chain[c - 1].x - 14, chain[c - 1].y + 4);
+      ctx.lineTo(chain[c].x + 12, chain[c].y + 4);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
 
-        const row = document.createElement("div");
-        row.className = "upgrade-item";
-        row.innerHTML = `
-          <div>
-            <div class="upg-name">${u.name}</div>
-            <div class="upg-desc">${u.desc}</div>
-            <div class="upg-lvl">Level ${lvl} / ${u.max}</div>
+  function drawRudolph(seg) {
+    ctx.save();
+    ctx.translate(seg.x, seg.y);
+    ctx.rotate(seg.angle);
+
+    ctx.fillStyle = '#9c6644';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 14, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(12, -6, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#ede0d4';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(10, -11);
+    ctx.lineTo(7, -19);
+    ctx.moveTo(12, -11);
+    ctx.lineTo(15, -18);
+    ctx.stroke();
+
+    ctx.fillStyle = '#ff002b';
+    ctx.shadowColor = '#ff002b';
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.arc(18, -6, 3.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawSantaSleigh(seg) {
+    ctx.save();
+    ctx.translate(seg.x, seg.y);
+    ctx.rotate(seg.angle);
+
+    ctx.fillStyle = '#8d5b4c';
+    ctx.beginPath();
+    ctx.arc(-11, -6, 7.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#d90429';
+    ctx.beginPath();
+    ctx.roundRect(-8, -11, 14, 12, 4);
+    ctx.fill();
+
+    ctx.fillStyle = '#1b1b1e';
+    ctx.fillRect(-8, -5, 14, 3);
+    ctx.strokeStyle = '#ffd166';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(0, -5.3, 4, 3.6);
+
+    ctx.strokeStyle = '#d90429';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(1, -8);
+    ctx.lineTo(11, -4);
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(12, -4, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffcdb2';
+    ctx.beginPath();
+    ctx.arc(0, -15, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#e56b6f';
+    ctx.beginPath();
+    ctx.arc(5.2, -15, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#1b1b1e';
+    ctx.beginPath();
+    ctx.arc(2.5, -16.5, 1.1, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(2.5, -12, 4.5, 0, Math.PI);
+    ctx.arc(0, -11.5, 4.2, 0, Math.PI);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(4.5, -13.3, 3.2, 1.4, 0.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#d90429';
+    ctx.beginPath();
+    ctx.moveTo(-5.5, -18);
+    ctx.lineTo(5, -18);
+    ctx.quadraticCurveTo(-2, -26, -11, -22);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(-6, -19.5, 12, 3.2, 1.5);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(-11.5, -22, 2.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#ffd166';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(-18, 12);
+    ctx.lineTo(16, 12);
+    ctx.quadraticCurveTo(22, 12, 22, 6);
+    ctx.stroke();
+
+    ctx.fillStyle = '#ef233c';
+    ctx.beginPath();
+    ctx.roundRect(-18, -3, 34, 13, 5);
+    ctx.fill();
+    ctx.strokeStyle = '#ffd166';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawCargoCart(seg, idx) {
+    ctx.save();
+    ctx.translate(seg.x, seg.y);
+    ctx.rotate(seg.angle);
+
+    ctx.fillStyle = idx % 2 === 0 ? '#b5179e' : '#d90429';
+    ctx.beginPath();
+    ctx.roundRect(-13, -3, 26, 12, 4);
+    ctx.fill();
+
+    drawProperGiftBox(-5, -6, 8, 'gold', '');
+    drawProperGiftBox(5, -7, 8, 'green', '');
+
+    ctx.strokeStyle = '#ffd166';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-13, 11);
+    ctx.lineTo(13, 11);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawLetterScroll(x, y) {
+    ctx.save();
+    ctx.shadowColor = '#06d6a0';
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = '#fff8e7';
+    ctx.beginPath();
+    ctx.roundRect(x - 14, y - 10, 28, 20, 4);
+    ctx.fill();
+
+    ctx.strokeStyle = '#d4a373';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(x - 14, y - 10);
+    ctx.lineTo(x, y + 1);
+    ctx.lineTo(x + 14, y - 10);
+    ctx.stroke();
+
+    ctx.fillStyle = '#d90429';
+    ctx.beginPath();
+    ctx.arc(x, y + 1, 3.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function loop(ts) {
+    const dt = Math.min(0.05, (ts - lastTime) / 1000 || 0.016);
+    lastTime = ts;
+
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  // =========================================================================
+  // 12. MENU DRAWERS (UPGRADES, 38 FILTERABLE ACHIEVEMENTS, LEADERBOARD)
+  // =========================================================================
+  function updateWalletUI() {
+    document.getElementById('wallet-count').textContent = saveData.wallet;
+    const affordable = countAffordableUpgrades();
+    const goBtn = document.getElementById('go-upgrade-btn');
+    if (goBtn) {
+      goBtn.textContent = affordable > 0 ? `🛠️ Upgrades (${affordable})` : '🛠️ Upgrades';
+    }
+  }
+
+  window.setQuestFilter = function(filter) {
+    currentQuestFilter = filter;
+    openDrawer('quests');
+  };
+
+  function openDrawer(tab) {
+    const drawer = document.getElementById('drawer');
+    const title = document.getElementById('drawer-title');
+    const filters = document.getElementById('drawer-filters');
+    const body = document.getElementById('drawer-body');
+    drawer.classList.remove('hidden');
+    filters.classList.add('hidden');
+
+    if (tab === 'upgrades') {
+      title.textContent = `🛠️ Slay Upgrades (🎁 ${saveData.wallet})`;
+      body.innerHTML = UPGRADE_DEFS.map(u => {
+        const lv = saveData.upgrades[u.id] || 1;
+        const isMax = lv >= MAX_UPGRADE_LV;
+        const cost = isMax ? 0 : u.costs[lv - 1];
+        const pips = Array.from({ length: MAX_UPGRADE_LV }, (_, idx) =>
+          `<div class="pip ${idx + 1 <= lv ? 'filled' : ''}"></div>`
+        ).join('');
+
+        const magnetToggleHTML = u.id === 'magnet'
+          ? `<button class="toggle-pill ${saveData.magnetEnabled ? 'on' : 'off'}" onclick="toggleMagnet()">
+               ${saveData.magnetEnabled ? 'ON' : 'OFF'}
+             </button>`
+          : '';
+
+        return `
+          <div class="card-item">
+            <div class="card-info">
+              <h4>${u.name} <span style="color:var(--gold)">Lv ${lv}/${MAX_UPGRADE_LV}</span> ${magnetToggleHTML}</h4>
+              <p>${u.desc(lv)}</p>
+              <div class="pips">${pips}</div>
+            </div>
+            <button class="action-btn" ${isMax || saveData.wallet < cost ? 'disabled' : ''} onclick="buyUpgrade('${u.id}')">
+              ${isMax ? 'MAXED' : `🎁 ${cost}`}
+            </button>
           </div>
-          <button class="btn-buy" ${maxed || save.bank < cost ? "disabled" : ""}>
-            ${maxed ? "MAXED" : `🎁 ${cost}`}
-          </button>
         `;
-        row.querySelector("button").addEventListener("click", () => {
-          if (maxed || save.bank < cost) return;
-          save.bank -= cost;
-          save.upgrades[u.id] = lvl + 1;
-          persistSave();
-          refreshStartStats();
-          renderUpgrades();
-          playTone(680, 0.14, "triangle", 0.09);
-        });
-        list.appendChild(row);
-      }
+      }).join('');
+    } else if (tab === 'quests') {
+      const claimedCount = saveData.quests.filter(q => q.claimed).length;
+      const readyCount = saveData.quests.filter(q => q.completed && !q.claimed).length;
+      const activeCount = saveData.quests.filter(q => !q.completed).length;
+
+      title.textContent = `📜 Achievements (${claimedCount}/${saveData.quests.length})`;
+      filters.classList.remove('hidden');
+      filters.innerHTML = [
+        { id: 'all', label: `All (${saveData.quests.length})` },
+        { id: 'ready', label: `Ready (${readyCount})` },
+        { id: 'active', label: `In Progress (${activeCount})` },
+        { id: 'claimed', label: `Claimed (${claimedCount})` }
+      ].map(f => `
+        <button class="filter-tab ${currentQuestFilter === f.id ? 'active' : ''}" onclick="setQuestFilter('${f.id}')">
+          ${f.label}
+        </button>
+      `).join('');
+
+      const filtered = saveData.quests
+        .map((q, idx) => ({ q, idx }))
+        .filter(({ q }) => {
+          if (currentQuestFilter === 'ready') return q.completed && !q.claimed;
+          if (currentQuestFilter === 'active') return !q.completed;
+          if (currentQuestFilter === 'claimed') return q.claimed;
+          return true;
+        })
+        .sort((a, b) => Number(a.q.claimed) - Number(b.q.claimed) || Number(b.q.completed) - Number(a.q.completed));
+
+      body.innerHTML = filtered.length
+        ? filtered.map(({ q, idx }) => {
+            const pct = Math.min(100, Math.round((q.progress / q.target) * 100));
+            let btnClass = 'action-btn';
+            let btnText = `+${q.reward}🎁`;
+            let disabledAttr = 'disabled';
+
+            if (q.claimed) {
+              btnClass = 'action-btn claimed-done';
+              btnText = '✓ Claimed';
+            } else if (q.completed) {
+              btnClass = 'action-btn claim';
+              btnText = `Claim +${q.reward}🎁`;
+              disabledAttr = '';
+            }
+
+            return `
+              <div class="card-item">
+                <div class="card-info" style="flex:1;">
+                  <h4>${q.title} <span class="tier-tag">${q.tier}</span></h4>
+                  <p>${q.desc} (${q.progress}/${q.target})</p>
+                  <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+                </div>
+                <button class="${btnClass}" ${disabledAttr} onclick="claimQuest(${idx})">
+                  ${btnText}
+                </button>
+              </div>
+            `;
+          }).join('')
+        : `<p style="text-align:center; color:var(--text-muted); font-size:13px; padding:20px;">No achievements in this tab yet.</p>`;
+    } else if (tab === 'leaderboard') {
+      title.textContent = '🏆 Leaderboard';
+      body.innerHTML = `
+        <div class="name-row">
+          <input id="name-input" maxlength="12" value="${saveData.playerName}" placeholder="Your Nickname" />
+          <button class="action-btn" onclick="saveNickname()">Save</button>
+        </div>
+        <div id="lb-list"><p style="font-size:13px; color:var(--text-muted);">Loading scores...</p></div>
+      `;
+      renderLeaderboardList();
     }
+  }
 
-    let currentQuestFilter = "all";
-    function renderQuests() {
-      const list = document.getElementById("quests-list");
-      list.innerHTML = "";
-      let completedTotal = 0;
+  function closeDrawer() {
+    document.getElementById('drawer').classList.add('hidden');
+  }
 
-      for (const q of QUEST_CATALOG) {
-        const cur = save[q.statKey] || 0;
-        const done = cur >= q.target;
-        const claimed = save.claimedQuests.includes(q.id);
-        if (done) completedTotal++;
+  window.toggleMagnet = function() {
+    saveData.magnetEnabled = !saveData.magnetEnabled;
+    persistSave();
+    openDrawer('upgrades');
+  };
 
-        if (done && !claimed) {
-          save.claimedQuests.push(q.id);
-          save.bank += q.reward;
-          persistSave();
-          refreshStartStats();
-        }
+  window.buyUpgrade = function(id) {
+    const def = UPGRADE_DEFS.find(u => u.id === id);
+    const lv = saveData.upgrades[id] || 1;
+    if (lv >= MAX_UPGRADE_LV) return;
+    const cost = def.costs[lv - 1];
+    if (saveData.wallet < cost) return;
 
-        if (currentQuestFilter === "active" && done) continue;
-        if (currentQuestFilter === "done" && !done) continue;
+    saveData.wallet -= cost;
+    saveData.upgrades[id] = lv + 1;
+    updateQuestProgress('upgradeLevel', getTotalUpgradeLevel(), true);
+    persistSave();
+    openDrawer('upgrades');
+  };
 
-        const pct = Math.min(100, Math.round((cur / q.target) * 100));
-        const item = document.createElement("div");
-        item.className = "quest-item";
-        item.innerHTML = `
-          <div class="quest-top">
-            <div class="quest-title">${done ? "✅" : "🎯"} ${q.title}</div>
-            <div class="quest-reward">${done ? "Claimed" : `+🎁 ${q.reward}`}</div>
-          </div>
-          <div class="quest-desc">${q.desc} (${Math.min(cur, q.target).toLocaleString()}/${q.target.toLocaleString()})</div>
-          <div class="quest-bar"><div class="quest-bar-fill" style="width:${pct}%"></div></div>
-        `;
-        list.appendChild(item);
-      }
+  window.claimQuest = function(idx) {
+    const q = saveData.quests[idx];
+    if (!q || !q.completed || q.claimed) return;
 
-      document.getElementById("quest-count").textContent = `${completedTotal}/${QUEST_CATALOG.length}`;
+    saveData.wallet += q.reward;
+    q.claimed = true;
+
+    persistSave();
+    updateQuestDot();
+    openDrawer('quests');
+  };
+
+  window.saveNickname = function() {
+    const val = document.getElementById('name-input').value;
+    saveData.playerName = sanitizeNickname(val);
+    saveData.nameSet = true;
+    persistSave();
+    if (window.cloudDB && saveData.personalBest > 0) {
+      window.cloudDB.submitBest(saveData.playerId, {
+        name: saveData.playerName,
+        score: saveData.personalBest,
+        time: saveData.personalBestTime,
+        lv: getTotalUpgradeLevel()
+      }).catch(() => {});
     }
+    renderLeaderboardList();
+  };
 
-    document.querySelectorAll(".filter-pill").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".filter-pill").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentQuestFilter = btn.dataset.qfilter;
-        renderQuests();
-      });
-    });
-
-    let lbCache = { ts: 0, entries: null };
-
-    async function syncScoreToLeaderboard() {
-      if (!db || save.bestScore <= 0) return;
+  async function renderLeaderboardList() {
+    const container = document.getElementById('lb-list');
+    let scores = saveData.localScores;
+    if (window.cloudDB) {
       try {
-        await db.collection("santa_slay_leaderboard").doc(save.playerId).set({
-          name: save.playerName || "Anonymous Elf",
-          score: save.bestScore,
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true });
-      } catch (e) {
-        console.warn("Leaderboard sync skipped:", e);
-      }
+        const remote = await window.cloudDB.fetchTop(false);
+        if (remote && remote.length) scores = remote;
+      } catch {}
     }
 
-    async function renderLeaderboard() {
-      const list = document.getElementById("leaderboard-list");
-      list.innerHTML = `<div class="lb-row"><div class="lb-name">Loading Top 15...</div></div>`;
+    container.innerHTML = scores.slice(0, 15).map((s, i) => `
+      <div class="lb-row ${s.name === saveData.playerName ? 'me' : ''}">
+        <div>
+          <strong>#${i + 1} ${s.name}</strong>
+          <span style="font-size:11px; color:var(--text-muted); margin-left:6px;">Lv.${s.lv || 6}</span>
+        </div>
+        <div style="text-align:right;">
+          <strong style="color:var(--gold);">${s.score} pts</strong>
+          <span style="font-size:11px; color:var(--text-muted); margin-left:6px;">(${s.time}s)</span>
+        </div>
+      </div>
+    `).join('');
+  }
 
-      let entries = [];
-      const now = Date.now();
-      if (db && now - lbCache.ts < 60000 && lbCache.entries) {
-        entries = lbCache.entries;
-      } else if (db) {
-        try {
-          const snap = await db.collection("santa_slay_leaderboard")
-            .orderBy("score", "desc")
-            .limit(15)
-            .get();
-          entries = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          lbCache = { ts: now, entries };
-        } catch (e) {
-          console.warn("Leaderboard read fallback:", e);
-        }
-      }
+  if (!saveData.nameSet) {
+    showFirstNamePrompt();
+  }
 
-      if (!entries.length) {
-        entries = [
-          { id: save.playerId, name: save.playerName || "You", score: save.bestScore },
-          { id: "bot1", name: "Dasher", score: 4200 },
-          { id: "bot2", name: "Vixen", score: 3100 },
-          { id: "bot3", name: "Comet", score: 2250 },
-          { id: "bot4", name: "Rudolph", score: 1450 },
-          { id: "bot5", name: "Jingle", score: 850 }
-        ].sort((a, b) => b.score - a.score);
-      }
-
-      list.innerHTML = "";
-      entries.slice(0, 15).forEach((entry, idx) => {
-        const isMe = entry.id === save.playerId;
-        const row = document.createElement("div");
-        row.className = "lb-row" + (isMe ? " me" : "");
-        row.innerHTML = `
-          <div class="lb-rank">#${idx + 1}</div>
-          <div class="lb-name">${entry.name || "Santa Pilot"} ${isMe ? "(You)" : ""}</div>
-          <div class="lb-score">${Number(entry.score || 0).toLocaleString()}</div>
-        `;
-        list.appendChild(row);
-      });
-    }
-
-    document.querySelectorAll("[data-open]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const target = btn.dataset.open;
-        if (target === "upgrades") {
-          renderUpgrades();
-          document.getElementById("upgrades-overlay").classList.remove("hidden");
-        } else if (target === "quests") {
-          renderQuests();
-          document.getElementById("quests-overlay").classList.remove("hidden");
-        } else if (target === "leaderboard") {
-          renderLeaderboard();
-          document.getElementById("leaderboard-overlay").classList.remove("hidden");
-        }
-      });
-    });
-
-    document.querySelectorAll("[data-close]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.getElementById(`${btn.dataset.close}-overlay`).classList.add("hidden");
-      });
-    });
-
-    async function shareScore(scoreVal) {
-      const text = `🎅 I scored ${scoreVal.toLocaleString()} in Santa Slay! Can you beat my sleigh run?`;
-      if (navigator.share) {
-        try {
-          await navigator.share({ title: "Santa Slay", text, url: window.location.href });
-          return;
-        } catch {}
-      }
-      try {
-        await navigator.clipboard.writeText(`${text} ${window.location.href}`);
-        showToast("Score copied to clipboard!");
-      } catch {
-        showToast(text);
-      }
-    }
-
-    document.getElementById("btn-go-share").addEventListener("click", () => shareScore(run.score));
-
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("sw.js").catch(() => {});
-      });
-    }
-  </script>
+  updateWalletUI();
+  updateQuestDot();
+  resetRun();
+  requestAnimationFrame(loop);
+</script>
 </body>
 </html>
