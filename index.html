@@ -6,6 +6,14 @@
   <meta name="theme-color" content="#090d1e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+  <!-- Open Graph / Social Share Preview Tags -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Santa Slay — Christmas Sleigh Arcade" />
+  <meta property="og:description" content="Guide Rudolph through the winter night, chain gift combos, deliver letters to children, and climb the global sleigh leaderboard!" />
+  <meta property="og:image" content="assets/tree1.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+
   <link rel="manifest" href="manifest.json" />
   <title>Santa Slay</title>
   <style>
@@ -85,7 +93,7 @@
       z-index: 1;
     }
 
-    /* Clean In-Game HUD */
+    /* Asymmetric In-Game HUD: Pause Top-Left, Score + High Score Top-Right */
     #hud {
       position: absolute;
       top: env(safe-area-inset-top, 12px);
@@ -101,34 +109,14 @@
       z-index: 5;
     }
 
-    .hud-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      pointer-events: auto;
-    }
-
-    .hud-pill {
-      background: rgba(9, 14, 34, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(6px);
-      padding: 6px 12px;
-      border-radius: 20px;
-      font-weight: 700;
-      font-size: 13px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      pointer-events: none;
-    }
-
     .pause-btn {
+      pointer-events: auto;
       background: rgba(9, 14, 34, 0.78);
       border: 1px solid rgba(255, 255, 255, 0.22);
       backdrop-filter: blur(6px);
       color: #fff;
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       font-size: 13px;
       font-weight: 900;
@@ -142,27 +130,32 @@
       transform: scale(0.92);
     }
 
+    .hud-score-box {
+      text-align: right;
+    }
+
     .hud-score {
-      font-size: 28px;
+      font-size: 30px;
       font-weight: 900;
       color: var(--gold);
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
       line-height: 1;
     }
 
-    .hud-sub {
-      font-size: 11px;
-      color: #e2e8f0;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+    .hud-best {
+      font-size: 10px;
+      font-weight: 800;
+      color: rgba(248, 249, 250, 0.78);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
       text-transform: uppercase;
-      letter-spacing: 0.6px;
-      margin-top: 2px;
+      letter-spacing: 0.7px;
+      margin-top: 3px;
     }
 
-    /* Borderless Centered Chill Indicator */
+    /* Borderless Centered Chill Indicator (Shifted 100px Lower) */
     #hud-chill {
       position: absolute;
-      top: calc(env(safe-area-inset-top, 12px) + 52px);
+      top: calc(env(safe-area-inset-top, 12px) + 152px);
       left: 50%;
       transform: translateX(-50%);
       color: #a8f9ff;
@@ -174,6 +167,24 @@
       pointer-events: none;
       z-index: 5;
       white-space: nowrap;
+    }
+
+    /* Temporary Chill-Styled Streak Broken Banner */
+    #hud-streak-banner {
+      position: absolute;
+      top: calc(env(safe-area-inset-top, 12px) + 182px);
+      left: 50%;
+      transform: translateX(-50%);
+      color: #ffd166;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+      text-shadow: 0 0 14px rgba(255, 209, 102, 0.85), 0 2px 6px rgba(0, 0, 0, 0.8);
+      pointer-events: none;
+      z-index: 5;
+      white-space: nowrap;
+      transition: opacity 0.25s ease;
     }
 
     /* Subtle Side-Quest Toast */
@@ -213,6 +224,82 @@
       padding: calc(env(safe-area-inset-top, 16px) + 14px) 18px calc(env(safe-area-inset-bottom, 16px) + 14px);
       z-index: 10;
       transition: opacity 0.2s ease;
+    }
+
+    /* Dedicated Full-Screen Tap-Anywhere Wish Interstitial */
+    #wish-interstitial {
+      position: absolute;
+      inset: 0;
+      max-width: 480px;
+      margin: 0 auto;
+      background: rgba(6, 10, 26, 0.82);
+      backdrop-filter: blur(7px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px 20px;
+      z-index: 16;
+      cursor: pointer;
+    }
+
+    .wish-interstitial-card {
+      width: 100%;
+      text-align: center;
+      background: linear-gradient(160deg, rgba(20, 31, 66, 0.96), rgba(11, 18, 40, 0.96));
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      border-radius: 24px;
+      padding: 28px 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .wish-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(255, 209, 102, 0.14);
+      border: 1px solid rgba(255, 209, 102, 0.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .wish-interstitial-text {
+      font-size: 19px;
+      font-weight: 800;
+      color: #fff8e7;
+      line-height: 1.48;
+    }
+
+    .wish-interstitial-reading {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(6, 214, 160, 0.16);
+      border: 1px solid rgba(6, 214, 160, 0.38);
+      color: #6ee7b7;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .tap-continue-hint {
+      margin-top: 22px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      animation: softBlink 1.8s infinite;
+    }
+
+    @keyframes softBlink {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
     }
 
     .pause-overlay {
@@ -348,7 +435,8 @@
 
     .btn-row {
       display: flex;
-      gap: 10px;
+      gap: 8px;
+      margin-bottom: 10px;
     }
 
     .play-btn {
@@ -366,84 +454,122 @@
       box-shadow: 0 8px 24px rgba(239, 71, 111, 0.45);
     }
 
+    .play-btn-hero {
+      width: 100%;
+      padding: 18px 16px;
+      border: none;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #ef476f 0%, #d90429 100%);
+      color: #fff;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(239, 71, 111, 0.5);
+    }
+
     .upgrade-cta-btn {
       flex: 1;
-      padding: 15px 10px;
+      padding: 12px 10px;
       border: 1px solid rgba(255, 209, 102, 0.5);
-      border-radius: 16px;
+      border-radius: 14px;
       background: linear-gradient(135deg, rgba(255, 209, 102, 0.22) 0%, rgba(255, 183, 3, 0.14) 100%);
       color: var(--gold);
-      font-size: 15px;
+      font-size: 13px;
       font-weight: 900;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 4px;
     }
 
     .secondary-btn {
       flex: 1;
-      padding: 15px 10px;
+      padding: 12px 10px;
       border: 1px solid rgba(255, 255, 255, 0.22);
-      border-radius: 16px;
+      border-radius: 14px;
       background: rgba(255, 255, 255, 0.08);
       color: #fff;
-      font-size: 15px;
+      font-size: 13px;
       font-weight: 800;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
     }
 
-    .play-btn:active, .upgrade-cta-btn:active, .secondary-btn:active {
+    .share-btn {
+      flex: 0.9;
+      padding: 12px 10px;
+      border: 1px solid rgba(6, 214, 160, 0.45);
+      border-radius: 14px;
+      background: rgba(6, 214, 160, 0.14);
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .play-btn:active, .play-btn-hero:active, .upgrade-cta-btn:active, .secondary-btn:active, .share-btn:active {
       transform: scale(0.97);
     }
 
-    /* Santa Wish Box on Game Over Card */
-    .wish-box {
-      background: linear-gradient(135deg, rgba(255, 209, 102, 0.13), rgba(6, 214, 160, 0.09));
-      border: 1px solid rgba(255, 209, 102, 0.35);
-      border-radius: 14px;
-      padding: 10px 12px;
-      margin: 10px 0;
-      text-align: center;
-    }
-
-    .wish-text {
-      font-size: 13px;
-      font-weight: 700;
-      color: #fff8e7;
-      line-height: 1.4;
-    }
-
-    .wish-reading {
-      display: inline-block;
-      margin-top: 6px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(255, 209, 102, 0.2);
+    /* Game Over Score Hero & 3-Box Single Row */
+    .go-hero-score {
+      font-size: 52px;
+      font-weight: 900;
       color: var(--gold);
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.3px;
+      line-height: 1;
+      margin-top: 4px;
+      text-shadow: 0 4px 18px rgba(255, 209, 102, 0.35);
     }
 
-    .stat-grid {
+    .go-best-sub {
+      font-size: 12px;
+      font-weight: 800;
+      color: #cbd5e1;
+      margin-top: 4px;
+      margin-bottom: 14px;
+      letter-spacing: 0.4px;
+    }
+
+    .new-best-pill {
+      display: inline-block;
+      background: rgba(6, 214, 160, 0.2);
+      color: var(--green);
+      border: 1px solid rgba(6, 214, 160, 0.45);
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .stat-grid-3 {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin: 10px 0;
+      margin-bottom: 12px;
     }
 
     .stat-box {
-      background: rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.07);
       border-radius: 12px;
-      padding: 8px;
+      padding: 9px 6px;
     }
 
     .stat-val {
-      font-size: 19px;
+      font-size: 17px;
       font-weight: 900;
-      color: var(--gold);
+      color: #fff;
     }
 
     .stat-lbl {
@@ -453,12 +579,13 @@
     }
 
     .rival-banner {
-      background: rgba(17, 138, 178, 0.2);
-      border: 1px solid rgba(17, 138, 178, 0.45);
+      background: rgba(255, 209, 102, 0.14);
+      border: 1px solid rgba(255, 209, 102, 0.4);
       border-radius: 12px;
-      padding: 8px 10px;
+      padding: 7px 10px;
       font-size: 12px;
-      color: #bae6fd;
+      font-weight: 700;
+      color: #fff3b0;
       margin-bottom: 12px;
     }
 
@@ -700,23 +827,21 @@
 <body>
 <div id="app">
   <div id="stage">
-    <video id="bg-video" src="bg.mp4" autoplay loop muted playsinline preload="auto"></video>
+    <video id="bg-video" src="assets/bg.mp4" autoplay loop muted playsinline preload="auto"></video>
     <canvas id="game"></canvas>
   </div>
 
   <!-- Subtle Side-Quest Toast -->
   <div id="quest-toast">📜 Achievement Unlocked! Claim in Quests</div>
 
-  <!-- Minimal In-Game HUD -->
+  <!-- Asymmetric In-Game HUD -->
   <div id="hud" class="hidden">
-    <div>
-      <div class="hud-score" id="hud-score">0</div>
-      <div class="hud-sub" id="hud-streak">Streak: 1x</div>
-    </div>
+    <button class="pause-btn" onclick="togglePause()" aria-label="Pause">⏸</button>
     <div id="hud-chill" class="hidden">❄️ CHILL</div>
-    <div class="hud-right">
-      <div class="hud-pill" id="hud-cargo">🛷 0/4</div>
-      <button class="pause-btn" onclick="togglePause()" aria-label="Pause">⏸</button>
+    <div id="hud-streak-banner" class="hidden"></div>
+    <div class="hud-score-box">
+      <div class="hud-score" id="hud-score">0</div>
+      <div class="hud-best" id="hud-best">Best: 0</div>
     </div>
   </div>
 
@@ -725,14 +850,26 @@
     <div class="center-card">
       <h1 style="font-size:28px;">Flight Paused</h1>
       <p class="subtitle">Take a breather—your cargo train is hovering safely.</p>
-      <div class="btn-row">
+      <div class="btn-row" style="margin-bottom:0;">
         <button class="secondary-btn" onclick="quitToMenu()">Menu</button>
         <button class="play-btn" onclick="togglePause()">RESUME</button>
       </div>
     </div>
   </div>
 
-  <!-- Start / Game Over Overlay -->
+  <!-- Step 1 Post-Crash: Tap-Anywhere Santa Wish Interstitial Card -->
+  <div id="wish-interstitial" class="hidden" onclick="dismissWishCard()">
+    <div class="wish-interstitial-card">
+      <div class="wish-badge">🎅 Santa's Christmas Wish</div>
+      <div class="wish-interstitial-text" id="wish-card-text">
+        Wish someone "Merry Christmas" with a big, warm smile!
+      </div>
+      <div class="wish-interstitial-reading hidden" id="wish-card-reading"></div>
+      <div class="tap-continue-hint">Tap anywhere to continue</div>
+    </div>
+  </div>
+
+  <!-- Start / Step 2 Game Over Overlay -->
   <div id="menu-overlay" class="overlay">
     <div class="top-bar">
       <div class="wallet-badge">🎁 <span id="wallet-count">0</span></div>
@@ -770,39 +907,42 @@
       <button class="play-btn" onclick="startGame()">TAP TO LAUNCH</button>
     </div>
 
-    <!-- Game Over Card -->
+    <!-- Streamlined Game Over Card -->
     <div id="gameover-card" class="center-card hidden">
       <h1 style="font-size:26px;">Ho Oh Ohh No!</h1>
 
-      <!-- Random Santa Wish & Reading -->
-      <div class="wish-box">
-        <div class="wish-text" id="go-wish-text">Wish someone "Merry Christmas" with a big, warm smile!</div>
-        <div class="wish-reading hidden" id="go-wish-reading"></div>
-      </div>
+      <!-- Biggest Score Display + Smaller Personal Best Below -->
+      <div class="go-hero-score" id="go-score">0</div>
+      <div class="go-best-sub" id="go-best-line">Best Score: 0</div>
 
-      <div class="stat-grid">
-        <div class="stat-box">
-          <div class="stat-val" id="go-score">0</div>
-          <div class="stat-lbl">Final Score</div>
-        </div>
+      <!-- Single-Row 3-Box Stats: Gifts Earned, Flight Time, Best Streak -->
+      <div class="stat-grid-3">
         <div class="stat-box">
           <div class="stat-val" id="go-gifts">+0 🎁</div>
           <div class="stat-lbl">Gifts Earned</div>
         </div>
         <div class="stat-box">
-          <div class="stat-val" id="go-streak">0x</div>
-          <div class="stat-lbl">Best Streak</div>
-        </div>
-        <div class="stat-box">
           <div class="stat-val" id="go-time">0.0s</div>
           <div class="stat-lbl">Flight Time</div>
         </div>
+        <div class="stat-box">
+          <div class="stat-val" id="go-streak">0x</div>
+          <div class="stat-lbl">Best Streak</div>
+        </div>
       </div>
-      <div id="rival-banner" class="rival-banner">Loading leaderboard rival...</div>
+
+      <!-- Conditional Top-12-Only Leaderboard Banner -->
+      <div id="rival-banner" class="rival-banner hidden"></div>
+
+      <!-- Leaderboard, Upgrades & Share Row -->
       <div class="btn-row">
+        <button class="secondary-btn" onclick="openDrawer('leaderboard')">🏆 Top 15</button>
         <button class="upgrade-cta-btn" id="go-upgrade-btn" onclick="openDrawer('upgrades')">🛠️ Upgrades</button>
-        <button class="play-btn" onclick="startGame()">FLY AGAIN</button>
+        <button class="share-btn" id="go-share-btn" onclick="shareScore()">📤 Share</button>
       </div>
+
+      <!-- Biggest Primary Action Button -->
+      <button class="play-btn-hero" onclick="startGame()">FLY AGAIN</button>
     </div>
 
     <div style="text-align:center; font-size:11px; color:var(--text-muted);">
@@ -821,7 +961,7 @@
   </div>
 </div>
 
-<!-- Optional Firebase SDKs (for Global Cloud Leaderboard) -->
+<!-- Firebase SDKs (Personal-Best-Only Sync + 60s Read Cache) -->
 <script type="module">
   const FIREBASE_CONFIG = {
     apiKey: "",
@@ -833,20 +973,36 @@
   };
 
   window.cloudDB = null;
+  let cachedTop = null;
+  let lastFetchTs = 0;
+
   if (FIREBASE_CONFIG.apiKey) {
     import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js").then(async ({ initializeApp }) => {
-      const { getFirestore, collection, addDoc, getDocs, query, orderBy, limit } =
+      const { getFirestore, doc, setDoc, getDocs, collection, query, orderBy, limit } =
         await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
       const app = initializeApp(FIREBASE_CONFIG);
       const db = getFirestore(app);
+
       window.cloudDB = {
-        async submit(entry) {
-          await addDoc(collection(db, "sleigh_leaderboard"), entry);
+        async submitBest(playerId, entry) {
+          await setDoc(doc(db, "sleigh_leaderboard", playerId), entry, { merge: true });
+          lastFetchTs = 0; // Invalidate cache so player sees their new record
         },
-        async fetchTop() {
-          const q = query(collection(db, "sleigh_leaderboard"), orderBy("score", "desc"), orderBy("time", "desc"), limit(15));
+        async fetchTop(force = false) {
+          const now = Date.now();
+          if (!force && cachedTop && (now - lastFetchTs) < 60000) {
+            return cachedTop;
+          }
+          const q = query(
+            collection(db, "sleigh_leaderboard"),
+            orderBy("score", "desc"),
+            orderBy("time", "desc"),
+            limit(15)
+          );
           const snap = await getDocs(q);
-          return snap.docs.map(d => d.data());
+          cachedTop = snap.docs.map(d => d.data());
+          lastFetchTs = now;
+          return cachedTop;
         }
       };
     }).catch(err => console.warn("Firebase init skipped:", err));
@@ -907,7 +1063,7 @@
   ];
 
   // =========================================================================
-  // 2. STARTUP-BAKED ALPHA HULL SCANNER FOR TREES & HANGING ORNAMENTS
+  // 2. STARTUP-BAKED PROPORTIONAL ALPHA HULL SCANNER FOR TREES & ORNAMENTS
   // =========================================================================
   function bakeTreeHull(img, bands = 16) {
     try {
@@ -935,7 +1091,6 @@
             }
           }
         }
-        // 0.88 forgiveness factor so outer pine needle tips don't trigger unfair hits
         hull[b] = maxHalfW * 0.88;
       }
       return hull;
@@ -944,10 +1099,11 @@
     }
   }
 
-  function bakeOrnamentHull(img) {
+  function bakeOrnamentHull(img, aspect = 1.0) {
     try {
       const c = document.createElement('canvas');
-      const w = 48, h = 48;
+      const h = 48;
+      const w = Math.max(24, Math.round(h * aspect));
       c.width = w;
       c.height = h;
       const octx = c.getContext('2d');
@@ -967,38 +1123,49 @@
           }
         }
       }
-      if (!found) return { cyNorm: 0.52, rNorm: 0.36 };
+      if (!found) return { cyNorm: 0.52, rNormH: 0.34 };
       const cyNorm = ((minY + maxY) * 0.5) / h;
-      const rNorm = (Math.min(maxX - minX, maxY - minY) * 0.5 / w) * 0.85;
-      return { cyNorm, rNorm: Math.max(0.22, rNorm) };
+      const rNormH = (Math.min(maxX - minX, maxY - minY) * 0.5 / h) * 0.85;
+      return { cyNorm, rNormH: Math.max(0.20, rNormH) };
     } catch {
-      return { cyNorm: 0.52, rNorm: 0.36 };
+      return { cyNorm: 0.52, rNormH: 0.34 };
     }
   }
 
-  const TREE_FILES = ['tree1.png', 'tree2.png', 'tree3.png', 'tree4.png'];
+  const TREE_FILES = [
+    'assets/tree1.png',
+    'assets/tree2.png',
+    'assets/tree3.png',
+    'assets/tree4.png'
+  ];
   const treeAssets = TREE_FILES.map(src => {
     const img = new Image();
-    const entry = { img, ready: false, hull: null };
+    const entry = { img, ready: false, aspect: 0.44, hull: null };
     img.onload = () => {
-      entry.ready = img.naturalWidth > 0;
-      if (entry.ready) entry.hull = bakeTreeHull(img, 16);
+      entry.ready = img.naturalWidth > 0 && img.naturalHeight > 0;
+      if (entry.ready) {
+        entry.aspect = img.naturalWidth / img.naturalHeight;
+        entry.hull = bakeTreeHull(img, 16);
+      }
     };
     img.src = src;
     return entry;
   });
 
   const HANG_FILES = [
-    'hang1.png', 'hang2.png', 'hang3.png',
-    'hang4.png', 'hang5.png', 'hang6.png',
-    'hang7.png', 'hang8.png', 'hang9.png'
+    'assets/hang1.png', 'assets/hang2.png', 'assets/hang3.png',
+    'assets/hang4.png', 'assets/hang5.png', 'assets/hang6.png',
+    'assets/hang7.png', 'assets/hang8.png', 'assets/hang9.png'
   ];
   const hangAssets = HANG_FILES.map(src => {
     const img = new Image();
-    const entry = { img, ready: false, hull: { cyNorm: 0.52, rNorm: 0.36 } };
+    const entry = { img, ready: false, aspect: 0.90, hull: { cyNorm: 0.52, rNormH: 0.34 } };
     img.onload = () => {
-      entry.ready = img.naturalWidth > 0;
-      if (entry.ready) entry.hull = bakeOrnamentHull(img);
+      entry.ready = img.naturalWidth > 0 && img.naturalHeight > 0;
+      if (entry.ready) {
+        entry.aspect = img.naturalWidth / img.naturalHeight;
+        entry.hull = bakeOrnamentHull(img, entry.aspect);
+      }
     };
     img.src = src;
     return entry;
@@ -1170,8 +1337,11 @@
   ];
 
   const DEFAULT_SAVE = {
+    playerId: '',
     playerName: '',
     nameSet: false,
+    personalBest: 0,
+    personalBestTime: 0,
     wallet: 0,
     magnetEnabled: true,
     seenWishes: [],
@@ -1187,15 +1357,33 @@
 
   let saveData = loadSave();
   let currentQuestFilter = 'all';
+  let lastShareText = '';
+
+  function generatePlayerId() {
+    return 'sp_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+  }
+
+  function sanitizeNickname(raw) {
+    const cleaned = (raw || '').trim().replace(/[<>]/g, '').slice(0, 12);
+    const blocked = /\b(fuck|shit|bitch|asshole|cunt|dick|nigger|nigga|fag|slut|whore|porn|nazi)\b/i;
+    if (cleaned.length < 2 || blocked.test(cleaned)) {
+      return 'Santa_' + Math.floor(100 + Math.random() * 899);
+    }
+    return cleaned;
+  }
 
   function loadSave() {
     try {
       const raw =
+        localStorage.getItem('santa_slay_v40') ||
         localStorage.getItem('santa_slay_v32') ||
         localStorage.getItem('santa_slay_v31') ||
-        localStorage.getItem('santa_slay_v30') ||
-        localStorage.getItem('santa_slay_v23');
-      if (!raw) return structuredClone(DEFAULT_SAVE);
+        localStorage.getItem('santa_slay_v30');
+      if (!raw) {
+        const fresh = structuredClone(DEFAULT_SAVE);
+        fresh.playerId = generatePlayerId();
+        return fresh;
+      }
       const parsed = JSON.parse(raw);
 
       const mergedQuests = QUEST_POOL.map(def => {
@@ -1208,10 +1396,21 @@
       const loaded = {
         ...structuredClone(DEFAULT_SAVE),
         ...parsed,
+        playerId: parsed.playerId || generatePlayerId(),
         seenWishes: Array.isArray(parsed.seenWishes) ? parsed.seenWishes : [],
         upgrades: { ...structuredClone(DEFAULT_SAVE.upgrades), ...(parsed.upgrades || {}) },
         quests: mergedQuests
       };
+
+      // Derive personalBest from localScores if migrating from v3.2
+      if (!loaded.personalBest && loaded.playerName && Array.isArray(loaded.localScores)) {
+        const mine = loaded.localScores.filter(s => s.name === loaded.playerName);
+        if (mine.length) {
+          mine.sort((a, b) => b.score - a.score || b.time - a.time);
+          loaded.personalBest = mine[0].score;
+          loaded.personalBestTime = mine[0].time;
+        }
+      }
 
       const totalLv = Object.values(loaded.upgrades).reduce((a, b) => a + b, 0);
       loaded.quests.forEach(q => {
@@ -1223,12 +1422,14 @@
 
       return loaded;
     } catch {
-      return structuredClone(DEFAULT_SAVE);
+      const fresh = structuredClone(DEFAULT_SAVE);
+      fresh.playerId = generatePlayerId();
+      return fresh;
     }
   }
 
   function persistSave() {
-    localStorage.setItem('santa_slay_v32', JSON.stringify(saveData));
+    localStorage.setItem('santa_slay_v40', JSON.stringify(saveData));
     updateWalletUI();
   }
 
@@ -1334,7 +1535,7 @@
   };
 
   // =========================================================================
-  // 6. CANVAS, VIDEO BACKGROUND SYNC, FINE BLIZZARD SNOW & TAIL-WHIP ENGINE
+  // 6. CANVAS, VIDEO BACKGROUND SYNC, GENTLE DRIFT SNOW & TAIL-WHIP ENGINE
   // =========================================================================
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
@@ -1348,6 +1549,8 @@
   let gameState = 'MENU';
   let lastTime = 0;
   let run = {};
+  let lastTreeVariant = -1;
+  let lastHangPair = [];
 
   function syncBackgroundVideo(isChillActive) {
     if (!bgVideo) return;
@@ -1360,21 +1563,24 @@
     }
     if (gameState === 'PLAYING') {
       const speedFactor = 1.0 + ((run.speed - run.baseSpeed) / (run.maxSpeed - run.baseSpeed)) * 0.45;
-      bgVideo.playbackRate = Number((isChillActive ? Math.max(1.4, speedFactor * 1.15) : speedFactor).toFixed(2));
+      bgVideo.playbackRate = Number((isChillActive ? Math.max(1.3, speedFactor * 1.12) : speedFactor).toFixed(2));
     } else {
       bgVideo.playbackRate = 1.0;
     }
     bgVideo.classList.toggle('chill-active', !!isChillActive);
   }
 
-  // Smaller individual snowflakes (0.6px - 1.5px), 220 total for dense Chill blizzards
-  const snowflakes = Array.from({ length: 220 }, (_, i) => ({
+  // 75 normal snowflakes + 23 Chill-only snowflakes = 98 (+30% snow during Chill)
+  const snowflakes = Array.from({ length: 98 }, (_, i) => ({
     x: Math.random() * W,
     y: Math.random() * H,
-    r: 0.6 + Math.random() * 0.9,
-    vy: 30 + Math.random() * 52,
-    vx: -14 - Math.random() * 26,
-    chillOnly: i >= 55
+    r: 0.65 + Math.random() * 0.85,
+    vy: 28 + Math.random() * 42,
+    vx: -14 - Math.random() * 18,
+    phase: Math.random() * Math.PI * 2,
+    flutterFreq: 1.4 + Math.random() * 1.8,
+    flutterAmp: 8 + Math.random() * 10,
+    chillOnly: i >= 75
   }));
 
   let chain = [];
@@ -1395,6 +1601,7 @@
       streak: 0,
       maxStreak: 0,
       streakShield: false,
+      streakBannerTimer: 0,
       lastColor: null,
       colorStreak: 0,
       maxColorStreak: 0,
@@ -1410,6 +1617,9 @@
       crashTimer: 0,
       crashInfo: null
     };
+
+    lastTreeVariant = -1;
+    lastHangPair = [];
 
     chain = [
       { type: 'reindeer', x: 132, y: H * 0.44, vy: 0, angle: 0 },
@@ -1428,7 +1638,8 @@
     floatingTexts = [];
     distanceSinceSpawn = 220;
     document.getElementById('hud-score').textContent = '0';
-    updateStreakHUD();
+    document.getElementById('hud-best').textContent = `Best: ${saveData.personalBest}`;
+    document.getElementById('hud-streak-banner').classList.add('hidden');
     syncCargoCarts();
   }
 
@@ -1455,9 +1666,6 @@
     if (totalCarts > run.maxCarts) run.maxCarts = totalCarts;
     updateQuestProgress('maxCarts', run.maxCarts, true);
     checkHeavyweightChampion();
-
-    document.getElementById('hud-cargo').textContent =
-      `🛷 ${run.currentCargo % capPerCart}/${capPerCart}`;
   }
 
   function checkHeavyweightChampion() {
@@ -1497,6 +1705,9 @@
       if (gameState === 'PLAYING') {
         e.preventDefault();
         flap();
+      } else if (gameState === 'WISH') {
+        e.preventDefault();
+        dismissWishCard();
       }
     }
   });
@@ -1518,6 +1729,7 @@
     gameState = 'MENU';
     syncBackgroundVideo(false);
     document.getElementById('pause-overlay').classList.add('hidden');
+    document.getElementById('wish-interstitial').classList.add('hidden');
     document.getElementById('hud').classList.add('hidden');
     document.getElementById('gameover-card').classList.add('hidden');
     document.getElementById('start-card').classList.remove('hidden');
@@ -1533,6 +1745,7 @@
     AudioFX.init();
     closeDrawer();
     document.getElementById('pause-overlay').classList.add('hidden');
+    document.getElementById('wish-interstitial').classList.add('hidden');
     document.getElementById('menu-overlay').classList.add('hidden');
     document.getElementById('hud').classList.remove('hidden');
     resetRun();
@@ -1550,8 +1763,7 @@
 
   window.confirmFirstName = function() {
     const input = document.getElementById('first-name-input');
-    const chosen = input.value.trim();
-    saveData.playerName = chosen.length >= 2 ? chosen : 'Santa_' + Math.floor(100 + Math.random() * 899);
+    saveData.playerName = sanitizeNickname(input.value);
     saveData.nameSet = true;
     persistSave();
 
@@ -1560,7 +1772,7 @@
   };
 
   // =========================================================================
-  // 7. OBSTACLE (TREES 1-4 + HANGING ORNAMENTS 1-9) & GIFT SPAWNING
+  // 7. NON-REPEATING PROPORTIONAL TREES & STAGGERED HANGING ORNAMENTS
   // =========================================================================
   function rollGiftSpec() {
     const [pBig, pMega, pGold] = getUpgradeVal('quality');
@@ -1579,33 +1791,50 @@
     return { colorKey, worth: 1, size: 22, label: '' };
   }
 
+  function pickNonRepeatingTree() {
+    const candidates = [0, 1, 2, 3].filter(idx => idx !== lastTreeVariant);
+    const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+    lastTreeVariant = chosen;
+    return chosen;
+  }
+
+  function pickNonRepeatingHangPair() {
+    const pool = [0, 1, 2, 3, 4, 5, 6, 7, 8].filter(idx => !lastHangPair.includes(idx));
+    const firstIdx = Math.floor(Math.random() * pool.length);
+    const leftVar = pool[firstIdx];
+    pool.splice(firstIdx, 1);
+    const rightVar = pool[Math.floor(Math.random() * pool.length)];
+    lastHangPair = [leftVar, rightVar];
+    return [leftVar, rightVar];
+  }
+
   function spawnWave(skipObstacles = false) {
-    const gapHeight = Math.max(162, 198 - (run.speed - run.baseSpeed) * 0.2);
-    const minTop = 95;
-    const maxTop = H - gapHeight - 140;
+    const gapHeight = Math.max(166, 202 - (run.speed - run.baseSpeed) * 0.2);
+    // Clamped vertical band so full-tree proportional scaling always yields balanced silhouettes
+    const minTop = 105;
+    const maxTop = H - gapHeight - 235;
     const topEnd = minTop + Math.random() * (maxTop - minTop);
     const bottomStart = topEnd + gapHeight;
 
     if (!skipObstacles) {
-      const widthJitter = 0.94 + Math.random() * 0.12;
+      const treeVariant = pickNonRepeatingTree();
+      const [leftHangVar, rightHangVar] = pickNonRepeatingHangPair();
+
+      // Organic random height stagger between the pair (14px to 44px difference)
+      const stagger = 14 + Math.random() * 30;
+      const leftHangsLower = Math.random() < 0.5;
+      const leftLen = leftHangsLower ? topEnd : Math.max(66, topEnd - stagger);
+      const rightLen = leftHangsLower ? Math.max(66, topEnd - stagger) : topEnd;
+
       obstacles.push({
-        x: W + 68,
-        baseWidth: Math.round(138 * widthJitter),
+        x: W + 72,
         topEnd,
         bottomStart,
-        treeVariant: Math.floor(Math.random() * TREE_FILES.length),
+        treeVariant,
         treeFlip: Math.random() < 0.5,
         danglerOffsets: [
-          {
-            dx: -18,
-            len: topEnd,
-            variant: Math.floor(Math.random() * HANG_FILES.length)
-          },
-          {
-            dx: 20,
-            len: Math.max(66, topEnd - 24),
-            variant: Math.floor(Math.random() * HANG_FILES.length)
-          }
+          { dx: -19, len: leftLen, variant: leftHangVar },
+          { dx: 21,  len: rightLen, variant: rightHangVar }
         ]
       });
     }
@@ -1617,7 +1846,7 @@
     items.push({
       kind: 'gift',
       ...g1,
-      x: W + 68,
+      x: W + 72,
       y: midY + riskyOffset,
       r: g1.size * 0.65,
       bob: Math.random() * Math.PI * 2,
@@ -1630,7 +1859,7 @@
     items.push({
       kind: 'gift',
       ...g2,
-      x: W + 215,
+      x: W + 218,
       y: nextY,
       r: g2.size * 0.65,
       bob: Math.random() * Math.PI * 2,
@@ -1642,7 +1871,7 @@
     if (Math.random() < mailChance) {
       items.push({
         kind: 'letter',
-        x: W + 142,
+        x: W + 145,
         y: midY - riskyOffset * 0.6,
         r: 16,
         bob: 0,
@@ -1656,8 +1885,15 @@
     floatingTexts.push({ x, y, text, color, life: 1.15 });
   }
 
+  function showStreakBrokenBanner(brokenCount) {
+    const banner = document.getElementById('hud-streak-banner');
+    banner.textContent = `🔥 STREAK ENDED: ${brokenCount}x`;
+    banner.classList.remove('hidden');
+    run.streakBannerTimer = 1.65;
+  }
+
   // =========================================================================
-  // 8. UPDATE LOOP (BAKED HULL HITBOXES, TAIL WHIP & BLIZZARD SNOW)
+  // 8. UPDATE LOOP (PROPORTIONAL ALPHA HULLS, TAIL WHIP & GENTLE DRIFT SNOW)
   // =========================================================================
   function update(dt) {
     if (gameState === 'CRASHING') {
@@ -1671,7 +1907,7 @@
         if (sp.life <= 0) crashSparks.splice(i, 1);
       }
       if (run.crashTimer <= 0) {
-        finalizeGameOver();
+        openWishInterstitial();
       }
       return;
     }
@@ -1679,14 +1915,17 @@
     if (gameState === 'PAUSED') return;
 
     const isChillActive = gameState === 'PLAYING' && run.chillTimer > 0;
-    const snowSpeedMult = isChillActive ? 2.15 : 1.0;
+    const snowSpeedMult = isChillActive ? 1.3 : 1.0;
 
     snowflakes.forEach(f => {
       if (f.chillOnly && !isChillActive) return;
-      f.x += f.vx * snowSpeedMult * dt;
+      f.phase += f.flutterFreq * dt;
+      const swayVx = Math.sin(f.phase) * f.flutterAmp;
+      f.x += (f.vx + swayVx) * snowSpeedMult * dt;
       f.y += f.vy * snowSpeedMult * dt;
       if (f.y > H) { f.y = -5; f.x = Math.random() * W; }
-      if (f.x < 0) f.x = W;
+      if (f.x < 0) f.x += W;
+      if (f.x > W) f.x -= W;
     });
 
     if (gameState !== 'PLAYING') return;
@@ -1706,6 +1945,13 @@
       chillLabel.classList.add('hidden');
     }
 
+    if (run.streakBannerTimer > 0) {
+      run.streakBannerTimer -= dt;
+      if (run.streakBannerTimer <= 0) {
+        document.getElementById('hud-streak-banner').classList.add('hidden');
+      }
+    }
+
     const lead = chain[0];
     const extraCarts = chain.length - 2;
     const handlingMult = getUpgradeVal('handling');
@@ -1722,7 +1968,6 @@
     pathHistory.unshift({ x: lead.x, y: lead.y });
     if (pathHistory.length > 460) pathHistory.pop();
 
-    // Articulated Sleigh & High-Inertia Tail-Whip Sway on Trailing Bogies
     const spacings = [0, 42, 74, 104, 134, 164, 194, 224, 254];
     for (let c = 1; c < chain.length; c++) {
       const seg = chain[c];
@@ -1777,20 +2022,21 @@
     }
 
     distanceSinceSpawn += run.speed * dt;
-    const spawnSpacing = Math.max(285, 265 + run.speed * 0.22);
+    const spawnSpacing = Math.max(288, 268 + run.speed * 0.22);
     if (distanceSinceSpawn >= spawnSpacing) {
       spawnWave(isChillActive);
       distanceSinceSpawn = 0;
     }
 
-    // Startup-Baked Alpha Hull Collision Check for Trees & Hanging Ornaments
-    const ornSize = 36;
+    // Proportional Alpha Hull Collision Check for Trees & Hanging Ornaments
+    const ornH = 38;
     for (let i = obstacles.length - 1; i >= 0; i--) {
       const ob = obstacles[i];
       ob.x -= run.speed * dt;
 
       const treeAsset = treeAssets[ob.treeVariant];
       const treeHeight = H - ob.bottomStart;
+      const treeDrawWidth = treeHeight * (treeAsset ? treeAsset.aspect : 0.44);
 
       for (let c = 0; c < chain.length; c++) {
         const seg = chain[c];
@@ -1803,9 +2049,9 @@
           const d = ob.danglerOffsets[k];
           const dx = ob.x + d.dx;
           const hAsset = hangAssets[d.variant];
-          const attachY = Math.max(8, d.len - ornSize);
-          const ornCy = attachY + ornSize * hAsset.hull.cyNorm;
-          const ornR = ornSize * hAsset.hull.rNorm;
+          const attachY = Math.max(8, d.len - ornH);
+          const ornCy = attachY + ornH * hAsset.hull.cyNorm;
+          const ornR = ornH * hAsset.hull.rNormH;
 
           const hitOrn = Math.hypot(seg.x - dx, seg.y - ornCy) < (ornR + rx * 0.75);
           const hitRope = Math.abs(seg.x - dx) < (2.5 + rx * 0.45) && (seg.y - ry) < ornCy;
@@ -1816,17 +2062,17 @@
           }
         }
 
-        // 2. Check Bottom Tree (16-band baked alpha width hull with trunk taper)
+        // 2. Check Bottom Tree (Proportional 16-band baked alpha width hull)
         if (seg.y + ry > ob.bottomStart + 6) {
           const depthRatio = Math.max(0, Math.min(0.999, (seg.y + ry - ob.bottomStart) / treeHeight));
           let halfWidthAtY;
 
           if (treeAsset && treeAsset.hull) {
             const band = Math.floor(depthRatio * treeAsset.hull.length);
-            halfWidthAtY = treeAsset.hull[band] * ob.baseWidth;
+            halfWidthAtY = treeAsset.hull[band] * treeDrawWidth;
           } else {
             halfWidthAtY = depthRatio < 0.78
-              ? 6 + (depthRatio / 0.78) * (ob.baseWidth * 0.40)
+              ? 6 + (depthRatio / 0.78) * (treeDrawWidth * 0.40)
               : 9;
           }
 
@@ -1837,7 +2083,7 @@
         }
       }
 
-      if (ob.x < -110) obstacles.splice(i, 1);
+      if (ob.x < -120) obstacles.splice(i, 1);
     }
 
     const magnetRadius = saveData.magnetEnabled ? getUpgradeVal('magnet') : 0;
@@ -1875,8 +2121,10 @@
             run.streakShield = false;
             addFloatingText(chain[1].x, chain[1].y - 26, 'SHIELD SAVED STREAK!', '#06d6a0');
           } else {
+            if (run.streak >= 2) {
+              showStreakBrokenBanner(run.streak);
+            }
             run.streak = 0;
-            updateStreakHUD();
           }
         }
       }
@@ -1953,7 +2201,9 @@
 
     AudioFX.gift(run.streak, giftValue);
     document.getElementById('hud-score').textContent = run.score;
-    updateStreakHUD();
+    if (run.score > saveData.personalBest) {
+      document.getElementById('hud-best').textContent = `Best: ${run.score}`;
+    }
     syncCargoCarts();
     checkHeavyweightChampion();
 
@@ -1978,6 +2228,9 @@
     run.deliveredCount += actualOffloaded;
     run.score += 2;
     document.getElementById('hud-score').textContent = run.score;
+    if (run.score > saveData.personalBest) {
+      document.getElementById('hud-best').textContent = `Best: ${run.score}`;
+    }
 
     syncCargoCarts();
     checkHeavyweightChampion();
@@ -2009,12 +2262,6 @@
     if (actualOffloaded > 0) {
       updateQuestProgress('totalDelivered', actualOffloaded, false);
     }
-  }
-
-  function updateStreakHUD() {
-    const mult = run.streak >= 10 ? 4 : run.streak >= 6 ? 3 : run.streak >= 3 ? 2 : 1;
-    const shieldIcon = run.streakShield ? ' 🛡️' : '';
-    document.getElementById('hud-streak').textContent = `Streak: ${run.streak} (${mult}x)${shieldIcon}`;
   }
 
   // =========================================================================
@@ -2054,10 +2301,10 @@
   }
 
   // =========================================================================
-  // 10. GAME OVER (PURELY RANDOM SANTA WISHES) & LEADERBOARD SYNC
+  // 10. TWO-STEP POST-CRASH: WISH CARD -> STREAMLINED GAME OVER & SHARE
   // =========================================================================
-  async function finalizeGameOver() {
-    gameState = 'GAMEOVER';
+  function openWishInterstitial() {
+    gameState = 'WISH';
     syncBackgroundVideo(false);
 
     const wishIdx = Math.floor(Math.random() * santaWishes.length);
@@ -2067,8 +2314,8 @@
     }
     updateQuestProgress('uniqueWishes', saveData.seenWishes.length, true);
 
-    document.getElementById('go-wish-text').textContent = chosenWish.text;
-    const readingEl = document.getElementById('go-wish-reading');
+    document.getElementById('wish-card-text').textContent = chosenWish.text;
+    const readingEl = document.getElementById('wish-card-reading');
     if (chosenWish.reading) {
       readingEl.textContent = `📖 ${chosenWish.reading}`;
       readingEl.classList.remove('hidden');
@@ -2076,11 +2323,37 @@
       readingEl.classList.add('hidden');
     }
 
+    const shareUrl = window.location.href.split('#')[0];
+    lastShareText = `🎅 I scored ${run.score} pts (${run.maxStreak}x streak!) in Santa Slay!\n✨ Santa's Wish: "${chosenWish.text}"\nCan you beat my sleigh? ${shareUrl}`;
+
+    document.getElementById('hud').classList.add('hidden');
+    document.getElementById('wish-interstitial').classList.remove('hidden');
+  }
+
+  window.dismissWishCard = function() {
+    if (gameState !== 'WISH') return;
+    document.getElementById('wish-interstitial').classList.add('hidden');
+    finalizeGameOver();
+  };
+
+  async function finalizeGameOver() {
+    gameState = 'GAMEOVER';
+    syncBackgroundVideo(false);
+
     saveData.wallet += run.giftsCollected;
+    const runTimeNum = Number(run.elapsed.toFixed(1));
+    const isNewBest = run.score > saveData.personalBest ||
+      (run.score === saveData.personalBest && run.score > 0 && runTimeNum > saveData.personalBestTime);
+
+    if (isNewBest) {
+      saveData.personalBest = run.score;
+      saveData.personalBestTime = runTimeNum;
+    }
+
     const entry = {
       name: saveData.playerName,
       score: run.score,
-      time: Number(run.elapsed.toFixed(1)),
+      time: runTimeNum,
       lv: getTotalUpgradeLevel()
     };
 
@@ -2089,63 +2362,93 @@
     saveData.localScores = saveData.localScores.slice(0, 15);
     persistSave();
 
-    if (window.cloudDB && run.score > 0) {
-      window.cloudDB.submit(entry).catch(() => {});
+    // Sync to Firebase only when beating personal best (1 document per playerId)
+    if (window.cloudDB && isNewBest && run.score > 0) {
+      window.cloudDB.submitBest(saveData.playerId, {
+        name: saveData.playerName,
+        score: saveData.personalBest,
+        time: saveData.personalBestTime,
+        lv: getTotalUpgradeLevel()
+      }).catch(() => {});
     }
 
-    document.getElementById('hud').classList.add('hidden');
     document.getElementById('start-card').classList.add('hidden');
     document.getElementById('gameover-card').classList.remove('hidden');
     document.getElementById('menu-overlay').classList.remove('hidden');
 
     document.getElementById('go-score').textContent = run.score;
+    document.getElementById('go-best-line').innerHTML = isNewBest
+      ? `Best Score: ${saveData.personalBest} <span class="new-best-pill">NEW BEST!</span>`
+      : `Best Score: ${saveData.personalBest}`;
+
     document.getElementById('go-gifts').textContent = `+${run.giftsCollected} 🎁`;
-    document.getElementById('go-streak').textContent = `${run.maxStreak}x`;
     document.getElementById('go-time').textContent = `${run.elapsed.toFixed(1)}s`;
+    document.getElementById('go-streak').textContent = `${run.maxStreak}x`;
 
     const affordable = countAffordableUpgrades();
     document.getElementById('go-upgrade-btn').textContent =
       affordable > 0 ? `🛠️ Upgrades (${affordable})` : '🛠️ Upgrades';
 
-    updateRivalPrompt(entry);
+    updateTop12Banner(entry);
   }
 
-  async function updateRivalPrompt(myEntry) {
+  async function updateTop12Banner(myEntry) {
     const banner = document.getElementById('rival-banner');
+    banner.classList.add('hidden');
+
     let board = saveData.localScores;
     if (window.cloudDB) {
       try {
-        const remote = await window.cloudDB.fetchTop();
-        if (remote.length) board = remote;
+        const remote = await window.cloudDB.fetchTop(false);
+        if (remote && remote.length) board = remote;
       } catch {}
     }
 
-    const idx = board.findIndex(r => r.name === myEntry.name && r.score === myEntry.score);
-    if (idx === 0) {
-      banner.innerHTML = `👑 <strong>#1 Top Slay!</strong> You hold the global record!`;
-    } else if (idx > 0) {
-      const above = board[idx - 1];
-      const diff = above.score - myEntry.score;
-      banner.innerHTML = diff === 0
-        ? `⚡ Tied with <strong>${above.name} (#${idx})</strong>! Survive ${(above.time - myEntry.time + 0.1).toFixed(1)}s longer to pass!`
-        : `🎯 Ranked <strong>#${idx + 1}</strong> — Only <strong>${diff} pt${diff > 1 ? 's' : ''}</strong> behind <strong>${above.name} (#${idx})</strong>!`;
-    } else {
-      const tenth = board[Math.min(9, board.length - 1)];
-      const diff = tenth ? Math.max(1, tenth.score - myEntry.score) : 10;
-      banner.innerHTML = `🚀 Score <strong>${diff} more pts</strong> to break into the Leaderboard!`;
+    // Check best rank for this player (using personal best or current run)
+    const bestScore = Math.max(myEntry.score, saveData.personalBest);
+    let idx = board.findIndex(r => r.name === myEntry.name && r.score === bestScore);
+    if (idx === -1) {
+      idx = board.findIndex(r => r.name === myEntry.name && r.score === myEntry.score);
+    }
+
+    // Only display rank message if inside Top 12 (#1 to #12)
+    if (idx >= 0 && idx < 12) {
+      banner.classList.remove('hidden');
+      if (idx === 0) {
+        banner.innerHTML = `👑 <strong>#1 Top Sleigh!</strong> You hold the #1 leaderboard spot!`;
+      } else {
+        banner.innerHTML = `🏆 Ranked <strong>#${idx + 1}</strong> on the Top 12 Leaderboard!`;
+      }
     }
   }
 
+  window.shareScore = async function() {
+    const btn = document.getElementById('go-share-btn');
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'Santa Slay',
+          text: lastShareText
+        });
+        return;
+      } catch {}
+    }
+    try {
+      await navigator.clipboard.writeText(lastShareText);
+      const orig = btn.textContent;
+      btn.textContent = '✓ Copied!';
+      setTimeout(() => { btn.textContent = orig; }, 1800);
+    } catch {}
+  };
+
   // =========================================================================
-  // 11. TRANSPARENT-CANVAS SPRITE & VECTOR ART RENDERER
+  // 11. TRANSPARENT-CANVAS PROPORTIONAL SPRITE & VECTOR ART RENDERER
   // =========================================================================
   function draw() {
     const isChillActive = (gameState === 'PLAYING' || gameState === 'PAUSED') && run.chillTimer > 0;
 
-    // Clear canvas transparently so bg.mp4 village pans cleanly underneath
     ctx.clearRect(0, 0, W, H);
 
-    // Subtle icy aurora wash on top sky during Christhmas and Chill
     if (isChillActive) {
       const chillGrad = ctx.createLinearGradient(0, 0, 0, H * 0.55);
       chillGrad.addColorStop(0, 'rgba(114, 239, 221, 0.16)');
@@ -2201,8 +2504,8 @@
       else drawRudolph(seg);
     }
 
-    // Fine Snowflakes (batched in a single path for 60 FPS mobile performance)
-    ctx.fillStyle = isChillActive ? 'rgba(232, 252, 255, 0.92)' : 'rgba(255, 255, 255, 0.78)';
+    // Fine Snowflakes (75 normal, 98 during Chill)
+    ctx.fillStyle = isChillActive ? 'rgba(232, 252, 255, 0.90)' : 'rgba(255, 255, 255, 0.78)';
     ctx.beginPath();
     for (let i = 0; i < snowflakes.length; i++) {
       const f = snowflakes[i];
@@ -2250,30 +2553,28 @@
   }
 
   function drawTopDanglers(ob) {
-    const ornSize = 36;
+    const ornH = 38;
     ob.danglerOffsets.forEach(d => {
       const dx = ob.x + d.dx;
       const asset = hangAssets[d.variant];
-      const attachY = Math.max(8, d.len - ornSize);
+      const attachY = Math.max(8, d.len - ornH);
 
-      // Dynamic twine rope from top of screen down into the ornament's gold ring
       drawTwineRope(dx, 0, attachY + 4);
 
       if (asset && asset.ready) {
-        // Crisp un-mirrored ornament PNG
-        ctx.drawImage(asset.img, dx - ornSize * 0.5, attachY, ornSize, ornSize);
+        const ornW = ornH * asset.aspect;
+        ctx.drawImage(asset.img, dx - ornW * 0.5, attachY, ornW, ornH);
       } else {
-        // Clean fallback bauble while PNG loads
         ctx.save();
         ctx.fillStyle = '#ef476f';
         ctx.beginPath();
-        ctx.arc(dx, attachY + ornSize * 0.52, 12, 0, Math.PI * 2);
+        ctx.arc(dx, attachY + ornH * 0.52, 12, 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = '#ffd166';
         ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.moveTo(dx - 11, attachY + ornSize * 0.52);
-        ctx.lineTo(dx + 11, attachY + ornSize * 0.52);
+        ctx.moveTo(dx - 11, attachY + ornH * 0.52);
+        ctx.lineTo(dx + 11, attachY + ornH * 0.52);
         ctx.stroke();
         ctx.restore();
       }
@@ -2283,21 +2584,21 @@
   function drawTreeObstacle(ob) {
     const treeHeight = H - ob.bottomStart;
     const asset = treeAssets[ob.treeVariant];
+    const drawWidth = treeHeight * (asset ? asset.aspect : 0.44);
 
     if (asset && asset.ready) {
       ctx.save();
       ctx.translate(ob.x, ob.bottomStart);
       if (ob.treeFlip) ctx.scale(-1, 1);
-      ctx.drawImage(asset.img, -ob.baseWidth * 0.5, 0, ob.baseWidth, treeHeight);
+      ctx.drawImage(asset.img, -drawWidth * 0.5, 0, drawWidth, treeHeight);
       ctx.restore();
       return;
     }
 
-    // Fallback procedural pine tree while PNGs load
     const topY = ob.bottomStart + 14;
     const baseY = H;
     const tiers = 5;
-    const maxHalfBase = ob.baseWidth * 0.45;
+    const maxHalfBase = drawWidth * 0.45;
 
     for (let t = tiers - 1; t >= 0; t--) {
       const pTop = t / tiers;
@@ -2811,13 +3112,19 @@
   };
 
   window.saveNickname = function() {
-    const val = document.getElementById('name-input').value.trim();
-    if (val.length >= 2) {
-      saveData.playerName = val;
-      saveData.nameSet = true;
-      persistSave();
-      renderLeaderboardList();
+    const val = document.getElementById('name-input').value;
+    saveData.playerName = sanitizeNickname(val);
+    saveData.nameSet = true;
+    persistSave();
+    if (window.cloudDB && saveData.personalBest > 0) {
+      window.cloudDB.submitBest(saveData.playerId, {
+        name: saveData.playerName,
+        score: saveData.personalBest,
+        time: saveData.personalBestTime,
+        lv: getTotalUpgradeLevel()
+      }).catch(() => {});
     }
+    renderLeaderboardList();
   };
 
   async function renderLeaderboardList() {
@@ -2825,12 +3132,12 @@
     let scores = saveData.localScores;
     if (window.cloudDB) {
       try {
-        const remote = await window.cloudDB.fetchTop();
-        if (remote.length) scores = remote;
+        const remote = await window.cloudDB.fetchTop(false);
+        if (remote && remote.length) scores = remote;
       } catch {}
     }
 
-    container.innerHTML = scores.slice(0, 10).map((s, i) => `
+    container.innerHTML = scores.slice(0, 15).map((s, i) => `
       <div class="lb-row ${s.name === saveData.playerName ? 'me' : ''}">
         <div>
           <strong>#${i + 1} ${s.name}</strong>

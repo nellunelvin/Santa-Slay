@@ -1,28 +1,27 @@
-const CACHE_NAME = 'santa-slay-v3.2';
+const CACHE_NAME = 'santa-slay-v4.0';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './tree1.png',
-  './tree2.png',
-  './tree3.png',
-  './tree4.png',
-  './hang1.png',
-  './hang2.png',
-  './hang3.png',
-  './hang4.png',
-  './hang5.png',
-  './hang6.png',
-  './hang7.png',
-  './hang8.png',
-  './hang9.png'
+  './assets/tree1.png',
+  './assets/tree2.png',
+  './assets/tree3.png',
+  './assets/tree4.png',
+  './assets/hang1.png',
+  './assets/hang2.png',
+  './assets/hang3.png',
+  './assets/hang4.png',
+  './assets/hang5.png',
+  './assets/hang6.png',
+  './assets/hang7.png',
+  './assets/hang8.png',
+  './assets/hang9.png'
 ];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
-      // Use allSettled so a missing optional sprite never blocks SW install
       Promise.allSettled(CORE_ASSETS.map((url) => cache.add(url)))
     )
   );
@@ -42,7 +41,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  // Let streaming video range requests (bg.mp4) bypass CacheStorage directly
+  // Let streaming video range requests (assets/bg.mp4) bypass CacheStorage directly
   if (req.headers.get('range') || req.url.endsWith('.mp4')) {
     return;
   }
