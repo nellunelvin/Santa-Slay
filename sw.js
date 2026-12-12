@@ -1,4 +1,4 @@
-const CACHE_NAME = 'santa-slay-v4.0';
+const CACHE_NAME = 'santa-slay-v4.5';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -41,12 +41,10 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  // Let streaming video range requests (assets/bg.mp4) bypass CacheStorage directly
   if (req.headers.get('range') || req.url.endsWith('.mp4')) {
     return;
   }
 
-  // Network-first for HTML so updates appear immediately; cache-first for static PNGs
   if (req.mode === 'navigate' || req.url.endsWith('index.html')) {
     event.respondWith(
       fetch(req)
